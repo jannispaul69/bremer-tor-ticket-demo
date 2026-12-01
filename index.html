@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Demo: eigenes Ticketsystem für Bremer Tor Event und Bremer Tor bei Schierenbeck">
+<script>window.TS_ONLY=["bte","bs"];window.TS_GROUP="Bremer Tor";</script>
+<title>Bremer Tor · Ticketsystem Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<script src="qrcode.js"></script>
+<script src="jsQR.js"></script>
+<style>
+/* Layout: feste Kopfzeile mit Mandanten-Umschalter, darunter je Bereich eigene Ansicht (Shop im Browser-Rahmen, Scanner als Gerät, Verwaltung mit Seitenleiste). Bewusst nur dunkles Schwarz/Anthrazit-Design, Akzent je Mandant. */
+:root{
+  --bg:#0E0F11; --surface:#16181B; --surface2:#1E2125; --surface3:#272B30; --line:#2C3036;
+  --fg:#ECEDEF; --muted:#9BA1A8; --dim:#6D737B;
+  --accent:#D4A84B; --accent-ink:#141414;
+  --ok:#3FB97A; --warn:#E3A33B; --bad:#E5584F;
+  --paper:#FFFFFF; --paper-ink:#141518; --paper-muted:#5D6168;
+  --f-display:"Space Grotesk","Inter",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:10px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg)}
+body{font-family:var(--f-body);font-size:14px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+h1,h2,h3,h4{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:1.9rem;line-height:1.15}
+h2{font-size:1.35rem}
+h3{font-size:1.05rem}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.muted{color:var(--muted)} .dim{color:var(--dim)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+.label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.grow{flex:1 1 auto;min-width:0}
+.stack{display:flex;flex-direction:column;gap:12px}
+.annahme{display:inline-flex;align-items:center;gap:4px;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);border:1px dashed color-mix(in srgb,var(--warn) 60%,transparent);border-radius:999px;padding:1px 8px;white-space:nowrap;vertical-align:middle}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--surface3);color:var(--fg);white-space:nowrap}
+.chip.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.chip.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.chip.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.chip.acc{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface2);border-radius:8px;padding:9px 14px;font-weight:600;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--surface3)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:5px 10px;font-size:.82rem}
+.btn.ghost{background:transparent}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.pad{padding:18px}
+input[type=text],input[type=email],input[type=tel],input[type=number],input[type=date],input[type=time],select,textarea{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field>span{font-size:.78rem;color:var(--muted);font-weight:500}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.grid2,.grid3{grid-template-columns:1fr}}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--surface2);position:sticky;top:0}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:var(--surface2)}
+td.r,th.r{text-align:right}
+.toggle{position:relative;width:40px;height:22px;border-radius:999px;background:var(--surface3);border:1px solid var(--line);flex:none;transition:background .15s}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
+.toggle.on{background:var(--accent);border-color:var(--accent)}
+.toggle.on::after{transform:translateX(18px);background:var(--accent-ink)}
+.bar{height:6px;border-radius:99px;background:var(--surface3);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px}
+
+/* Kopfzeile */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0 calc(-1 * max(16px,env(safe-area-inset-right,0px)));padding:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.top-in{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.brandline{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.sysname{display:flex;align-items:center;gap:10px}
+.sysname b{font-family:var(--f-display);font-size:1.05rem}
+.demo-badge{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:6px;background:var(--surface3);color:var(--muted)}
+.tenants{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px;overflow-x:auto;max-width:100%}
+.tenants button{border:0;background:transparent;border-radius:7px;padding:6px 10px;display:flex;align-items:center;gap:7px;white-space:nowrap;color:var(--muted);font-weight:600}
+.tenants button.on{background:var(--surface3);color:var(--fg)}
+.tdot{width:10px;height:10px;border-radius:3px;flex:none}
+.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button{border:0;background:transparent;padding:10px 14px;border-bottom:2px solid transparent;color:var(--muted);font-weight:600;white-space:nowrap}
+.nav button.on{color:var(--fg);border-bottom-color:var(--accent)}
+.nav small{display:block;font-weight:500;font-size:.68rem;color:var(--dim);letter-spacing:.02em}
+main{max-width:1240px;margin:22px auto 0}
+.view-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.view-intro p{max-width:62ch}
+
+/* Shop im Browserrahmen */
+.browser{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.browser-bar{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--surface2);border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--surface3)}
+.url{flex:1;min-width:0;background:var(--bg);border-radius:6px;padding:4px 10px;font-family:var(--f-mono);font-size:.78rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.url b{color:var(--fg);font-weight:500}
+.shop-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:700;font-size:1.1rem}
+.logo-mark{width:34px;height:34px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:.95rem;font-weight:700}
+.shop-body{padding:22px}
+.shop-hero{padding:26px 22px;border-bottom:1px solid var(--line);background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 14%,var(--surface)) 0%,var(--surface) 60%)}
+.shop-hero h1{max-width:20ch}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.ev{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface2);text-align:left;padding:0;transition:border-color .15s,transform .15s}
+.ev:hover{border-color:var(--accent);transform:translateY(-2px)}
+.ev-top{display:flex;gap:14px;padding:16px;align-items:flex-start}
+.datebox{flex:none;width:54px;text-align:center;border-radius:8px;background:var(--bg);padding:6px 0;border:1px solid var(--line)}
+.datebox b{display:block;font-family:var(--f-display);font-size:1.35rem;line-height:1.1}
+.datebox span{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:700}
+.ev-foot{margin-top:auto;padding:12px 16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+@media (max-width:900px){.detail{grid-template-columns:1fr}}
+.prod{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.prod:last-child{border-bottom:0}
+.stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.stepper button{border:0;background:var(--surface2);width:34px;height:34px;font-size:1.1rem}
+.stepper button:hover{background:var(--surface3)}
+.stepper span{width:34px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+.sum{position:sticky;top:130px}
+.sumline{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:.9rem}
+.sumline.total{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-weight:700;font-size:1.05rem}
+.zero{color:var(--ok);font-weight:600}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.steps span{font-size:.78rem;padding:4px 10px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.steps span.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.pay{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.pay label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:10px;cursor:pointer;background:var(--surface2)}
+.pay input{accent-color:var(--accent)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.85rem}
+.check input{margin-top:3px;accent-color:var(--accent)}
+
+/* Digitales Ticket */
+.tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.tk{border-radius:16px;overflow:hidden;background:var(--surface2);border:1px solid var(--line);display:flex;flex-direction:column}
+.tk-head{padding:16px 18px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 30%,#1b1c1f),#1b1c1f 75%);display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tk-body{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.tk-body .full{grid-column:1/-1}
+.tk-perf{position:relative;border-top:2px dashed var(--line);margin:0 14px}
+.tk-perf::before,.tk-perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
+.tk-perf::before{left:-25px}.tk-perf::after{right:-25px}
+.tk-qr{padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.qrbox{background:#fff;padding:10px;border-radius:10px;width:180px;max-width:100%}
+.qrbox svg{display:block;width:100%;height:auto}
+.tk-actions{display:flex;gap:8px;padding:0 18px 18px;flex-wrap:wrap}
+.tk-actions .btn{flex:1}
+
+/* Scanner */
+.scan-grid{display:grid;grid-template-columns:380px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:900px){.scan-grid{grid-template-columns:1fr}}
+.device{margin:0 auto;width:340px;max-width:100%;border-radius:42px;background:#050506;border:1px solid #2a2d31;padding:14px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.device.hand{border-radius:26px 26px 60px 60px;background:#1a1c1f;border-color:#34383e;padding:18px 16px 70px;position:relative}
+.device.hand::after{content:"";position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:110px;height:30px;border-radius:15px;background:var(--accent);opacity:.85}
+.screen{border-radius:30px;overflow:hidden;background:#0b0c0d;min-height:560px;display:flex;flex-direction:column}
+.device.hand .screen{border-radius:12px;min-height:500px}
+.s-head{padding:16px 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78rem}
+.s-count{padding:0 16px 12px}
+.s-count b{font-family:var(--f-display);font-size:1.7rem}
+.viewfinder{position:relative;margin:0 16px;aspect-ratio:1/1;max-width:100%;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#23262b,#0d0e10)}
+.vf-corners{position:absolute;inset:18%;border-radius:12px}
+.vf-corners i{position:absolute;width:34px;height:34px;border-color:var(--accent);border-style:solid;border-width:0}
+.vf-corners i:nth-child(1){top:0;left:0;border-top-width:4px;border-left-width:4px;border-top-left-radius:10px}
+.vf-corners i:nth-child(2){top:0;right:0;border-top-width:4px;border-right-width:4px;border-top-right-radius:10px}
+.vf-corners i:nth-child(3){bottom:0;left:0;border-bottom-width:4px;border-left-width:4px;border-bottom-left-radius:10px}
+.vf-corners i:nth-child(4){bottom:0;right:0;border-bottom-width:4px;border-right-width:4px;border-bottom-right-radius:10px}
+.scanline{position:absolute;left:18%;right:18%;height:2px;background:var(--accent);box-shadow:0 0 14px var(--accent);top:20%;animation:scan 2.2s ease-in-out infinite alternate}
+@keyframes scan{to{top:80%}}
+@media (prefers-reduced-motion:reduce){.scanline{animation:none;top:50%}}
+.vf-hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:.75rem;color:#8a9097}
+.result{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:18px;color:#fff}
+.result.ok{background:color-mix(in srgb,var(--ok) 92%,#000)}
+.result.warn{background:color-mix(in srgb,var(--warn) 92%,#000);color:#1a1205}
+.result.bad{background:color-mix(in srgb,var(--bad) 92%,#000)}
+.result .big{font-family:var(--f-display);font-size:1.7rem;font-weight:700;letter-spacing:.02em}
+.result .ic{font-size:2.6rem;line-height:1;font-weight:700}
+.s-info{padding:14px 16px;display:flex;flex-direction:column;gap:6px;font-size:.85rem;flex:1}
+.s-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 16px}
+.log{display:flex;flex-direction:column}
+.log-item{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.log-item:last-child{border-bottom:0}
+.led{width:10px;height:10px;border-radius:50%;flex:none}
+
+/* Verwaltung */
+.admin{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;align-items:start}
+.side{display:flex;flex-direction:column;gap:2px;position:sticky;top:130px}
+.side button{text-align:left;border:0;background:transparent;padding:9px 12px;border-radius:8px;color:var(--muted);font-weight:600}
+.side button.on{background:var(--surface2);color:var(--fg);box-shadow:inset 3px 0 0 var(--accent)}
+@media (max-width:900px){.admin{grid-template-columns:1fr}.side{position:static;flex-direction:row;overflow-x:auto}.side button{white-space:nowrap}.side button.on{box-shadow:inset 0 -2px 0 var(--accent)}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:720px){.kpis.k3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{padding:16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.kpi b{font-family:var(--f-display);font-size:1.55rem;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi small{color:var(--muted);font-size:.78rem}
+.kpi.hl{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
+@media (max-width:1000px){.two{grid-template-columns:1fr}}
+.chart svg{width:100%;height:auto;display:block}
+.hbar{display:grid;grid-template-columns:110px minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:.84rem;padding:5px 0}
+.seg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.seg button{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.seg button b{font-family:var(--f-display);font-size:1.3rem}
+.seg button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.filt{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:3px}
+.filt button{border:0;background:transparent;padding:5px 10px;border-radius:6px;color:var(--muted);font-weight:600;font-size:.82rem}
+.filt button.on{background:var(--surface3);color:var(--fg)}
+.integ{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.integ .card{display:flex;flex-direction:column;gap:10px;padding:16px}
+.ilogo{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-family:var(--f-display);background:var(--surface3);flex:none}
+.evlog{font-family:var(--f-mono);font-size:.78rem;max-height:280px;overflow:auto;background:var(--bg);border-radius:8px;border:1px solid var(--line);padding:10px 12px}
+.evlog div{padding:3px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px}
+.evlog div:last-child{border-bottom:0}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatches button{width:30px;height:30px;border-radius:8px;border:2px solid transparent}
+.swatches button.on{border-color:var(--fg)}
+
+/* Vorteile */
+.compare td,.compare th{white-space:normal;vertical-align:top;min-width:180px}
+.compare td:first-child{font-weight:600;min-width:150px}
+.yes{color:var(--ok);font-weight:600}.no{color:var(--bad);font-weight:600}
+
+/* Modal + Drawer */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.modal{background:var(--surface);border:1px solid var(--line);border-radius:14px;width:100%;max-width:760px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.modal-body{padding:18px}
+/* Druckticket auf Papier */
+.paper{background:var(--paper);color:var(--paper-ink);border-radius:4px;padding:28px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.pt{display:grid;grid-template-columns:minmax(0,1fr) 190px;border:1.5px solid var(--paper-ink);border-radius:6px;overflow:hidden}
+@media (max-width:620px){.pt{grid-template-columns:1fr}}
+.pt-main{padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.pt-stub{border-left:2px dashed var(--paper-ink);padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+@media (max-width:620px){.pt-stub{border-left:0;border-top:2px dashed var(--paper-ink)}}
+.pt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px}
+.pt .lbl{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;color:var(--paper-muted);font-weight:700}
+.pt h2{font-size:1.5rem;color:var(--paper-ink)}
+.pt-band{height:8px;background:var(--accent)}
+.fine{font-size:.68rem;color:var(--paper-muted);line-height:1.45}
+.barcode{height:38px;width:100%;background:repeating-linear-gradient(90deg,var(--paper-ink) 0 2px,transparent 2px 4px,var(--paper-ink) 4px 5px,transparent 5px 8px,var(--paper-ink) 8px 11px,transparent 11px 12px)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--surface);border-left:1px solid var(--line);z-index:60;overflow:auto;padding:calc(18px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) 18px 18px;display:flex;flex-direction:column;gap:16px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:80;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.note{border:1px dashed color-mix(in srgb,var(--warn) 50%,var(--line));border-radius:var(--r);padding:12px 14px;font-size:.85rem;color:var(--muted);display:flex;gap:10px;align-items:flex-start}
+.note b{color:var(--fg)}
+.section-gap{display:flex;flex-direction:column;gap:18px}
+body{margin:0}
+.grp{align-self:center;padding:0 8px 0 6px;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ev-img{aspect-ratio:16/8;max-width:100%;background-size:cover;background-position:center;border-bottom:1px solid var(--line)}
+.ev-banner{margin-top:14px;aspect-ratio:21/6;max-width:100%;border-radius:var(--r);background-size:cover;background-position:center;border:1px solid var(--line)}
+@media (max-width:620px){.ev-banner{aspect-ratio:16/7}}
+.logo-img{height:38px;width:auto;max-width:160px;object-fit:contain}
+.camvideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vf-corners,.scanline,.vf-hint{z-index:1}
+.result{z-index:2}
+.areabar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;max-width:100%}
+.areabar .filt{overflow-x:auto;max-width:100%}
+.areabar .filt button{white-space:nowrap}
+.tourbtn{white-space:nowrap}.tb-s{display:none}
+@media (max-width:560px){.tb-l{display:none}.tb-s{display:inline}.demo-badge{display:none}}
+ol.tour{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;line-height:1.5}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff!important}
+  body{padding:0!important}
+  body::before{display:none}
+  body>*:not(#layer){display:none!important}
+  #layer .overlay{position:static;background:none;padding:0;display:block}
+  #layer .modal{border:0;background:#fff;max-width:none}
+  #layer .modal-head,#layer .noprint{display:none!important}
+  #layer .modal-body{padding:0}
+  #layer,#layer .overlay,#layer .modal,#layer .modal-body{background:#fff!important}
+  .paper{box-shadow:none;padding:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brandline">
+      <div class="sysname"><b>Eigenes Ticketsystem</b><span class="demo-badge">Demo · Beispieldaten</span><button class="btn sm ghost tourbtn" data-a="tour"><span class="tb-l">So funktioniert die Demo</span><span class="tb-s">Hilfe</span></button></div>
+      <div class="tenants" id="tenants" role="tablist" aria-label="Firma wählen"></div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Bereiche"></nav>
+  </div>
+</header>
+<main id="app"></main>
+<div id="layer"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- Grundlagen ---------- */
+const DEMO_NOW = new Date(2026,11,1,17,31);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur = n => n.toLocaleString("de-DE",{style:"currency",currency:"EUR"});
+const eur0 = n => n.toLocaleString("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+const int = n => Math.round(n).toLocaleString("de-DE");
+const pct = n => (n*100).toLocaleString("de-DE",{maximumFractionDigits:1}) + " %";
+const WD = ["So","Mo","Di","Mi","Do","Fr","Sa"], MO = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+const dDate = d => `${WD[d.getDay()]}, ${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.${d.getFullYear()}`;
+const dTime = d => `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+const dShort = d => `${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.`;
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function wpick(r, items){const tot=items.reduce((s,i)=>s+i[1],0);let x=r()*tot;for(const i of items){x-=i[1];if(x<=0)return i[0];}return items[items.length-1][0];}
+function inkFor(hex){const h=hex.replace("#","");const n=parseInt(h.length===3?h.split("").map(c=>c+c).join(""):h,16);const r=(n>>16)&255,g=(n>>8)&255,b=n&255;const L=(0.2126*r+0.7152*g+0.0722*b)/255;return L>0.55?"#141414":"#FFFFFF";}
+
+/* ---------- Mandanten (Platzhalter) ---------- */
+const TCFG = {
+  hu:{name:"Hudson Eventloft",short:"Hudson Eventloft",mark:"HE",tag:"Eventloft im Hafenspeicher · Bremen-Überseestadt",prefix:"HE",accent:"#C9A46A",seed:11,domain:"hudson-eventloft.de",
+     venue:"Hudson Eventloft",city:"Bremen",sub:"Party",
+     events:[{t:"Soho-Club Night",d:[2026,10,21,22,0]},{t:"Afterwork im Loft",d:[2026,11,1,18,30]},{t:"X-Mas Loft Party",d:[2026,11,19,22,0]},{t:"Silvester im Hudson",d:[2026,11,31,21,0]}],
+     cats:[["Early Bird",15,110],["Regulär",22,290],["VIP-Lounge",59,40]],
+     addons:[["Garderobe",3,.45],["Begrüßungsdrink",6,.22],["Fast Lane",10,.12],["Flaschen-Gutschein (100 €)",89,.02]],
+     pkg:{name:"Lounge-Tisch für 6",price:349,n:6,cat:2,inc:["Garderobe","Flaschen-Gutschein (100 €)"],desc:"6 VIP-Plätze am reservierten Tisch, Flasche und Garderobe"}},
+  sb:{name:"Seebühne Bremen",short:"Seebühne",mark:"SB",tag:"Open-Air-Bühne am Wasser · Bremen",prefix:"SB",accent:"#5FB3C8",seed:23,domain:"seebuehne-bremen.de",domainGuess:true,
+     venue:"Seebühne Bremen, Waterfront",city:"Bremen",sub:"Open-Air-Konzert",hero:"seebuehne",
+     events:[{t:"The Jacksons & Debbie Sledge · Opening Weekend",d:[2026,6,18,20,0],real:true,img:"konzert"},{t:"SCHILLER · Sommerklang 2026",d:[2026,6,24,20,0],real:true,img:"openair"},{t:"Opening Weekend 2027",d:[2027,6,17,20,0],img:"konzert"},{t:"Comedy Open Air 2027",d:[2027,6,24,19,30],img:"openair"}],
+     cats:[["Stehplatz",59,1800],["Sitzplatz",79,900],["Premium (vorne, inkl. Lounge)",139,120]],
+     addons:[["Parkticket",9,.2],["Getränke-Gutschein (20 € Guthaben)",18,.22],["Sitzkissen & Decke",8,.1],["Shuttle ab Hauptbahnhof",6,.12]],
+     pkg:{name:"Lounge-Paket",price:189,n:1,cat:2,inc:["Getränke-Gutschein (20 € Guthaben)","Parkticket"],desc:"Premium-Platz, Lounge-Zugang, Getränke-Gutschein und Parkticket"}},
+  bte:{name:"Bremer Tor Event",short:"Bremer Tor Event",mark:"BT",tag:"Events & Catering · Delmenhorst",prefix:"BT",accent:"#E2B33C",seed:37,domain:"bremer-tor-event.de",
+     venue:"Waldbühne",city:"Delmenhorst",sub:"Event",hero:"bte-hero",
+     events:[{t:"90er Party",d:[2026,10,21,21,0],real:true,img:"party90"},{t:"Kohlfahrt mit Grünkohlessen",d:[2026,11,1,18,30],img:"kohlfahrt"},{t:"X-Mas Party",d:[2026,11,12,21,0],img:"xmas"},{t:"Spargel-Tour 2027",d:[2027,4,29,11,0],img:"spargel"}],
+     cats:[["Ticket",19,380],["Ticket inkl. Essen",39,200],["VIP-Tisch",69,40]],
+     addons:[["Garderobe",3,.4],["Getränkemarken (10 Stück)",25,.25],["Shuttle-Bus",8,.12],["Fast Lane",8,.08]],
+     pkg:{name:"Firmen-Paket für 8",price:299,n:8,cat:1,inc:["Getränkemarken (10 Stück)"],desc:"8 Tickets inkl. Essen und Getränkemarken für die ganze Gruppe"}},
+  bs:{name:"Bremer Tor bei Schierenbeck",short:"Bremer Tor Schierenbeck",mark:"BS",tag:"Partys & Feiern · Delmenhorst",prefix:"BS",accent:"#B9BEC6",seed:53,domain:"bremer-tor.de",
+     venue:"Bremer Tor bei Schierenbeck",city:"Delmenhorst",sub:"Party & Feier",hero:"bs-hero",
+     events:[{t:"Single Party",d:[2026,10,22,21,0],img:"singleparty"},{t:"Afterwork am Bremer Tor",d:[2026,11,1,18,30],img:"afterwork"},
+       {t:"Weihnachtsbrunch",d:[2026,11,25,11,0],real:true,img:"brunch",cats:[["Erwachsene",38.5,150],["Kinder bis 12 Jahre",19.5,40],["Tisch am Fenster (p. P.)",45,20]]},
+       {t:"Silvester 2026",d:[2026,11,31,18,0],real:true,img:"silvester",cats:[["Ab 22 Uhr inkl. Getränke",67.5,300],["Ab 18 Uhr inkl. Buffet & Getränke",112.5,220],["VIP-Tisch ab 18 Uhr (p. P.)",139,24]]}],
+     cats:[["Eintritt",12,300],["Eintritt inkl. Getränk",17,200],["VIP-Bereich",35,30]],
+     addons:[["Garderobe",3,.45],["Sekt-Empfang",6,.2],["Parkplatz",5,.15],["Taxi-Gutschein",15,.06]],
+     pkg:{name:"Feier-Paket für 4",price:59,n:4,cat:1,inc:["Garderobe"],desc:"4 Eintritte inkl. Getränk und Garderobe"}},
+  b3:{name:"Brinkumer 3Days",short:"Brinkumer 3Days",mark:"B3",tag:"Charity-Festival · Brinkum (Stuhr)",prefix:"B3",accent:"#6CC08B",seed:71,domain:"brinkumer3days.de",domainGuess:true,
+     venue:"Festgelände Brinkum",city:"Stuhr",sub:"Festival · 16+",
+     events:[{t:"Sommer Party XXL 2026",d:[2026,7,15,18,0],real:true},{t:"Benefiz-Warm-up für Kickers For Help",d:[2026,11,1,18,30]},{t:"3Days 2027 · Freitag: 90er & 2000er Party",d:[2027,7,13,19,0]},{t:"3Days 2027 · Samstag: Sommer Party XXL",d:[2027,7,14,18,0]}],
+     cats:[["Abendticket",19,900],["Frühbucher",15,400],["VIP-Bereich",49,80]],
+     addons:[["Getränkemarken (10 Stück)",25,.25],["Festival-Bändchen 3 Tage",29,.12],["Shuttle-Bus",5,.15],["Spende Kickers For Help",5,.2]],
+     pkg:{name:"3-Tages-Pass",price:45,n:1,cat:0,inc:["Festival-Bändchen 3 Tage"],desc:"Eintritt an allen drei Tagen (Fr–So) mit Bändchen"}}
+};
+const TIDS = (window.TS_ONLY||Object.keys(TCFG)).filter(id=>TCFG[id]);
+const TS_GROUP = window.TS_GROUP||"";
+const IS_EMBED = (()=>{try{return window.top!==window.self;}catch(e){return true;}})();
+const dec = x=>{try{return decodeURIComponent(x);}catch(e){return x;}};
+function sigOf(no,ev,c,h){return hash(no+"|"+ev+"|"+c+"|"+h+"|demo-signatur");}
+function makeQr(no,ev,cat,holder){const c=encodeURIComponent(cat),h=encodeURIComponent(holder);return ["TK2",no,ev,c,h,sigOf(no,ev,c,h)].join("|");}
+/* ---------- Speichern im Browser ---------- */
+const LSK="ts-demo-v3";
+function loadP(){try{const x=JSON.parse(localStorage.getItem(LSK));if(x&&x.buys)return x;}catch(e){}return {buys:[],checks:{},foreign:{}};}
+let P=loadP();
+function saveP(){try{localStorage.setItem(LSK,JSON.stringify(P));}catch(e){}}
+function revive(o){const x=Object.assign({},o);["created","since","checkedIn"].forEach(k=>{if(x[k])x[k]=new Date(x[k]);});return x;}
+function applyP(tid,d){P.buys.filter(b=>b.tid===tid).forEach(b=>{if(b.cust&&!d.customers.find(c=>c.id===b.cust.id))d.customers.unshift(revive(b.cust));d.orders.push(revive(b.order));b.tickets.forEach(t0=>{const t=revive(t0);d.tickets.push(t);d.mine.unshift(t.no);const e=d.events.find(e=>e.id===t.eventId);if(e){const c=e.cats.find(c=>c.name===t.cat);if(c)c.sold++;e.seq++;}});});d.tickets.forEach(t=>{const c=P.checks[t.no];if(c){t.checkedIn=new Date(c.at);t.device=c.dev;}});}
+const FIRST = ["Lena","Jonas","Mia","Finn","Lea","Paul","Hannah","Luca","Emma","Ben","Sophie","Elias","Marie","Noah","Lara","Felix","Anna","Tim","Laura","Jan","Clara","Moritz","Julia","Nils","Sarah","Tom","Lisa","Max","Katharina","Leon","Nele","Ole","Merle","Hauke","Frieda","Malte","Ida","Jannik","Svenja","Bjarne"];
+const LAST = ["Müller","Schmidt","Schneider","Fischer","Weber","Meyer","Wagner","Becker","Schulz","Hoffmann","Koch","Richter","Klein","Wolf","Neumann","Schwarz","Braun","Hansen","Petersen","Jensen","Lange","Krüger","Hartmann","Werner","Lorenz","Brandt","Voß","Ehlers","Kruse","Möller","Thomsen","Claußen","Albers","Rohde","Behrens","Timm","Dreyer","Sievers","Paulsen","Lüders"];
+const CITIES = [["20095","Hamburg"],["22765","Hamburg"],["23552","Lübeck"],["24103","Kiel"],["28195","Bremen"],["21335","Lüneburg"],["19053","Schwerin"],["18055","Rostock"],["25746","Heide"],["24937","Flensburg"],["30159","Hannover"],["21614","Buxtehude"]];
+const CHANNELS = [["Instagram",22],["Facebook",12],["TikTok",14],["Google Suche",16],["Google Ads",10],["Newsletter",14],["Direkt",12]];
+const PAYS = [["PayPal",34],["Kreditkarte",24],["Klarna",14],["Apple Pay",16],["Google Pay",6],["SEPA-Lastschrift",6]];
+
+function checkDigit(s){let sum=0;for(const ch of s.replace(/\D/g,"")) sum+= +ch;return sum%10;}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36).toUpperCase().slice(0,6);}
+
+/* ---------- Beispieldaten erzeugen ---------- */
+function gen(tid){
+  const cfg = TCFG[tid], r = rng(cfg.seed*7919);
+  const pick = a => a[Math.floor(r()*a.length)];
+  const fills=[.88,.74,.5,.33]; const dayKey=d=>d.getFullYear()*10000+d.getMonth()*100+d.getDate(); const nowK=dayKey(DEMO_NOW);
+  const events = cfg.events.map((x,i)=>{
+    const [y,m,d,hh,mi]=x.d; const start=new Date(y,m,d,hh,mi); const k=dayKey(start);
+    const status=k<nowK?"past":k===nowK?"today":"upcoming";
+    const doors=new Date(start.getTime()-(status==="today"?90:60)*60000);
+    return {id:tid+"e"+i,tid,img:x.img||null,title:x.t,sub:cfg.sub,venue:cfg.venue,city:cfg.city,start,doors,real:!!x.real,code:String(m+1).padStart(2,"0")+String(d).padStart(2,"0"),
+      cats:(x.cats||cfg.cats).map(([name,price,cap])=>({name,price,cap,sold:0})),fill:fills[i],status,seq:0};
+  });
+  const capAll = cfg.cats.reduce((s,c)=>s+c[2],0);
+  const customers=[]; const nCust=Math.round(capAll*1.15);
+  for(let i=0;i<nCust;i++){
+    const f=pick(FIRST), l=pick(LAST), c=pick(CITIES);
+    customers.push({id:tid+"c"+i,first:f,last:l,name:f+" "+l,email:(f+"."+l).toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss")+(i%7===0?String(i%90+10):"")+"@beispiel-mail.de",
+      phone:"+49 1"+(50+Math.floor(r()*30))+" "+String(Math.floor(r()*9e6)+1e6),plz:c[0],city:c[1],optin:r()<.63,source:null,since:null});
+  }
+  const orders=[], tickets=[], used=[];
+  let oseq=10000;
+  events.forEach(ev=>{
+    const target=Math.round(ev.cats.reduce((s,c)=>s+c.cap,0)*ev.fill); let sold=0, guard=0;
+    while(sold<target && guard++<5000){
+      const cust = (used.length>20 && r()<.28) ? pick(used) : pick(customers);
+      const isPkg = r()<.05;
+      let qty = isPkg ? cfg.pkg.n : wpick(r,[[1,28],[2,46],[3,10],[4,16]]);
+      let ci = isPkg ? Math.min(cfg.pkg.cat,ev.cats.length-1) : wpick(r,[[0,62],[1,30],[2,8]]);
+      if(ev.cats[ci].sold+qty>ev.cats[ci].cap){ ci=ev.cats.findIndex(c=>c.sold+qty<=c.cap); if(ci<0) break; }
+      let created;
+      if(ev.status==="upcoming"){ created=new Date(DEMO_NOW.getTime()-Math.pow(r(),1.7)*40*864e5); }
+      else { created=new Date(ev.start.getTime()-(Math.pow(r(),1.8)*55*864e5+3600e3)); if(created>DEMO_NOW) created=new Date(DEMO_NOW.getTime()-r()*864e5); }
+      const channel=wpick(r,CHANNELS), pay=wpick(r,PAYS);
+      if(!cust.source){cust.source=channel;cust.since=created;} else if(created<cust.since){cust.since=created;}
+      if(!used.includes(cust)) used.push(cust);
+      const o={id:cfg.prefix+"-B"+(oseq++),customerId:cust.id,eventId:ev.id,created,channel,pay,items:[],total:0,pkg:isPkg?cfg.pkg.name:null};
+      for(let k=0;k<qty;k++){
+        ev.seq++; const base=`${cfg.prefix}-${ev.code}-${String(ev.seq).padStart(5,"0")}`; const no=base+"-"+checkDigit(base);
+        const holder = k===0 ? cust.name : (r()<.15 ? cust.first+" "+pick(LAST) : pick(FIRST)+" "+pick(LAST));
+        const addons = isPkg ? cfg.pkg.inc.slice() : cfg.addons.filter(a=>r()<a[2]*(k===0?1:.6)).map(a=>a[0]);
+        let checkedIn=null;
+        if(ev.status==="past" && r()<.84) checkedIn=new Date(ev.doors.getTime()+Math.min(170,Math.abs((r()+r()+r()-1.2)*70))*60000);
+        if(ev.status==="today" && r()<.36) checkedIn=new Date(ev.doors.getTime()+r()*30*60000);
+        const t={no,qr:makeQr(no,ev.id,ev.cats[ci].name,holder),eventId:ev.id,orderId:o.id,customerId:cust.id,holder,cat:ev.cats[ci].name,price:isPkg?cfg.pkg.price/qty:ev.cats[ci].price,addons,checkedIn,device:checkedIn?pick(["Eingang 1 · Handscanner","Eingang 1 · Handscanner","Eingang 2 · Handy-App"]):null};
+        tickets.push(t); o.items.push(t.no);
+        o.total += isPkg?0:ev.cats[ci].price;
+        if(!isPkg) addons.forEach(a=>{o.total+=cfg.addons.find(x=>x[0]===a)[1];});
+      }
+      if(isPkg) o.total=cfg.pkg.price;
+      ev.cats[ci].sold+=qty; sold+=qty; orders.push(o);
+    }
+  });
+  const settings={name:cfg.name,short:cfg.short,mark:cfg.mark,tag:cfg.tag,accent:cfg.accent,domain:"tickets."+cfg.domain,sender:"tickets@"+cfg.domain,prefix:cfg.prefix,
+    pay:{"PayPal":true,"Kreditkarte":true,"Klarna":true,"Apple Pay":true,"Google Pay":true,"SEPA-Lastschrift":false},
+    fee:0, personal:true, wallet:true, resale:false,
+    track:{meta:{on:true,id:"1048"+cfg.seed+"77310592"},capi:{on:true},tiktok:{on:tid!=="sb",id:"C"+hash(tid+"tt")+"Q2K"},ga4:{on:true,id:"G-"+hash(tid+"ga")+"8K"},gads:{on:tid!=="bs",id:"AW-1"+cfg.seed+"8842"+cfg.seed},gtm:{on:false,id:"GTM-"+hash(tid+"gtm")}},
+    consent:true};
+  const out={cfg,events,customers,orders,tickets,settings,mine:[],segments:[]};
+  applyP(tid,out);
+  return out;
+}
+const D={};
+const db = () => (D[S.t] ||= gen(S.t));
+const tidOf = id => { const m=String(id).match(/^([a-z0-9]+?)(e|c)\d/); return m&&TCFG[m[1]]?m[1]:S.t; };
+const dOf = id => D[id]||gen0(id);
+const evById = id => dOf(tidOf(id)).events.find(e=>e.id===id);
+const custById = id => { const d=dOf(tidOf(id)); return d.customers.find(c=>c.id===id) || Object.values(D).flatMap(x=>x.customers).find(c=>c.id===id); };
+function findTicket(no){for(const id of TIDS){const t=dOf(id).tickets.find(x=>x.no===no);if(t)return t;}return null;}
+function lastPast(d){return d.events.filter(e=>e.status==="past").sort((a,b)=>b.start-a.start)[0]||d.events[0];}
+function ad(){ if(S.area!=="all") return dOf(S.area); const ds=TIDS.map(dOf); return {merged:true,cfg:db().cfg,settings:db().settings,events:ds.flatMap(d=>d.events),orders:ds.flatMap(d=>d.orders),tickets:ds.flatMap(d=>d.tickets),customers:ds.flatMap(d=>d.customers),segments:ds.flatMap(d=>d.segments),mine:[]}; }
+function areaName(){ return S.area==="all" ? (TS_GROUP?TS_GROUP+" gesamt":"Alle Bereiche") : dOf(S.area).settings.name; }
+
+/* ---------- Zustand ---------- */
+const S={t:TIDS[0],area:TIDS[0],foreign:{},tour:false,view:"shop",admin:"dashboard",
+  shop:{step:"list",ev:null,q:{},a:{},p:0},
+  scan:{mode:"app",ev:null,last:null,log:[]},
+  evalEv:null,evalFilter:"all",evalQ:"",seg:"all",custQ:"",drawer:null,modal:null,
+  trackLog:[], utm:{ev:null,src:"instagram"},
+  calc:{tickets:25000,price:32,fee:12,fix:1.5,payFee:2}};
+
+function track(name,value,extra){
+  const st=db().settings.track, out=[];
+  const time=dTime(new Date());
+  if(st.meta.on) out.push(["Meta Pixel",name==="Purchase"?"Purchase":name]);
+  if(st.meta.on&&st.capi.on&&name==="Purchase") out.push(["Meta Conversions API (Server)","Purchase"]);
+  if(st.tiktok.on) out.push(["TikTok Pixel",({ViewContent:"ViewContent",AddToCart:"AddToCart",InitiateCheckout:"InitiateCheckout",Purchase:"CompletePayment",PageView:"Pageview"})[name]||name]);
+  if(st.ga4.on) out.push(["Google Analytics 4",({ViewContent:"view_item",AddToCart:"add_to_cart",InitiateCheckout:"begin_checkout",Purchase:"purchase",PageView:"page_view"})[name]||name]);
+  if(st.gads.on&&name==="Purchase") out.push(["Google Ads","conversion"]);
+  out.forEach(([p,e])=>S.trackLog.unshift({time,p,e,v:value,t:S.t,x:extra||""}));
+  S.trackLog=S.trackLog.slice(0,60);
+}
+
+/* ---------- QR-Code ---------- */
+function qrSvg(text){
+  try{
+    if(typeof qrcode==="function"){
+      const q=qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount();let d="";
+      for(let r=0;r<n;r++)for(let c=0;c<n;c++) if(q.isDark(r,c)) d+=`M${c+2} ${r+2}h1v1h-1z`;
+      return `<svg viewBox="0 0 ${n+4} ${n+4}" shape-rendering="crispEdges" role="img" aria-label="QR-Code"><rect width="${n+4}" height="${n+4}" fill="#fff"/><path d="${d}" fill="#111"/></svg>`;
+    }
+  }catch(e){}
+  const rr=rng(parseInt(hash(text),36));let d="";const n=25;
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){const f=(r<7&&c<7)||(r<7&&c>n-8)||(r>n-8&&c<7);if(f){const rr2=r>n-8?r-(n-7):r,cc=c>n-8?c-(n-7):c;if(rr2===0||rr2===6||cc===0||cc===6||(rr2>1&&rr2<5&&cc>1&&cc<5))d+=`M${c+2} ${r+2}h1v1h-1z`;}else if(rr()<.5)d+=`M${c+2} ${r+2}h1v1h-1z`;}
+  return `<svg viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR-Code"><rect width="29" height="29" fill="#fff"/><path d="${d}" fill="#111"/></svg>`;
+}
+
+/* ---------- Kopf ---------- */
+function applyBrand(){
+  const st=db().settings; const root=document.documentElement.style;
+  root.setProperty("--accent",st.accent); root.setProperty("--accent-ink",inkFor(st.accent));
+}
+function renderTop(){
+  $("#tenants").innerHTML = (TS_GROUP?`<span class="grp">${esc(TS_GROUP)}</span>`:"")+TIDS.map(id=>{const st=(D[id]||gen0(id)).settings;return `<button role="tab" aria-selected="${S.t===id}" class="${S.t===id?"on":""}" data-a="tenant" data-id="${id}"><span class="tdot" style="background:${esc(st.accent)}"></span>${esc(st.short||st.name)}</button>`;}).join("");
+  const nav=[["shop","Ticketshop","Kundensicht"],["tickets","Meine Tickets","digital & Druck"],["scanner","Einlass","Scanner / App"],["admin","Verwaltung","Dashboard & Daten"],["vorteile","Vorteile","für die Geschäftsführung"]];
+  $("#nav").innerHTML = nav.map(([k,l,s])=>`<button class="${S.view===k?"on":""}" data-a="nav" data-v="${k}">${l}<small>${s}</small></button>`).join("");
+}
+function dbx0(){return db();}
+function gen0(id){return D[id]=gen(id);}
+
+/* ---------- Ticketshop ---------- */
+const PROMOS={WINTER10:{pct:.10,label:"10 % Rabatt"},STAMMGAST15:{pct:.15,label:"15 % für Stammgäste"}};
+function fv(id,def){ const f=S.shop.form||{}; return f[id]!==undefined?f[id]:def; }
+function keepForm(){ const f=S.shop.form||(S.shop.form={}); document.querySelectorAll("#checkout input[type=text],#checkout input[type=email],#checkout input[type=tel]").forEach(i=>{f[i.id]=i.value;}); }
+function evBg(e){ return `background-image:${e.img?`url('assets/${e.img}.jpg'),`:""}linear-gradient(135deg,color-mix(in srgb,var(--accent) 38%,#1b1c1f),#141518 70%)`; }
+function tourModal(){
+  return `<div class="overlay" data-a="closeBg"><div class="modal" role="dialog" aria-label="So funktioniert die Demo" style="max-width:620px"><div class="modal-head"><h3>So funktioniert die Demo</h3><button class="btn sm" data-a="tourClose">Schließen</button></div><div class="modal-body stack">
+  <p class="muted">Dies ist ein Beispiel, wie unser eigenes Ticketsystem${TS_GROUP?" für "+esc(TS_GROUP):""} aussehen kann. Alles lässt sich anklicken. Es wird nichts bezahlt und nichts verschickt.</p>
+  <ol class="tour">
+    <li><b>Ticketshop:</b> Veranstaltung öffnen, Tickets und Extras wählen, kaufen.</li>
+    <li><b>Meine Tickets:</b> das gekaufte Ticket mit QR-Code und Nummer. „Druckversion“ zeigt das PDF zum Ausdrucken.</li>
+    <li><b>Einlass:</b> Ticket scannen.${CAM_OK?" Tipp: Diese Seite zusätzlich auf dem Handy öffnen, „Kamera starten“ drücken und den QR-Code vom Bildschirm scannen.":" Mit den Test-Knöpfen sehen Sie gültig, schon gescannt und gefälscht."}</li>
+    <li><b>Verwaltung:</b> Umsatz, wer war da und wer nicht, Kundendaten und Tracking. ${TIDS.length>1?"Oben zwischen „Gesamt“ und den einzelnen Bereichen umschalten.":""}</li>
+    <li><b>Vorteile:</b> Vergleich mit Hansa-Ticket & Co. und Ersparnisrechner.</li>
+  </ol>
+  <p class="dim" style="font-size:.8rem">Alle Kunden, Zahlen und die meisten Veranstaltungen sind Beispiele. Ihre Käufe und Scans bleiben nur in diesem Browser gespeichert und lassen sich unter Verwaltung › Einstellungen zurücksetzen.</p>
+  <button class="btn pri" data-a="tourClose">Demo starten</button></div></div></div>`;
+}
+function shopFrame(inner){
+  const st=db().settings;
+  return `<div class="browser"><div class="browser-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">https://<b>${esc(st.domain)}</b>${S.shop.step==="list"?"":"/"+(S.shop.step==="detail"?"event":"kasse")}</div></div>
+  <div class="shop-head"><div class="logo"><img class="logo-img" src="assets/logo-${S.t}.png" alt="" onload="this.nextElementSibling.hidden=true" onerror="this.remove()"><span class="logo-mark">${esc(st.mark)}</span>${esc(st.name)} <span class="muted" style="font-family:var(--f-body);font-weight:500;font-size:.85rem">Tickets</span></div>
+  <div class="row"><span class="muted" style="font-size:.85rem">Veranstaltungen</span><span class="muted" style="font-size:.85rem">Gutscheine</span><span class="muted" style="font-size:.85rem">Mein Konto</span></div></div>${inner}</div>`;
+}
+function renderShop(){
+  const st=db().settings, sh=S.shop;
+  let inner="";
+  if(sh.step==="list"){
+    const evs=db().events.filter(e=>e.status!=="past");
+    const hero=db().cfg.hero; inner=`<div class="shop-hero" style="${hero?`background-image:linear-gradient(90deg,rgba(14,15,17,.94) 25%,rgba(14,15,17,.55)),url('assets/${hero}.jpg'),linear-gradient(120deg,color-mix(in srgb,var(--accent) 14%,var(--surface)) 0%,var(--surface) 60%);background-size:cover;background-position:center`:""}"><div class="label" style="color:var(--accent)">${esc(st.tag)}</div><h1 style="margin-top:6px">Tickets direkt beim Veranstalter</h1><p class="muted" style="margin-top:8px;max-width:58ch">Ohne Vorverkaufsgebühr. Ticket sofort aufs Handy oder zum Ausdrucken.</p></div>
+    <div class="shop-body"><div class="events">${evs.map(e=>{const left=e.cats.reduce((s,c)=>s+c.cap-c.sold,0);const cap=e.cats.reduce((s,c)=>s+c.cap,0);const from=Math.min(...e.cats.map(c=>c.price));
+      return `<button class="ev" data-a="shopEv" data-id="${e.id}"><div class="ev-img" style="${evBg(e)}"></div><div class="ev-top"><div class="datebox"><span>${MO[e.start.getMonth()]}</span><b>${e.start.getDate()}</b></div><div class="grow"><h3>${esc(e.title)}</h3><div class="muted" style="font-size:.84rem;margin-top:3px">${dDate(e.start)} · ${dTime(e.start)} Uhr</div><div class="muted" style="font-size:.84rem">${esc(e.venue)}, ${esc(e.city)}</div></div></div>
+      <div style="padding:0 16px 12px"><div class="bar"><i style="width:${(1-left/cap)*100}%"></i></div><div class="dim" style="font-size:.75rem;margin-top:5px">${e.status==="today"?"Heute · Abendkasse und Online":left<cap*.3?"Nur noch "+int(left)+" Tickets":"Tickets verfügbar"}</div></div>
+      <div class="ev-foot"><span>ab <b class="num">${eur(from)}</b></span>${e.real?`<span class="chip ok">laut Website</span>`:`<span class="chip">Beispiel</span>`}</div></button>`;}).join("")}</div>
+    <p class="dim" style="font-size:.78rem;margin-top:16px">Mit „Beispiel“ markierte Veranstaltungen und alle Verkaufszahlen sind erfunden. „Laut Website“ heißt: Name, Datum und Preise stammen von der Firmen-Website. <span class="annahme">Annahme</span></p></div>`;
+  } else {
+    const e=evById(sh.ev); const cfg=db().cfg;
+    const lines=[]; let total=0, count=0;
+    e.cats.forEach((c,i)=>{const q=sh.q[i]||0;if(q){lines.push([`${q}× ${c.name}`,q*c.price]);total+=q*c.price;count+=q;}});
+    if(sh.p){lines.push([`${sh.p}× ${cfg.pkg.name}`,sh.p*cfg.pkg.price]);total+=sh.p*cfg.pkg.price;count+=sh.p*cfg.pkg.n;}
+    cfg.addons.forEach((a,i)=>{const q=sh.a[i]||0;if(q){lines.push([`${q}× ${a[0]}`,q*a[1]]);total+=q*a[1];}});
+    const pr=sh.promo&&PROMOS[sh.promo]; if(pr){ lines.push([`Gutschein ${sh.promo} (${pr.label})`,-Math.round(total*pr.pct*100)/100]); total=Math.round(total*(1-pr.pct)*100)/100; }
+    const summary=`<div class="card pad sum"><h3>Warenkorb</h3><div style="margin-top:10px">${lines.length?lines.map(l=>`<div class="sumline"><span>${esc(l[0])}</span><span class="num">${eur(l[1])}</span></div>`).join(""):`<p class="muted" style="font-size:.88rem">Noch nichts ausgewählt.</p>`}
+      <div class="sumline"><span class="muted">Vorverkaufs- und Systemgebühr</span><span class="zero num">${eur(st.fee)}</span></div>
+      <div class="sumline total"><span>Gesamt</span><span class="num">${eur(total)}</span></div></div>
+      ${sh.step==="detail"?`<button class="btn pri" style="width:100%;margin-top:12px" data-a="toCheckout" ${count?"":"disabled"}>Zur Kasse</button>`:""}
+      <p class="dim" style="font-size:.76rem;margin-top:10px">Inkl. MwSt. Keine versteckten Gebühren.</p></div>`;
+    const steps=`<div class="steps"><span class="${sh.step==="detail"?"on":""}">1 Auswahl</span><span class="${sh.step==="checkout"?"on":""}">2 Daten & Zahlung</span><span class="${sh.step==="done"?"on":""}">3 Tickets</span></div>`;
+    const head=`<button class="btn sm ghost" data-a="shopBack">← Alle Veranstaltungen</button><div class="ev-banner" style="${evBg(e)}"></div><div style="margin-top:14px"><div class="label" style="color:var(--accent)">${esc(e.sub)}</div><h2 style="font-size:1.7rem;margin-top:4px">${esc(e.title)}</h2><p class="muted" style="margin-top:4px">${dDate(e.start)} · Einlass ${dTime(e.doors)} Uhr · Beginn ${dTime(e.start)} Uhr · ${esc(e.venue)}, ${esc(e.city)}</p></div>`;
+    if(sh.step==="detail"){
+      const stepper=(k,i,q)=>`<div class="stepper"><button data-a="qty" data-k="${k}" data-i="${i}" data-d="-1" aria-label="weniger">−</button><span>${q}</span><button data-a="qty" data-k="${k}" data-i="${i}" data-d="1" aria-label="mehr">+</button></div>`;
+      inner=`<div class="shop-body">${head}<div style="margin-top:18px">${steps}</div><div class="detail"><div class="stack">
+        <div class="card pad"><h3>Tickets</h3>${e.cats.map((c,i)=>{const left=c.cap-c.sold;return `<div class="prod"><div class="grow"><b>${esc(c.name)}</b><div class="muted" style="font-size:.82rem">${left>0?(left<30?`Nur noch ${left} verfügbar`:"Verfügbar"):"Ausverkauft"}</div></div><b class="num">${eur(c.price)}</b>${stepper("q",i,sh.q[i]||0)}</div>`;}).join("")}</div>
+        <div class="card pad" style="border-color:color-mix(in srgb,var(--accent) 45%,var(--line))"><div class="row" style="justify-content:space-between"><h3>Pakete</h3><span class="chip acc">Beliebt</span></div><div class="prod"><div class="grow"><b>${esc(cfg.pkg.name)}</b><div class="muted" style="font-size:.82rem">${esc(cfg.pkg.desc)}</div></div><b class="num">${eur(cfg.pkg.price)}</b>${stepper("p",0,sh.p)}</div></div>
+        <div class="card pad"><h3>Extras dazubuchen</h3><p class="muted" style="font-size:.84rem;margin-top:2px">Zusatzprodukte erscheinen auf dem Ticket und werden beim Einlass angezeigt.</p>${cfg.addons.map((a,i)=>`<div class="prod"><div class="grow"><b>${esc(a[0])}</b></div><b class="num">${eur(a[1])}</b>${stepper("a",i,sh.a[i]||0)}</div>`).join("")}</div>
+      </div>${summary}</div></div>`;
+    } else if(sh.step==="checkout"){
+      const n=count; const names=[];for(let i=0;i<n;i++) names.push(i===0?"Max Mustermann":["Erika Mustermann","Jonas Beispiel","Mia Beispiel","Paul Probe","Lea Probe","Tom Test","Ida Test"][i-1]||"Gast "+(i+1));
+      const pays=Object.entries(st.pay).filter(p=>p[1]).map(p=>p[0]);
+      inner=`<div class="shop-body">${head}<div style="margin-top:18px">${steps}</div><div class="detail"><form class="stack" id="checkout" onsubmit="return false">
+        <div class="card pad stack"><h3>Käufer</h3><div class="grid2">
+          <label class="field"><span>Vorname</span><input type="text" id="b_first" value="${esc(fv("b_first","Max"))}"></label>
+          <label class="field"><span>Nachname</span><input type="text" id="b_last" value="${esc(fv("b_last","Mustermann"))}"></label>
+          <label class="field"><span>E-Mail</span><input type="email" id="b_mail" value="${esc(fv("b_mail","max.mustermann@beispiel-mail.de"))}"></label>
+          <label class="field"><span>Mobilnummer (optional)</span><input type="tel" id="b_tel" value="${esc(fv("b_tel","+49 151 2345678"))}"></label>
+          <label class="field"><span>PLZ</span><input type="text" id="b_plz" value="${esc(fv("b_plz","27751"))}"></label>
+          <label class="field"><span>Ort</span><input type="text" id="b_city" value="${esc(fv("b_city","Delmenhorst"))}"></label></div></div>
+        <div class="card pad stack"><div><h3>Besucher je Ticket</h3><p class="muted" style="font-size:.84rem;margin-top:2px">Jedes Ticket wird auf eine Person ausgestellt. So wissen wir später, wer wirklich da war.</p></div>
+          <div class="grid2">${names.map((nm,i)=>`<label class="field"><span>Ticket ${i+1}</span><input type="text" id="v_${i}" value="${esc(fv("v_"+i,nm))}"></label>`).join("")}</div></div>
+        <div class="card pad stack"><h3>Gutschein- oder Rabattcode</h3><div class="row"><input type="text" id="promo" placeholder="z. B. WINTER10" value="${esc(sh.promo||fv("promo",""))}" style="max-width:240px" class="mono"><button class="btn" data-a="promo">Einlösen</button>${pr?`<span class="chip ok">${esc(sh.promo)} aktiv</span>`:`<span class="dim" style="font-size:.8rem">Demo-Code: WINTER10</span>`}</div></div>
+        <div class="card pad stack"><h3>Zahlungsart</h3><div class="pay">${pays.map((p,i)=>`<label><input type="radio" name="pay" value="${esc(p)}" ${i===0?"checked":""}> ${esc(p)}</label>`).join("")}</div>
+          <p class="dim" style="font-size:.76rem">Zahlung läuft im Livesystem über einen Zahlungsdienstleister. In der Demo wird nichts abgebucht.</p></div>
+        <div class="card pad stack"><label class="check"><input type="checkbox" id="c_agb" checked> <span>Ich akzeptiere die AGB und die Datenschutzerklärung.</span></label>
+          <label class="check"><input type="checkbox" id="c_news" checked> <span>Ja, informiert mich per E-Mail über neue Veranstaltungen und Vorverkaufsstarts (jederzeit abbestellbar).</span></label>
+          <label class="check"><input type="checkbox" id="c_wa"> <span>Ja, ich möchte Infos auch per WhatsApp/SMS erhalten.</span></label></div>
+        <button class="btn pri" data-a="buy" style="padding:13px">Jetzt kaufen · ${eur(total)}</button>
+      </form>${summary}</div></div>`;
+    } else if(sh.step==="done"){
+      const o=db().orders.find(x=>x.id===sh.order); const tks=db().tickets.filter(t=>t.orderId===o.id);
+      inner=`<div class="shop-body"><div class="stack" style="max-width:760px"><span class="chip ok" style="align-self:flex-start">Bezahlt</span><h2 style="font-size:1.7rem">Danke, ${esc(custById(o.customerId).first)}! Deine Tickets sind da.</h2>
+        <p class="muted">Bestellnummer <span class="mono">${o.id}</span>. Die Tickets wurden an ${esc(custById(o.customerId).email)} geschickt und liegen unter „Meine Tickets“.</p>
+        <div class="tbl-wrap"><table><thead><tr><th>Ticketnummer</th><th>Besucher</th><th>Kategorie</th><th>Extras</th></tr></thead><tbody>${tks.map(t=>`<tr><td class="mono">${t.no}</td><td>${esc(t.holder)}</td><td>${esc(t.cat)}</td><td>${esc(t.addons.join(", ")||"–")}</td></tr>`).join("")}</tbody></table></div>
+        <div class="row"><button class="btn pri" data-a="nav" data-v="tickets">Tickets ansehen</button><button class="btn" data-a="shopBack">Weiter einkaufen</button><button class="btn" data-a="nav" data-v="admin">In der Verwaltung ansehen</button></div></div></div>`;
+    }
+  }
+  return `<div class="view-intro"><div><div class="label">Kundensicht</div><h1 style="margin-top:4px">Ticketshop</h1><p class="muted" style="margin-top:6px">So sieht der Kunde den Shop unter der eigenen Domain. Einfach durchklicken: Tickets wählen, Paket oder Extras dazu, kaufen. Die Bestellung erscheint sofort in Tickets, Einlass und Verwaltung.</p></div></div>${shopFrame(inner)}`;
+}
+
+/* ---------- Tickets ---------- */
+function ticketCard(t){
+  const e=evById(t.eventId), st=db().settings;
+  return `<article class="tk"><div class="tk-head"><div><div class="label" style="color:var(--fg);opacity:.75">${esc(st.name)}</div><h3 style="margin-top:4px;font-size:1.2rem">${esc(e.title)}</h3><div style="font-size:.84rem;opacity:.8;margin-top:2px">${dDate(e.start)} · ${dTime(e.start)} Uhr</div></div>
+    ${t.checkedIn?`<span class="chip ok">Eingecheckt</span>`:`<span class="chip">Gültig</span>`}</div>
+    <div class="tk-body"><div><div class="label">Besucher</div><b>${esc(t.holder)}</b></div><div><div class="label">Kategorie</div><b>${esc(t.cat)}</b></div>
+    <div><div class="label">Einlass</div>${dTime(e.doors)} Uhr</div><div><div class="label">Ort</div>${esc(e.venue)}</div>
+    ${t.addons.length?`<div class="full"><div class="label">Extras</div><div class="row" style="gap:6px;margin-top:4px">${t.addons.map(a=>`<span class="chip acc">${esc(a)}</span>`).join("")}</div></div>`:""}</div>
+    <div class="tk-perf"></div><div class="tk-qr"><div class="qrbox">${qrSvg(t.qr)}</div><div class="mono" style="font-size:.95rem;letter-spacing:.04em">${t.no}</div></div>
+    <div class="tk-actions"><button class="btn sm" data-a="print" data-no="${t.no}">Druckversion</button><button class="btn sm" data-a="wallet">Zu Wallet</button><button class="btn sm pri" data-a="scanThis" data-no="${t.no}">Am Einlass scannen</button></div></article>`;
+}
+function renderTickets(){
+  const dbx=db(); let list=dbx.mine.map(no=>dbx.tickets.find(t=>t.no===no));
+  let sample=false;
+  if(!list.length){ sample=true; const today=dbx.events.find(e=>e.status==="today")||dbx.events.find(e=>e.status==="upcoming")||dbx.events[0]; const o=dbx.orders.find(o=>o.eventId===today.id&&o.items.length>=2&&!o.pkg&&dbx.tickets.filter(t=>t.orderId===o.id).every(t=>!t.checkedIn))||dbx.orders.find(o=>o.eventId===today.id)||dbx.orders[0]; list=dbx.tickets.filter(t=>t.orderId===o.id); }
+  const c=custById(list[0].customerId);
+  return `<div class="view-intro"><div><div class="label">Kundensicht</div><h1 style="margin-top:4px">Meine Tickets</h1><p class="muted" style="margin-top:6px">Jedes Ticket ist nummeriert, auf einen Besucher ausgestellt und hat einen eigenen QR-Code. Es kommt per E-Mail, liegt im Kundenkonto und kann in Apple/Google Wallet gespeichert oder ausgedruckt werden.</p></div></div>
+  ${sample?`<div class="note" style="margin-bottom:16px"><span>ℹ</span><span>Hier stehen die Tickets von <b>${esc(c.name)}</b> (Beispielkunde). Kauf im Ticketshop selbst Tickets, dann erscheinen hier deine eigenen.</span></div>`:""}
+  <div class="tickets">${list.map(ticketCard).join("")}</div>
+  <div class="card pad" style="margin-top:18px"><h3>Aufbau der Ticketnummer</h3><p class="muted" style="margin-top:4px">Beispiel <span class="mono" style="color:var(--fg)">${list[0].no}</span></p>
+  <div class="grid3" style="margin-top:12px"><div><div class="label">${esc(db().settings.prefix)}</div>Kürzel der Firma</div><div><div class="label">${list[0].no.split("-")[1]}</div>Veranstaltung (Monat/Tag)</div><div><div class="label">${list[0].no.split("-")[2]} – ${list[0].no.split("-")[3]}</div>laufende Nummer und Prüfziffer</div></div>
+  <p class="dim" style="font-size:.78rem;margin-top:12px">Der QR-Code enthält zusätzlich eine Signatur, damit kopierte oder selbst erstellte Tickets beim Scannen auffallen. Format der Nummer ist ein Vorschlag. <span class="annahme">Annahme</span></p></div>`;
+}
+function printModal(no){
+  const t=db().tickets.find(x=>x.no===no), e=evById(t.eventId), st=db().settings, o=db().orders.find(x=>x.id===t.orderId), c=custById(t.customerId);
+  return `<div class="overlay" data-a="closeBg"><div class="modal" role="dialog" aria-label="Druckversion"><div class="modal-head"><h3>Druckversion (PDF, A4)</h3><div class="row">${IS_EMBED?"":`<button class="btn sm pri" data-a="doPrint">Drucken / als PDF speichern</button>`}<button class="btn sm" data-a="close">Schließen</button></div></div><div class="modal-body">
+  <div class="paper"><div class="pt"><div class="pt-main"><div class="pt-band" style="margin:-18px -18px 4px"></div>
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b style="font-family:var(--f-display);font-size:1rem">${esc(st.name)}</b><span class="lbl">Eintrittskarte</span></div>
+    <h2>${esc(e.title)}</h2>
+    <div class="pt-grid"><div><div class="lbl">Datum</div>${dDate(e.start)}</div><div><div class="lbl">Einlass / Beginn</div>${dTime(e.doors)} / ${dTime(e.start)} Uhr</div><div><div class="lbl">Ort</div>${esc(e.venue)}, ${esc(e.city)}</div>
+    <div><div class="lbl">Besucher</div><b>${esc(t.holder)}</b></div><div><div class="lbl">Kategorie</div>${esc(t.cat)}</div><div><div class="lbl">Preis</div>${eur(t.price)} inkl. MwSt.</div>
+    <div><div class="lbl">Bestellung</div>${o.id}</div><div><div class="lbl">Käufer</div>${esc(c.name)}</div><div><div class="lbl">Extras</div>${esc(t.addons.join(", ")||"–")}</div></div>
+    <p class="fine">Dieses Ticket ist nur einmal gültig. Beim Einlass wird der QR-Code gescannt, eine Kopie ist danach wertlos. Weiterverkauf nur über den offiziellen Shop. Es gelten die AGB von ${esc(st.name)}.</p></div>
+    <div class="pt-stub"><span class="lbl">Ticket-Nr.</span><b class="mono" style="font-size:.86rem">${t.no}</b><div style="width:150px">${qrSvg(t.qr)}</div><div class="barcode"></div><span class="lbl">${esc(t.cat)}</span></div></div>
+    <p class="fine" style="margin-top:14px">Platz für Werbung oder Sponsoren · Anfahrt · Hinweise zur Veranstaltung</p></div>
+  <p class="dim noprint" style="font-size:.8rem;margin-top:12px">Im Livesystem wird diese Seite als PDF erzeugt (E-Mail-Anhang und Download) und kann auch an der Abendkasse auf Ticketpapier gedruckt werden.</p>
+  </div></div></div>`;
+}
+
+/* ---------- Einlass-Scanner ---------- */
+function scanEvent(){ const d=db(); if(!S.scan.ev||!d.events.some(e=>e.id===S.scan.ev)){ const ev=d.events.find(e=>e.status==="today")||d.events.find(e=>e.status==="upcoming")||d.events[d.events.length-1]; S.scan.ev=ev.id; } return evById(S.scan.ev); }
+function doScan(code){
+  const e=scanEvent(); const raw=String(code||"").trim(); const now=new Date(); let res, t=null, forged=false, foreign=false;
+  const p=raw.split("|");
+  if(p[0]==="TK2"&&p.length>=6){
+    if(p[5]!==sigOf(p[1],p[2],p[3],p[4])) forged=true;
+    else { t=findTicket(p[1]); if(!t){ const pf=P.foreign[p[1]]; t=S.foreign[p[1]]||(S.foreign[p[1]]={no:p[1],eventId:p[2],cat:dec(p[3]),holder:dec(p[4]),addons:[],checkedIn:pf?new Date(pf.at):null,device:pf?pf.dev:null}); foreign=true; } }
+  } else if(/^TK\d\|/.test(raw)) forged=true;
+  else t=findTicket(raw.toUpperCase());
+  if(forged||!t) res={kind:"bad",title:"UNGÜLTIG",msg:forged?"Signatur passt nicht: Ticket gefälscht oder verändert. Nicht einlassen.":"Ticket nicht im System. Nicht einlassen.",code:raw.slice(0,42)||"(leer)"};
+  else if(t.eventId!==e.id){ const oe=evById(t.eventId); res={kind:"bad",title:"FALSCHE VERANSTALTUNG",msg:oe?"Gültig für „"+oe.title+"“ am "+dDate(oe.start)+".":"Ticket gehört zu einer anderen Veranstaltung.",t}; }
+  else if(t.checkedIn) res={kind:"warn",title:"BEREITS GESCANNT",msg:"Eingecheckt um "+dTime(t.checkedIn)+" Uhr"+(t.device?" ("+t.device+")":"")+".",t};
+  else { t.checkedIn=now; t.device=CAM.stream?"Handy-Kamera":S.scan.mode==="app"?"Eingang 2 · Handy-App":"Eingang 1 · Handscanner"; const rec={at:now.toISOString(),dev:t.device}; if(foreign) P.foreign[t.no]=rec; else P.checks[t.no]=rec; saveP(); res={kind:"ok",title:"GÜLTIG",msg:foreign?"Willkommen! (Ticket von einem anderen Gerät, Signatur geprüft)":"Willkommen!",t}; }
+  res.at=now; S.scan.last=res; S.scan.log.unshift(res); S.scan.log=S.scan.log.slice(0,30);
+  if(CAM.stream) setTimeout(()=>{ if(S.scan.last===res){ S.scan.last=null; if(S.view==="scanner") render(); } },2600);
+  render();
+}
+/* ---------- Echte Kamera (nur auf der eigenen Website) ---------- */
+const CAM={stream:null,video:null,busy:false,raf:0,det:null,canvas:null};
+const CAM_OK = !IS_EMBED && !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+async function camStart(){
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+    CAM.stream=st; const v=CAM.video||(CAM.video=document.createElement("video")); v.setAttribute("playsinline",""); v.muted=true; v.className="camvideo"; v.srcObject=st;
+    if("BarcodeDetector" in window){ try{ const f=await BarcodeDetector.getSupportedFormats(); if(f.includes("qr_code")) CAM.det=new BarcodeDetector({formats:["qr_code"]}); }catch(e){ CAM.det=null; } }
+    render(); try{ await v.play(); }catch(e){} camLoop();
+  }catch(e){ toast("Kamera nicht verfügbar. Bitte den Kamerazugriff erlauben oder die Test-Knöpfe nutzen."); }
+}
+function camStop(silent){ if(CAM.stream) CAM.stream.getTracks().forEach(t=>t.stop()); CAM.stream=null; cancelAnimationFrame(CAM.raf); if(!silent) render(); }
+function camAttach(){ if(!CAM.stream||!CAM.video) return; const vf=document.querySelector(".viewfinder"); if(vf&&CAM.video.parentNode!==vf){ vf.insertBefore(CAM.video,vf.firstChild); CAM.video.play().catch(()=>{}); } }
+async function camLoop(){
+  if(!CAM.stream) return; const v=CAM.video;
+  if(v.readyState>=2&&!CAM.busy&&!S.scan.last&&S.view==="scanner"){
+    let txt=null;
+    try{
+      if(CAM.det){ const r=await CAM.det.detect(v); if(r&&r.length) txt=r[0].rawValue; }
+      else if(window.jsQR&&v.videoWidth){ const c=CAM.canvas||(CAM.canvas=document.createElement("canvas")); const w=Math.min(720,v.videoWidth), h=Math.round(v.videoHeight*w/v.videoWidth); c.width=w; c.height=h; const ctx=c.getContext("2d",{willReadFrequently:true}); ctx.drawImage(v,0,0,w,h); const q=jsQR(ctx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:"dontInvert"}); if(q&&q.data) txt=q.data; }
+    }catch(e){}
+    if(txt){ CAM.busy=true; try{ navigator.vibrate&&navigator.vibrate(90); }catch(e){} doScan(txt); setTimeout(()=>{ CAM.busy=false; },1200); }
+  }
+  CAM.raf=requestAnimationFrame(camLoop);
+}
+function renderScanner(){
+  const e=scanEvent(), dbx=db(); const tks=dbx.tickets.filter(t=>t.eventId===e.id); const inn=tks.filter(t=>t.checkedIn).length;
+  const L=S.scan.last; const mode=S.scan.mode;
+  const resHtml = L ? `<div class="result ${L.kind}"><div class="ic">${L.kind==="ok"?"✓":L.kind==="warn"?"!":"✕"}</div><div class="big">${L.title}</div><div style="font-size:.9rem">${esc(L.msg)}</div>${L.t?`<div style="margin-top:8px;font-size:.95rem"><b>${esc(L.t.holder)}</b><br>${esc(L.t.cat)}</div>${L.t.addons.length?`<div style="margin-top:6px;font-size:.8rem;font-weight:600">Extras: ${esc(L.t.addons.join(" · "))}</div>`:""}<div class="mono" style="font-size:.72rem;margin-top:6px;opacity:.85">${L.t.no}</div>`:`<div class="mono" style="font-size:.72rem;margin-top:6px">${esc(L.code)}</div>`}<button class="btn sm" style="margin-top:12px;background:rgba(0,0,0,.25);border-color:transparent;color:inherit" data-a="scanClear">Nächstes Ticket</button></div>` : "";
+  return `<div class="view-intro"><div><div class="label">Einlass</div><h1 style="margin-top:4px">Tickets scannen</h1><p class="muted" style="margin-top:6px">Am Eingang scannt das Personal den QR-Code mit dem Handy (App) oder einem Handscanner. Grün heißt rein, Orange heißt schon drin, Rot heißt ungültig. Jeder Scan landet sofort in der Auswertung.</p></div>
+    <div class="filt"><button class="${mode==="app"?"on":""}" data-a="scanMode" data-m="app">Handy-App</button><button class="${mode==="hand"?"on":""}" data-a="scanMode" data-m="hand">Handscanner</button></div></div>
+  <div class="scan-grid"><div class="device ${mode==="hand"?"hand":""}"><div class="screen">
+    <div class="s-head"><span class="mono">${dTime(new Date())}</span><span class="chip ok" style="font-size:.68rem">● Online</span></div>
+    <div class="s-count"><div class="label">${esc(e.title)} · ${mode==="app"?"Eingang 2":"Eingang 1"}</div><b class="num">${int(inn)}</b> <span class="muted">/ ${int(tks.length)} eingecheckt</span><div class="bar" style="margin-top:8px"><i style="width:${inn/tks.length*100}%"></i></div></div>
+    <div class="viewfinder"><div class="vf-corners"><i></i><i></i><i></i><i></i></div><div class="scanline"></div><div class="vf-hint">${CAM.stream?"Kamera aktiv · QR-Code in den Rahmen halten":"QR-Code in den Rahmen halten"}</div>${resHtml}</div>
+    <div class="s-info">${CAM_OK?`<button class="btn ${CAM.stream?"":"pri"}" data-a="cam" style="width:100%">${CAM.stream?"Kamera ausschalten":"Kamera starten und echt scannen"}</button>`:""}<div class="row" style="gap:6px"><input type="text" id="manual" placeholder="Ticketnummer eingeben" class="mono" style="font-size:.8rem"><button class="btn sm" data-a="scanManual">Prüfen</button></div></div>
+    <div class="s-btns"><button class="btn sm ${CAM_OK?"":"pri"}" data-a="scanValid">Gültiges Ticket</button><button class="btn sm" data-a="scanDup">Schon gescannt</button><button class="btn sm" data-a="scanFake">Gefälschtes Ticket</button><button class="btn sm" data-a="scanWrong">Andere Veranstaltung</button></div>
+  </div></div>
+  <div class="stack">
+    <div class="card pad"><div class="row" style="justify-content:space-between"><h3>Veranstaltung am Einlass</h3><select id="scanEv" style="width:auto" data-in="scanEv">${dbx.events.map(x=>`<option value="${x.id}" ${x.id===e.id?"selected":""}>${esc(x.title)} · ${dShort(x.start)}</option>`).join("")}</select></div>
+      <div class="kpis" style="margin-top:14px"><div class="kpi"><span class="label">Eingecheckt</span><b>${int(inn)}</b><small>${pct(inn/tks.length)} der Tickets</small></div><div class="kpi"><span class="label">Noch erwartet</span><b>${int(tks.length-inn)}</b><small>Tickets offen</small></div><div class="kpi"><span class="label">Abgewiesen</span><b>${S.scan.log.filter(l=>l.kind!=="ok").length}</b><small>in dieser Sitzung</small></div></div></div>
+    <div class="card pad"><h3>Letzte Scans</h3><div class="log" style="margin-top:6px">${S.scan.log.length?S.scan.log.map(l=>`<div class="log-item"><span class="led" style="background:var(--${l.kind})"></span><div class="grow"><b>${esc(l.title)}</b> <span class="muted">${l.t?esc(l.t.holder)+" · "+esc(l.t.cat):""}</span><div class="mono dim" style="font-size:.74rem">${l.t?l.t.no:esc(l.code)}</div></div><span class="mono dim" style="font-size:.8rem">${dTime(l.at)}</span></div>`).join(""):`<p class="muted" style="padding:10px 0">Noch nichts gescannt. Tipp: „Gültiges Ticket“ drücken.</p>`}</div></div>
+    <div class="note"><span>⚙</span><span><b>Geplante Funktionen:</b> Offline-Modus (Ticketliste wird vorher aufs Gerät geladen und später abgeglichen), mehrere Eingänge gleichzeitig, Wiedereinlass, Ton und Vibration je Ergebnis. Unterstützt werden normale Smartphones und Android-Handscanner mit eingebautem Scanmodul. <span class="annahme">Annahme</span></span></div>
+  </div></div>`;
+}
+
+/* ---------- Verwaltung ---------- */
+function stats(){
+  const dbx=ad(); const ticketsRev=dbx.tickets.reduce((s,t)=>s+t.price,0); const totalRev=dbx.orders.reduce((s,o)=>s+o.total,0);
+  return {ticketsRev,totalRev,addonRev:totalRev-ticketsRev,tickets:dbx.tickets.length,orders:dbx.orders.length,customers:new Set(dbx.orders.map(o=>o.customerId)).size,optins:dbx.customers.filter(c=>c.source&&c.optin).length};
+}
+function salesChart(){
+  const dbx=ad(); const days=[]; for(let i=29;i>=0;i--){const d=new Date(DEMO_NOW.getFullYear(),DEMO_NOW.getMonth(),DEMO_NOW.getDate()-i);days.push({d,v:0});}
+  dbx.orders.forEach(o=>{const c=o.created;const idx=days.findIndex(x=>x.d.getFullYear()===c.getFullYear()&&x.d.getMonth()===c.getMonth()&&x.d.getDate()===c.getDate());if(idx>=0)days[idx].v+=o.total;});
+  const W=640,H=200,pl=48,pb=24,pt=10; const max=Math.max(...days.map(x=>x.v))||1; const nice=Math.ceil(max/500)*500||500; const bw=(W-pl-8)/days.length;
+  let g=""; for(let k=0;k<=4;k++){const v=nice*k/4,y=H-pb-(H-pb-pt)*k/4;g+=`<line x1="${pl}" x2="${W-4}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--dim)">${int(v)} €</text>`;}
+  days.forEach((x,i)=>{const h=(H-pb-pt)*x.v/nice;const isLast=i===days.length-1;g+=`<rect x="${pl+i*bw+2}" y="${H-pb-h}" width="${bw-4}" height="${Math.max(h,0)}" rx="2" fill="var(--accent)" opacity="${isLast?1:.55}"><title>${dShort(x.d)}: ${eur(x.v)}</title></rect>`;if(i%5===0||isLast)g+=`<text x="${pl+i*bw+bw/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--dim)">${isLast?"heute":dShort(x.d)}</text>`;});
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Umsatz pro Tag">${g}</svg>`;
+}
+function channelBars(){
+  const dbx=ad(); const m={}; dbx.orders.forEach(o=>{m[o.channel]=(m[o.channel]||0)+o.total;});
+  const arr=Object.entries(m).sort((a,b)=>b[1]-a[1]); const max=arr[0]?arr[0][1]:1;
+  return arr.map(([k,v])=>`<div class="hbar"><span>${esc(k)}</span><div class="bar" style="height:10px"><i style="width:${v/max*100}%"></i></div><span class="num r" style="text-align:right">${eur0(v)}</span></div>`).join("");
+}
+function aDashboard(){
+  const s=stats(), dbx=ad(); const past=lastPast(dbx); const pt=dbx.tickets.filter(t=>t.eventId===past.id); const pin=pt.filter(t=>t.checkedIn).length;
+  const saved=s.tickets*(S.calc.fix)+s.ticketsRev*(S.calc.fee/100);
+  return `<div class="section-gap"><div class="row" style="justify-content:space-between"><h2>Übersicht ${esc(areaName())}</h2><span class="dim">Stand ${dDate(DEMO_NOW)}, ${dTime(DEMO_NOW)} Uhr</span></div>
+  <div class="kpis k3">
+    <div class="kpi"><span class="label">Umsatz gesamt</span><b>${eur0(s.totalRev)}</b><small>${dbx.events.length} Veranstaltungen</small></div>
+    <div class="kpi"><span class="label">Verkaufte Tickets</span><b>${int(s.tickets)}</b><small>${int(s.orders)} Bestellungen</small></div>
+    <div class="kpi"><span class="label">Umsatz mit Extras</span><b>${eur0(s.addonRev)}</b><small>${pct(s.addonRev/s.totalRev)} vom Umsatz</small></div>
+    <div class="kpi"><span class="label">Kunden mit Daten</span><b>${int(s.customers)}</b><small>${int(s.optins)} mit Marketing-Einwilligung</small></div>
+    <div class="kpi"><span class="label">Erschienen (${esc(past.title)})</span><b>${pct(pin/pt.length)}</b><small>${int(pt.length-pin)} No-Shows</small></div>
+    <div class="kpi hl"><span class="label">Gesparte Fremdgebühren</span><b>${eur0(saved)}</b><small>Beispielrechnung <span class="annahme">Annahme</span></small></div>
+  </div>
+  <div class="two"><div class="card pad chart"><div class="row" style="justify-content:space-between"><h3>Umsatz pro Tag</h3><span class="dim" style="font-size:.8rem">letzte 30 Tage</span></div><div style="margin-top:12px">${salesChart()}</div></div>
+    <div class="card pad"><div class="row" style="justify-content:space-between"><h3>Woher die Käufer kommen</h3><span class="dim" style="font-size:.8rem">Umsatz je Kanal</span></div><div style="margin-top:10px">${channelBars()}</div><p class="dim" style="font-size:.76rem;margin-top:8px">Ermittelt über Tracking-Links und Pixel (siehe Tracking).</p></div></div>
+  <div class="card pad"><h3>Veranstaltungen</h3><div class="tbl-wrap" style="margin-top:12px"><table><thead><tr><th>Veranstaltung</th>${dbx.merged?"<th>Bereich</th>":""}<th>Datum</th><th class="r">Verkauft</th><th style="min-width:140px">Auslastung</th><th class="r">Umsatz</th><th>Status</th></tr></thead><tbody>
+  ${dbx.events.map(e=>{const sold=e.cats.reduce((a,c)=>a+c.sold,0),cap=e.cats.reduce((a,c)=>a+c.cap,0),rev=dbx.orders.filter(o=>o.eventId===e.id).reduce((a,o)=>a+o.total,0);return `<tr class="click" data-a="openEval" data-id="${e.id}"><td><b>${esc(e.title)}</b></td>${dbx.merged?`<td class="muted">${esc(D[e.tid].settings.short)}</td>`:""}<td>${dDate(e.start)}</td><td class="r num">${int(sold)} / ${int(cap)}</td><td><div class="bar"><i style="width:${sold/cap*100}%"></i></div></td><td class="r num">${eur0(rev)}</td><td>${e.status==="past"?`<span class="chip">Vorbei</span>`:e.status==="today"?`<span class="chip ok">Heute · Einlass läuft</span>`:`<span class="chip acc">Vorverkauf</span>`}</td></tr>`;}).join("")}
+  </tbody></table></div></div>${dbx.merged?areaTable():""}</div>`;
+}
+function areaTable(){
+  return `<div class="card pad"><h3>Nach Bereich</h3><div class="tbl-wrap" style="margin-top:12px"><table><thead><tr><th>Bereich</th><th class="r">Umsatz</th><th class="r">Tickets</th><th class="r">Kunden</th><th class="r">Erschienen zuletzt</th></tr></thead><tbody>${TIDS.map(id=>{const d=dOf(id);const rev=d.orders.reduce((a,o)=>a+o.total,0);const pe=lastPast(d);const pt=d.tickets.filter(t=>t.eventId===pe.id);const pin=pt.filter(t=>t.checkedIn).length;return `<tr class="click" data-a="area" data-k="${id}"><td><span class="tdot" style="display:inline-block;background:${esc(d.settings.accent)};margin-right:8px"></span><b>${esc(d.settings.name)}</b></td><td class="r num">${eur0(rev)}</td><td class="r num">${int(d.tickets.length)}</td><td class="r num">${int(new Set(d.orders.map(o=>o.customerId)).size)}</td><td class="r num">${pt.length?pct(pin/pt.length):"–"}</td></tr>`;}).join("")}</tbody></table></div><p class="dim" style="font-size:.78rem;margin-top:8px">Jeder Bereich verkauft und wertet getrennt aus. Die Gesamtansicht fasst nur zusammen. Zeile anklicken, um einen Bereich einzeln zu sehen.</p></div>`;
+}
+function aEvents(){
+  const dbx=ad();
+  return `<div class="section-gap"><div class="row" style="justify-content:space-between"><h2>Veranstaltungen & Produkte</h2><button class="btn pri" data-a="newEvent">+ Neue Veranstaltung</button></div>
+  ${dbx.events.map(e=>{const cfg=D[e.tid].cfg;const tks=dbx.tickets.filter(t=>t.eventId===e.id);const ad={};tks.forEach(t=>t.addons.forEach(a=>ad[a]=(ad[a]||0)+1));const pk=dbx.orders.filter(o=>o.eventId===e.id&&o.pkg).length;
+   return `<div class="card pad"><div class="row" style="justify-content:space-between"><div><h3>${esc(e.title)}</h3><div class="muted" style="font-size:.84rem">${dDate(e.start)} · ${dTime(e.start)} Uhr · ${esc(e.venue)}</div></div><div class="row"><button class="btn sm" data-a="openEval" data-id="${e.id}">Teilnehmer</button><button class="btn sm" data-a="toShop" data-id="${e.id}">Im Shop ansehen</button></div></div>
+   <div class="grid3" style="margin-top:14px">${e.cats.map(c=>`<div><div class="row" style="justify-content:space-between"><span>${esc(c.name)} · ${eur(c.price)}</span><span class="num muted">${int(c.sold)}/${int(c.cap)}</span></div><div class="bar" style="margin-top:6px"><i style="width:${c.sold/c.cap*100}%"></i></div></div>`).join("")}</div>
+   <div class="row" style="margin-top:14px;gap:6px"><span class="label" style="margin-right:4px">Verkaufte Extras</span>${cfg.addons.map(a=>`<span class="chip">${esc(a[0])}: ${int(ad[a[0]]||0)}</span>`).join("")}<span class="chip acc">${esc(cfg.pkg.name)}: ${int(pk)}</span></div></div>`;}).join("")}</div>`;
+}
+function aEval(){
+  const dbx=ad(); if(!S.evalEv||!dbx.events.some(x=>x.id===S.evalEv)) S.evalEv=lastPast(dbx).id; const e=evById(S.evalEv);
+  const tks=dbx.tickets.filter(t=>t.eventId===e.id); const inn=tks.filter(t=>t.checkedIn); const isPast=e.status==="past";
+  // Ankunftsverlauf
+  const bins=new Array(12).fill(0); inn.forEach(t=>{const m=(t.checkedIn-e.doors)/60000;const b=Math.min(11,Math.max(0,Math.floor(m/15)));bins[b]++;});
+  const W=560,H=150,pb=22,max=Math.max(...bins)||1,bw=(W-10)/12;
+  let svg=""; bins.forEach((v,i)=>{const h=(H-pb-10)*v/max;svg+=`<rect x="${5+i*bw+3}" y="${H-pb-h}" width="${bw-6}" height="${h}" rx="2" fill="var(--accent)" opacity=".8"><title>${v} Personen</title></rect>`;if(i%2===0)svg+=`<text x="${5+i*bw+bw/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--dim)">${dTime(new Date(e.doors.getTime()+i*15*60000))}</text>`;});
+  const q=S.evalQ.toLowerCase(); const f=S.evalFilter;
+  let rows=tks.filter(t=>(f==="all")||(f==="in"&&t.checkedIn)||(f==="out"&&!t.checkedIn)).filter(t=>!q||(t.holder+" "+t.no+" "+custById(t.customerId).name).toLowerCase().includes(q));
+  const shown=rows.slice(0,80);
+  return `<div class="section-gap"><div class="row" style="justify-content:space-between"><h2>Einlass-Auswertung</h2><select id="evalEv" style="width:auto" data-in="evalEv">${dbx.events.filter(x=>x.status!=="upcoming").map(x=>`<option value="${x.id}" ${x.id===e.id?"selected":""}>${esc(x.title)} · ${dShort(x.start)}</option>`).join("")}</select></div>
+  <div class="kpis"><div class="kpi"><span class="label">Tickets verkauft</span><b>${int(tks.length)}</b></div><div class="kpi"><span class="label">Erschienen</span><b style="color:var(--ok)">${int(inn.length)}</b><small>${pct(inn.length/tks.length)}</small></div><div class="kpi"><span class="label">${isPast?"Nicht erschienen":"Noch nicht da"}</span><b style="color:${isPast?"var(--bad)":"var(--warn)"}">${int(tks.length-inn.length)}</b><small>${pct(1-inn.length/tks.length)}</small></div><div class="kpi"><span class="label">Stärkste Ankunftszeit</span><b>${dTime(new Date(e.doors.getTime()+bins.indexOf(Math.max(...bins))*15*60000))}</b><small>15-Minuten-Fenster</small></div></div>
+  <div class="two"><div class="card pad chart"><h3>Ankünfte ab Einlass</h3><div style="margin-top:10px"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ankünfte">${svg}</svg></div></div>
+  <div class="card pad stack"><h3>Daraus Marketing machen</h3><p class="muted" style="font-size:.86rem">Wer nicht da war, bekommt z. B. einen Gutschein für die nächste Veranstaltung. Wer da war, bekommt eine Danke-Mail mit Fotos und Frühbucher-Angebot.</p>
+    <button class="btn" data-a="saveSeg" data-k="noshow">No-Shows als Zielgruppe speichern (${int(tks.length-inn.length)})</button><button class="btn" data-a="saveSeg" data-k="came">Besucher als Zielgruppe speichern (${int(inn.length)})</button></div></div>
+  <div class="card pad"><div class="row" style="justify-content:space-between"><h3>Teilnehmerliste</h3><div class="row"><div class="filt"><button class="${f==="all"?"on":""}" data-a="evalF" data-f="all">Alle</button><button class="${f==="in"?"on":""}" data-a="evalF" data-f="in">Erschienen</button><button class="${f==="out"?"on":""}" data-a="evalF" data-f="out">${isPast?"Nicht erschienen":"Noch nicht da"}</button></div><input type="text" id="evalQ" data-in="evalQ" placeholder="Name oder Ticketnummer" value="${esc(S.evalQ)}" style="width:220px"><button class="btn sm" data-a="csv" data-k="eval">CSV kopieren</button></div></div>
+  <div class="tbl-wrap" style="margin-top:12px;max-height:460px"><table><thead><tr><th>Ticket</th><th>Besucher</th><th>Käufer</th><th>Kategorie</th><th>Extras</th><th>Status</th><th>Gerät</th></tr></thead><tbody>
+  ${shown.map(t=>{const c=custById(t.customerId);return `<tr class="click" data-a="cust" data-id="${c.id}"><td class="mono">${t.no}</td><td>${esc(t.holder)}</td><td>${esc(c.name)}</td><td>${esc(t.cat)}</td><td class="muted">${esc(t.addons.join(", ")||"–")}</td><td>${t.checkedIn?`<span class="chip ok">Da · ${dTime(t.checkedIn)}</span>`:isPast?`<span class="chip bad">Nicht erschienen</span>`:`<span class="chip warn">Erwartet</span>`}</td><td class="muted">${esc(t.device||"–")}</td></tr>`;}).join("")}
+  </tbody></table></div><p class="dim" style="font-size:.78rem;margin-top:8px">${int(rows.length)} Einträge${rows.length>shown.length?`, die ersten ${shown.length} angezeigt`:""}.</p></div></div>`;
+}
+function custStats(){
+  const dbx=ad(); const m={};
+  dbx.orders.forEach(o=>{const c=m[o.customerId]||(m[o.customerId]={orders:0,rev:0,events:new Set(),came:0,noshow:0,tickets:0,last:o.created,vip:false});c.orders++;c.rev+=o.total;c.events.add(o.eventId);if(o.created>c.last)c.last=o.created;});
+  dbx.tickets.forEach(t=>{const c=m[t.customerId];const e=evById(t.eventId);c.tickets++;if(t.checkedIn)c.came++;else if(e.status==="past")c.noshow++;if(/VIP|Loge|Business/.test(t.cat))c.vip=true;});
+  return m;
+}
+function aCustomers(){
+  const dbx=ad(), cs=custStats(); const all=dbx.customers.filter(c=>cs[c.id]);
+  const cutoff=new Date(DEMO_NOW.getTime()-30*864e5);
+  const segs=[["all","Alle Kunden",c=>true],["optin","Mit E-Mail-Einwilligung",c=>c.optin],["stamm","Stammkunden (2+ Events)",c=>cs[c.id].events.size>=2],["vip","VIP-/Premium-Käufer",c=>cs[c.id].vip],["noshow","No-Shows",c=>cs[c.id].noshow>0],["neu","Neukunden (30 Tage)",c=>c.since>=cutoff]];
+  const seg=segs.find(s=>s[0]===S.seg)||segs[0]; const q=S.custQ.toLowerCase();
+  const rows=all.filter(seg[2]).filter(c=>!q||(c.name+" "+c.email+" "+c.city+" "+c.plz).toLowerCase().includes(q)).sort((a,b)=>cs[b.id].rev-cs[a.id].rev);
+  const shown=rows.slice(0,80);
+  return `<div class="section-gap"><div class="row" style="justify-content:space-between"><h2>Kunden & Zielgruppen</h2><span class="chip ok">Daten gehören ${esc(areaName().replace(/ gesamt$/,""))}</span></div>
+  <div class="seg">${segs.map(s=>`<button class="${S.seg===s[0]?"on":""}" data-a="seg" data-k="${s[0]}"><span class="muted" style="font-size:.8rem">${s[1]}</span><b class="num">${int(all.filter(s[2]).length)}</b></button>`).join("")}</div>
+  ${dbx.segments.length?`<div class="card pad"><h3>Gespeicherte Zielgruppen</h3><div class="row" style="margin-top:8px">${dbx.segments.map(s=>`<span class="chip acc">${esc(s.name)} · ${int(s.n)}</span>`).join("")}</div></div>`:""}
+  <div class="card pad"><div class="row" style="justify-content:space-between"><h3>${esc(seg[1])}</h3><div class="row"><input type="text" id="custQ" data-in="custQ" placeholder="Name, E-Mail, PLZ oder Ort" value="${esc(S.custQ)}" style="width:240px"><button class="btn sm" data-a="csv" data-k="cust">CSV kopieren</button><button class="btn sm" data-a="audience">An Meta/TikTok/Google übertragen</button></div></div>
+  <div class="tbl-wrap" style="margin-top:12px;max-height:520px"><table><thead><tr><th>Name</th><th>E-Mail</th><th>PLZ / Ort</th><th class="r">Bestellungen</th><th class="r">Umsatz</th><th class="r">Besucht</th><th>Erster Kontakt</th><th>Einwilligung</th></tr></thead><tbody>
+  ${shown.map(c=>{const x=cs[c.id];return `<tr class="click" data-a="cust" data-id="${c.id}"><td><b>${esc(c.name)}</b></td><td class="muted">${esc(c.email)}</td><td>${c.plz} ${esc(c.city)}</td><td class="r num">${x.orders}</td><td class="r num">${eur(x.rev)}</td><td class="r num">${x.came}/${x.tickets}</td><td>${esc(c.source)}</td><td>${c.optin?`<span class="chip ok">Ja</span>`:`<span class="chip">Nein</span>`}</td></tr>`;}).join("")}
+  </tbody></table></div><p class="dim" style="font-size:.78rem;margin-top:8px">${int(rows.length)} Kunden${rows.length>shown.length?`, die ersten ${shown.length} nach Umsatz`:""}. Werbung nur an Kunden mit Einwilligung (DSGVO). Namen und Adressen sind erfunden.</p></div></div>`;
+}
+function custDrawer(id){
+  const c=custById(id), dbx=ad(), x=custStats()[id]; const os=dbx.orders.filter(o=>o.customerId===id).sort((a,b)=>b.created-a.created);
+  return `<div class="overlay" data-a="closeBg" style="background:rgba(0,0,0,.5)"></div><aside class="drawer" role="dialog" aria-label="Kunde"><div class="row" style="justify-content:space-between"><h2>${esc(c.name)}</h2><button class="btn sm" data-a="close">Schließen</button></div>
+  <div class="stack" style="gap:4px;font-size:.88rem"><span>${esc(c.email)}</span><span class="muted">${esc(c.phone)}</span><span class="muted">${c.plz} ${esc(c.city)}</span></div>
+  <div class="row" style="gap:6px">${c.optin?`<span class="chip ok">E-Mail-Einwilligung</span>`:`<span class="chip">Keine Einwilligung</span>`}<span class="chip">Kanal: ${esc(c.source)}</span>${x.vip?`<span class="chip acc">Premium</span>`:""}${x.events.size>=2?`<span class="chip acc">Stammkunde</span>`:""}</div>
+  <div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="kpi"><span class="label">Umsatz</span><b style="font-size:1.15rem">${eur0(x.rev)}</b></div><div class="kpi"><span class="label">Tickets</span><b style="font-size:1.15rem">${x.tickets}</b></div><div class="kpi"><span class="label">Erschienen</span><b style="font-size:1.15rem">${x.came}</b></div></div>
+  <h3>Bestellungen</h3>${os.map(o=>{const e=evById(o.eventId);const tks=dbx.tickets.filter(t=>t.orderId===o.id);return `<div class="card pad" style="padding:12px 14px"><div class="row" style="justify-content:space-between"><b>${esc(e.title)}</b><span class="num">${eur(o.total)}</span></div><div class="dim" style="font-size:.78rem">${o.id} · ${dShort(o.created)} · ${esc(o.pay)}${o.pkg?" · "+esc(o.pkg):""}</div>${tks.map(t=>`<div class="row" style="justify-content:space-between;font-size:.82rem;margin-top:6px"><span>${esc(t.holder)} <span class="mono dim">${t.no}</span></span>${t.checkedIn?`<span class="chip ok">Da</span>`:e.status==="past"?`<span class="chip bad">Nicht da</span>`:`<span class="chip">Offen</span>`}</div>`).join("")}</div>`;}).join("")}
+  </aside>`;
+}
+function aTracking(){
+  const st=db().settings, tr=st.track; const dbx=db();
+  const I=[["meta","Meta Pixel","f","Facebook & Instagram: Besucher, Warenkörbe und Käufe für Werbeanzeigen messen."],["capi","Meta Conversions API","f","Käufe zusätzlich direkt vom Server melden. Funktioniert auch bei Werbeblockern."],["tiktok","TikTok Pixel & Events API","♪","Käufe aus TikTok-Kampagnen messen und Zielgruppen bilden."],["ga4","Google Analytics 4","G","Besucherzahlen, Herkunft und Kaufabschlüsse im Shop."],["gads","Google Ads Conversion","A","Käufe aus Google-Anzeigen messen."],["gtm","Google Tag Manager","T","Für weitere Tools ohne Programmierung (optional)."]];
+  const evs=dbx.events.filter(e=>e.status!=="past"); if(!S.utm.ev||!evById(S.utm.ev)) S.utm.ev=evs[evs.length-1].id;
+  const ue=evById(S.utm.ev); const link=`https://${st.domain}/event/${ue.title.toLowerCase().replace(/[^a-z0-9äöüß]+/g,"-").replace(/^-|-$/g,"")}?utm_source=${S.utm.src}&utm_medium=${S.utm.src==="newsletter"?"email":"social"}&utm_campaign=${ue.code}`;
+  const log=S.trackLog.filter(l=>l.t===S.t);
+  return `<div class="section-gap"><div class="row" style="justify-content:space-between"><h2>Tracking & Pixel</h2><span class="muted" style="font-size:.85rem">Jede Firma hat eigene Konten und IDs</span></div>
+  <div class="integ">${I.map(([k,n,ic,d])=>`<div class="card"><div class="row"><span class="ilogo">${ic}</span><div class="grow"><b>${n}</b></div><button class="toggle ${tr[k].on?"on":""}" data-a="trk" data-k="${k}" aria-pressed="${tr[k].on}" aria-label="${n} aktiv"></button></div><p class="muted" style="font-size:.83rem">${d}</p>${tr[k].id!==undefined?`<label class="field"><span>ID</span><input type="text" class="mono" id="trk_${k}" data-in="trkId" data-k="${k}" value="${esc(tr[k].id)}" style="font-size:.82rem"></label>`:`<span class="dim" style="font-size:.78rem">Nutzt die Meta-Pixel-ID und einen Zugriffsschlüssel.</span>`}</div>`).join("")}</div>
+  <div class="two"><div class="card pad stack"><div class="row" style="justify-content:space-between"><h3>Live-Protokoll</h3><span class="dim" style="font-size:.8rem">was beim Einkauf an die Plattformen geht</span></div>
+    <div class="evlog">${log.length?log.map(l=>`<div><span class="dim">${l.time}</span><span style="color:var(--accent);min-width:150px">${esc(l.p)}</span><span>${esc(l.e)}${l.v?" · "+eur(l.v):""}</span></div>`).join(""):`<span class="dim">Noch keine Ereignisse. Im Ticketshop eine Veranstaltung öffnen, Tickets wählen und kaufen. Danach hier nachsehen.</span>`}</div></div>
+    <div class="card pad stack"><h3>Gemessene Schritte</h3><div class="tbl-wrap"><table><thead><tr><th>Schritt im Shop</th><th>Meta</th><th>TikTok</th><th>Google</th></tr></thead><tbody>
+    <tr><td>Veranstaltung ansehen</td><td>ViewContent</td><td>ViewContent</td><td>view_item</td></tr><tr><td>In den Warenkorb</td><td>AddToCart</td><td>AddToCart</td><td>add_to_cart</td></tr><tr><td>Kasse geöffnet</td><td>InitiateCheckout</td><td>InitiateCheckout</td><td>begin_checkout</td></tr><tr><td>Kauf abgeschlossen</td><td>Purchase</td><td>CompletePayment</td><td>purchase</td></tr></tbody></table></div>
+    <label class="check"><input type="checkbox" id="consent" data-in="consent" ${st.consent?"checked":""}> <span>Cookie-Banner anzeigen: Pixel laufen erst nach Zustimmung des Besuchers (Pflicht nach DSGVO/TTDSG).</span></label></div></div>
+  <div class="card pad stack"><h3>Tracking-Link für Kampagnen</h3><p class="muted" style="font-size:.85rem">Für Posts, Anzeigen und Newsletter. So sieht man in der Übersicht, welcher Kanal wie viel Umsatz bringt.</p>
+    <div class="grid2"><label class="field"><span>Veranstaltung</span><select id="utmEv" data-in="utmEv">${evs.map(e=>`<option value="${e.id}" ${e.id===S.utm.ev?"selected":""}>${esc(e.title)}</option>`).join("")}</select></label>
+    <label class="field"><span>Kanal</span><select id="utmSrc" data-in="utmSrc">${["instagram","facebook","tiktok","google","newsletter","plakat-qr"].map(s=>`<option ${s===S.utm.src?"selected":""}>${s}</option>`).join("")}</select></label></div>
+    <div class="row"><code class="mono grow" style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:.78rem;overflow-wrap:anywhere">${esc(link)}</code><button class="btn sm" data-a="copy" data-t="${esc(link)}">Kopieren</button></div></div></div>`;
+}
+function aSettings(){
+  const st=db().settings;
+  const sw=["#D4A84B","#C98157","#58B386","#C9CCD1","#E06B5F","#B08BD9","#E8E8E8"];
+  return `<div class="section-gap"><div class="row" style="justify-content:space-between"><h2>Firma & Einstellungen</h2><span class="annahme">Farben und Logo vorläufig</span></div>
+  <div class="two"><div class="card pad stack"><h3>Auftritt</h3>
+    <div class="grid2"><label class="field"><span>Firmenname</span><input type="text" id="s_name" data-in="set" data-k="name" value="${esc(st.name)}"></label><label class="field"><span>Schwerpunkt</span><input type="text" id="s_tag" data-in="set" data-k="tag" value="${esc(st.tag)}"></label>
+    <label class="field"><span>Shop-Adresse${dbx0().cfg.domainGuess?" (Domain geraten)":""}</span><input type="text" id="s_domain" class="mono" data-in="set" data-k="domain" value="${esc(st.domain)}"></label><label class="field"><span>Absender für Ticket-Mails</span><input type="text" id="s_sender" class="mono" data-in="set" data-k="sender" value="${esc(st.sender)}"></label></div>
+    <div class="field"><span>Akzentfarbe (Grundfarben bleiben Schwarz/Anthrazit)</span><div class="row"><div class="swatches">${sw.map(c=>`<button style="background:${c}" class="${st.accent.toLowerCase()===c.toLowerCase()?"on":""}" data-a="accent" data-c="${c}" aria-label="Farbe ${c}"></button>`).join("")}</div><input type="color" id="s_color" data-in="color" value="${esc(st.accent)}" style="width:44px;height:32px;border:0;background:none;padding:0"></div></div>
+    <p class="dim" style="font-size:.78rem">Logo-Upload, eigene Schrift und Ticket-Hintergrundbild kommen im Livesystem dazu.</p></div>
+  <div class="card pad stack"><h3>Verkauf</h3>
+    <div class="row" style="justify-content:space-between"><span>Vorverkaufsgebühr für Kunden</span><b class="zero">${eur(st.fee)}</b></div>
+    ${[["personal","Tickets auf Namen ausstellen (Besucher je Ticket)"],["wallet","Apple/Google Wallet anbieten"],["resale","Offizielle Weitergabe/Umschreibung erlauben"]].map(([k,l])=>`<div class="row" style="justify-content:space-between"><span>${l}</span><button class="toggle ${st[k]?"on":""}" data-a="flag" data-k="${k}" aria-pressed="${st[k]}" aria-label="${l}"></button></div>`).join("")}
+    <div class="label" style="margin-top:6px">Zahlungsarten</div>${Object.entries(st.pay).map(([k,v])=>`<div class="row" style="justify-content:space-between"><span>${esc(k)}</span><button class="toggle ${v?"on":""}" data-a="payT" data-k="${esc(k)}" aria-pressed="${v}" aria-label="${esc(k)}"></button></div>`).join("")}</div></div>
+  <div class="card pad stack"><h3>Ein System, ${TIDS.length} Bereiche</h3><p class="muted" style="font-size:.88rem;max-width:75ch">Alle Bereiche laufen auf derselben Technik. Jeder hat aber eigene Domain, eigenes Design, eigene Kundendaten, eigene Auszahlung aufs eigene Konto und eigene Tracking-Konten. Die Geschäftsführung kann auf Wunsch eine gemeinsame Gesamtübersicht bekommen.</p>
+  <div class="tbl-wrap"><table><thead><tr><th>Firma</th><th>Shop-Adresse</th><th class="r">Tickets</th><th class="r">Umsatz</th><th class="r">Kunden</th></tr></thead><tbody>${TIDS.map(id=>{const d=D[id]||gen0(id);const rev=d.orders.reduce((a,o)=>a+o.total,0);return `<tr><td><span class="tdot" style="display:inline-block;background:${esc(d.settings.accent)};margin-right:8px"></span>${esc(d.settings.name)}</td><td class="mono muted">${esc(d.settings.domain)}</td><td class="r num">${int(d.tickets.length)}</td><td class="r num">${eur0(rev)}</td><td class="r num">${int(new Set(d.orders.map(o=>o.customerId)).size)}</td></tr>`;}).join("")}</tbody></table></div></div>
+  <div class="row"><button class="btn" data-a="reset">Demo zurücksetzen</button><span class="dim" style="font-size:.8rem">Setzt Käufe und Scans aus dieser Vorführung zurück.</span></div></div>`;
+}
+function renderAdmin(){
+  const tabs=[["dashboard","Übersicht"],["events","Veranstaltungen"],["eval","Einlass-Auswertung"],["customers","Kunden & Zielgruppen"],["tracking","Tracking & Pixel"],["settings","Firma & Einstellungen"]];
+  const body={dashboard:aDashboard,events:aEvents,eval:aEval,customers:aCustomers,tracking:aTracking,settings:aSettings}[S.admin]();
+  const scoped=["dashboard","events","eval","customers"].includes(S.admin);
+  const bar = TIDS.length>1 ? `<div class="areabar"><span class="label">${scoped?"Ansicht":"Einstellungen für"}</span><div class="filt">${scoped?`<button class="${S.area==="all"?"on":""}" data-a="area" data-k="all">Gesamt</button>`:""}${TIDS.map(id=>`<button class="${(scoped?S.area:S.t)===id?"on":""}" data-a="area" data-k="${id}">${esc(dOf(id).settings.short)}</button>`).join("")}</div></div>` : "";
+  return `<div class="view-intro"><div><div class="label">Für das Team</div><h1 style="margin-top:4px">Verwaltung</h1></div>${bar}</div><div class="admin"><nav class="side">${tabs.map(([k,l])=>`<button class="${S.admin===k?"on":""}" data-a="tab" data-k="${k}">${l}</button>`).join("")}</nav><div style="min-width:0">${body}</div></div>`;
+}
+
+/* ---------- Vorteile ---------- */
+function renderVorteile(){
+  const c=S.calc; const gross=c.tickets*c.price; const feeOld=c.tickets*c.fix+gross*c.fee/100; const payNew=gross*c.payFee/100;
+  const rowsC=[["Kundendaten","Bleiben weitgehend beim Ticketanbieter","Vollständig bei uns: Name, E-Mail, PLZ, Kaufhistorie, Besuch"],
+    ["Gebühren","Vorverkaufs-/Systemgebühren pro Ticket","Keine Fremdgebühren, nur Zahlungsgebühren des Zahlungsdienstleisters"],
+    ["Wer war da?","Kaum oder keine Auswertung","Jedes Ticket mit Scan-Zeit und Eingang"],
+    ["Marketing","Kunde gehört dem Anbieter, Werbung dort","Eigener Newsletter, Zielgruppen, Rückgewinnung von No-Shows"],
+    ["Social-Media-Tracking","Eingeschränkt oder gar nicht","Meta, TikTok, Google mit eigenen Pixeln"],
+    ["Upsells & Pakete","Begrenzt","Parken, Garderobe, Gutscheine, Merch, Hotel, Pakete frei gestaltbar"],
+    ["Marke & Shop","Anbieter-Marke steht im Vordergrund","Eigene Domain und eigenes Design je Firma"],
+    ["Geld","Auszahlung nach Vertrag des Anbieters","Direkt aufs eigene Konto über Zahlungsdienstleister"]];
+  return `<div class="view-intro"><div><div class="label">Für die Geschäftsführung</div><h1 style="margin-top:4px">Warum ein eigenes Ticketsystem</h1><p class="muted" style="margin-top:6px">Bisher liefen die Verkäufe über Hansa-Ticket und andere Anbieter, laut Website z. B. noch bei Bremer Tor (Silvester) und Brinkumer 3Days. Die Kunden kannten wir danach nicht und wir haben pro Ticket Gebühren gezahlt. Mit dem eigenen System bleiben Kunden und Geld bei uns.</p></div></div>
+  <div class="section-gap"><div class="tbl-wrap"><table class="compare"><thead><tr><th></th><th>Bisher (Hansa-Ticket & Co.)</th><th>Eigenes Ticketsystem</th></tr></thead><tbody>${rowsC.map(r=>`<tr><td>${r[0]}</td><td class="muted">${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table></div>
+  <p class="dim" style="font-size:.78rem">„Bisher“ beschreibt die Erfahrung aus dem bisherigen Ticketverkauf, nicht die Vertragsdetails eines bestimmten Anbieters. <span class="annahme">bitte prüfen</span></p>
+  <div class="two"><div class="card pad stack"><div class="row" style="justify-content:space-between"><h3>Rechenbeispiel pro Jahr (alle Firmen)</h3><span class="annahme">Annahme – Werte anpassbar</span></div>
+    <div class="grid2"><label class="field"><span>Tickets pro Jahr</span><input type="number" id="c_t" data-in="calc" data-k="tickets" value="${c.tickets}" min="0" step="1000"></label><label class="field"><span>Ø Ticketpreis (€)</span><input type="number" id="c_p" data-in="calc" data-k="price" value="${c.price}" min="0"></label>
+    <label class="field"><span>Bisherige Gebühr in % vom Preis</span><input type="number" id="c_f" data-in="calc" data-k="fee" value="${c.fee}" min="0" step="0.5"></label><label class="field"><span>Bisherige feste Gebühr pro Ticket (€)</span><input type="number" id="c_x" data-in="calc" data-k="fix" value="${c.fix}" min="0" step="0.1"></label>
+    <label class="field"><span>Zahlungsgebühren eigenes System (%)</span><input type="number" id="c_z" data-in="calc" data-k="payFee" value="${c.payFee}" min="0" step="0.1"></label></div>
+    <p class="dim" style="font-size:.78rem">Bitte die echten Konditionen aus den bisherigen Verträgen eintragen. Betrieb, Hosting und Wartung des eigenen Systems sind hier nicht eingerechnet.</p></div>
+    <div class="card pad stack" id="calcOut">${calcOut(gross,feeOld,payNew)}</div></div>
+  <div class="card pad"><h3>Wie es weitergehen kann</h3><div class="grid3" style="margin-top:12px">
+    <div><div class="label" style="color:var(--accent)">Schritt 1</div><b>Freigabe & Klärung</b><p class="muted" style="font-size:.85rem;margin-top:4px">Firmen, Designs, Zahlungsanbieter, Datenschutz und Rechtstexte festlegen.</p></div>
+    <div><div class="label" style="color:var(--accent)">Schritt 2</div><b>Erste Firma live</b><p class="muted" style="font-size:.85rem;margin-top:4px">Shop, Tickets, Scanner und Auswertung für eine Firma mit einer echten Veranstaltung testen.</p></div>
+    <div><div class="label" style="color:var(--accent)">Schritt 3</div><b>Weitere Firmen</b><p class="muted" style="font-size:.85rem;margin-top:4px">Die übrigen Firmen auf derselben Technik freischalten, Marketing anbinden.</p></div></div></div></div>`;
+}
+function calcOut(gross,feeOld,payNew){
+  return `<h3>Ergebnis</h3><div class="sumline"><span class="muted">Ticketumsatz</span><span class="num">${eur0(gross)}</span></div><div class="sumline"><span class="muted">Gebühren bisher</span><span class="num" style="color:var(--bad)">${eur0(feeOld)}</span></div><div class="sumline"><span class="muted">Zahlungsgebühren eigenes System</span><span class="num">${eur0(payNew)}</span></div><div class="sumline total"><span>Ersparnis pro Jahr</span><span class="num" style="color:var(--ok)">${eur0(feeOld-payNew)}</span></div><p class="muted" style="font-size:.84rem;margin-top:6px">Dazu kommt der Wert der Kundendaten: ${int(S.calc.tickets*0.55)} Kontakte pro Jahr bei rund 55 % Einwilligungsquote, die wir selbst anschreiben können.</p>`;
+}
+
+/* ---------- Render ---------- */
+function render(){
+  applyBrand(); renderTop();
+  const v={shop:renderShop,tickets:renderTickets,scanner:renderScanner,admin:renderAdmin,vorteile:renderVorteile}[S.view]||renderShop;
+  $("#app").innerHTML=v(); camAttach();
+  let layer="";
+  if(S.tour) layer=tourModal(); else if(S.modal) layer=printModal(S.modal); else if(S.drawer) layer=custDrawer(S.drawer);
+  $("#layer").innerHTML=layer;
+}
+function toast(msg){const el=document.createElement("div");el.className="toast";el.textContent=msg;document.body.appendChild(el);setTimeout(()=>el.remove(),2600);}
+function go(v){if(v!=="scanner"&&CAM.stream)camStop(true);S.view=v;try{history.replaceState(null,"","#"+v);}catch(e){location.hash=v;}render();window.scrollTo(0,0);}
+
+/* ---------- Aktionen ---------- */
+function newEventModal(){
+  $("#layer").innerHTML=`<div class="overlay" data-a="closeBg"><div class="modal" role="dialog" aria-label="Neue Veranstaltung"><div class="modal-head"><h3>Neue Veranstaltung</h3><button class="btn sm" data-a="close">Schließen</button></div><form class="modal-body stack" onsubmit="return false">
+  <div class="grid2"><label class="field"><span>Titel</span><input type="text" id="n_t" value="Frühlingsfest"></label><label class="field"><span>Ort</span><input type="text" id="n_v" value="${esc(db().cfg.venue)}"></label>
+  <label class="field"><span>Datum</span><input type="date" id="n_d" value="2027-03-20"></label><label class="field"><span>Beginn</span><input type="time" id="n_h" value="19:00"></label></div>
+  <div class="label">Ticketkategorien</div>${db().cfg.cats.map((c,i)=>`<div class="grid3"><label class="field"><span>Name</span><input type="text" id="n_c${i}" value="${esc(c[0])}"></label><label class="field"><span>Preis (€)</span><input type="number" id="n_p${i}" value="${c[1]}"></label><label class="field"><span>Kontingent</span><input type="number" id="n_k${i}" value="${c[2]}"></label></div>`).join("")}
+  <p class="dim" style="font-size:.8rem">Extras und Pakete der Firma werden automatisch übernommen und können danach angepasst werden.</p>
+  <button class="btn pri" data-a="createEvent">Veranstaltung anlegen und in den Vorverkauf geben</button></form></div></div>`;
+}
+const A={
+  tenant:el=>{S.t=el.dataset.id;S.area=S.t;try{localStorage.setItem(LSK+"-t",S.t);}catch(e){}S.shop={step:"list",ev:null,q:{},a:{},p:0};S.scan.ev=null;S.scan.last=null;S.scan.log=[];S.evalEv=null;S.utm.ev=null;S.drawer=null;S.modal=null;render();},
+  nav:el=>go(el.dataset.v),
+  shopEv:el=>{S.shop={step:"detail",ev:el.dataset.id,q:{},a:{},p:0};const e=evById(el.dataset.id);track("ViewContent",0,e.title);render();window.scrollTo(0,0);},
+  shopBack:()=>{S.shop={step:"list",ev:null,q:{},a:{},p:0};render();},
+  toShop:el=>{S.shop={step:"detail",ev:el.dataset.id,q:{},a:{},p:0};go("shop");},
+  qty:el=>{const sh=S.shop,k=el.dataset.k,i=+el.dataset.i,d=+el.dataset.d;const e=evById(sh.ev);
+    if(k==="q"){const cur=sh.q[i]||0;const nv=Math.max(0,Math.min(10,cur+d,e.cats[i].cap-e.cats[i].sold));sh.q[i]=nv;if(d>0&&nv>cur)track("AddToCart",e.cats[i].price,e.cats[i].name);}
+    else if(k==="a"){const cur=sh.a[i]||0;sh.a[i]=Math.max(0,Math.min(10,cur+d));if(d>0)track("AddToCart",db().cfg.addons[i][1],db().cfg.addons[i][0]);}
+    else {sh.p=Math.max(0,Math.min(5,sh.p+d));if(d>0)track("AddToCart",db().cfg.pkg.price,db().cfg.pkg.name);}
+    render();},
+  toCheckout:()=>{S.shop.step="checkout";track("InitiateCheckout",0);render();window.scrollTo(0,0);},
+  buy:()=>{
+    if(!$("#c_agb").checked){toast("Bitte AGB und Datenschutz bestätigen.");return;}
+    const dbx=db(),sh=S.shop,e=evById(sh.ev),cfg=dbx.cfg;
+    const first=$("#b_first").value.trim()||"Max",last=$("#b_last").value.trim()||"Mustermann",mail=$("#b_mail").value.trim()||"max@beispiel-mail.de";
+    let cust=dbx.customers.find(c=>c.email.toLowerCase()===mail.toLowerCase());
+    let newCust=null;if(!cust){newCust=cust={id:S.t+"c"+dbx.customers.length+"x",first,last,name:first+" "+last,email:mail,phone:$("#b_tel").value,plz:$("#b_plz").value,city:$("#b_city").value,optin:$("#c_news").checked,source:"Direkt",since:new Date()};dbx.customers.unshift(cust);}
+    else if($("#c_news").checked) cust.optin=true;
+    const pay=(document.querySelector('input[name=pay]:checked')||{}).value||"PayPal";
+    const o={id:dbx.settings.prefix+"-W"+(20000+dbx.orders.length),customerId:cust.id,eventId:e.id,created:new Date(DEMO_NOW.getTime()),channel:"Direkt",pay,items:[],total:0,pkg:sh.p?cfg.pkg.name:null};
+    const slots=[];
+    e.cats.forEach((c,i)=>{for(let k=0;k<(sh.q[i]||0);k++)slots.push({ci:i,price:c.price,inc:[]});});
+    for(let p=0;p<sh.p;p++)for(let k=0;k<cfg.pkg.n;k++)slots.push({ci:cfg.pkg.cat,price:cfg.pkg.price/cfg.pkg.n,inc:cfg.pkg.inc.slice(),pk:true});
+    const extra=[];cfg.addons.forEach((a,i)=>{for(let k=0;k<(sh.a[i]||0);k++)extra.push(a[0]);});
+    slots.forEach((s,idx)=>{e.seq++;const base=`${dbx.settings.prefix}-${e.code}-${String(e.seq).padStart(5,"0")}`;const no=base+"-"+checkDigit(base);
+      const holder=(($("#v_"+idx)||{}).value||"").trim()||cust.name;
+      const addons=s.inc.slice(); if(idx<extra.length) addons.push(extra[idx]);
+      const t={no,qr:makeQr(no,e.id,e.cats[s.ci].name,holder),eventId:e.id,orderId:o.id,customerId:cust.id,holder,cat:e.cats[s.ci].name,price:s.price,addons,checkedIn:null,device:null};
+      dbx.tickets.push(t);o.items.push(no);dbx.mine.unshift(no);e.cats[s.ci].sold++;});
+    if(extra.length>slots.length){const last=dbx.tickets[dbx.tickets.length-1];extra.slice(slots.length).forEach(a=>last.addons.push(a));}
+    o.total=slots.reduce((s,x)=>s+x.price,0)+extra.reduce((s,a)=>s+cfg.addons.find(x=>x[0]===a)[1],0);
+    if(S.shop.promo&&PROMOS[S.shop.promo]){o.promo=S.shop.promo;o.total=Math.round(o.total*(1-PROMOS[S.shop.promo].pct)*100)/100;}
+    dbx.orders.push(o); track("Purchase",o.total,o.id);
+    P.buys.push({tid:S.t,cust:newCust,order:o,tickets:dbx.tickets.filter(t=>t.orderId===o.id)}); saveP();
+    S.shop.step="done";S.shop.order=o.id;S.scan.ev=e.id;render();window.scrollTo(0,0);toast("Kauf abgeschlossen. Tickets per E-Mail verschickt (Demo).");},
+  print:el=>{S.modal=el.dataset.no;render();},
+  wallet:()=>toast("Im Livesystem: Ticket wird in Apple Wallet bzw. Google Wallet gespeichert."),
+  scanThis:el=>{const t=db().tickets.find(x=>x.no===el.dataset.no);S.scan.ev=t.eventId;S.view="scanner";try{history.replaceState(null,"","#scanner");}catch(e){}doScan(t.qr);window.scrollTo(0,0);},
+  close:()=>{S.modal=null;S.drawer=null;render();},
+  closeBg:(el,ev)=>{if(ev.target===el){S.modal=null;S.drawer=null;if(S.tour)A.tourClose();else render();}},
+  scanMode:el=>{S.scan.mode=el.dataset.m;render();},
+  scanClear:()=>{S.scan.last=null;render();},
+  scanValid:()=>{const e=scanEvent();const open=db().tickets.filter(t=>t.eventId===e.id&&!t.checkedIn);if(!open.length){toast("Alle Tickets dieser Veranstaltung sind bereits eingecheckt.");return;}doScan(open[Math.floor(Math.random()*open.length)].qr);},
+  scanDup:()=>{const e=scanEvent();const done=db().tickets.filter(t=>t.eventId===e.id&&t.checkedIn);if(!done.length){toast("Noch kein Ticket eingecheckt.");return;}doScan(done[Math.floor(Math.random()*done.length)].qr);},
+  scanFake:()=>{const e=scanEvent();const no=db().settings.prefix+"-"+e.code+"-0"+Math.floor(4000+Math.random()*900)+"-3";doScan(["TK2",no,e.id,"VIP","Max%20Kopie","FAKE01"].join("|"));},
+  cam:()=>{CAM.stream?camStop():camStart();},
+  doPrint:()=>{try{window.print();}catch(e){}},
+  tour:()=>{S.tour=true;render();},
+  tourClose:()=>{S.tour=false;try{localStorage.setItem(LSK+"-tour","1");}catch(e){}render();},
+  area:el=>{S.area=el.dataset.k;if(S.area!=="all"){S.t=S.area;S.scan.ev=null;}S.evalEv=null;S.drawer=null;render();},
+  promo:()=>{keepForm();const v=(($("#promo")||{}).value||"").trim().toUpperCase();if(PROMOS[v]){S.shop.promo=v;toast("Gutschein "+v+" eingelöst: "+PROMOS[v].label);}else{S.shop.promo=null;toast("Dieser Code ist ungültig. Demo-Code: WINTER10");}render();},
+  scanWrong:()=>{const e=scanEvent();let other=db().tickets.filter(t=>t.eventId!==e.id&&evById(t.eventId).status==="upcoming");if(!other.length)other=db().tickets.filter(t=>t.eventId!==e.id);doScan(other[Math.floor(Math.random()*other.length)].qr);},
+  scanManual:()=>{doScan($("#manual").value);},
+  tab:el=>{S.admin=el.dataset.k;render();},
+  openEval:el=>{const e=evById(el.dataset.id);if(e.status==="upcoming"){S.admin="events";}else{S.evalEv=e.id;S.admin="eval";}S.view="admin";render();window.scrollTo(0,0);},
+  evalF:el=>{S.evalFilter=el.dataset.f;render();},
+  saveSeg:el=>{const e=evById(S.evalEv);const tks=dOf(e.tid).tickets.filter(t=>t.eventId===e.id);const came=el.dataset.k==="came";const ids=new Set(tks.filter(t=>came?t.checkedIn:!t.checkedIn).map(t=>t.customerId));dOf(e.tid).segments.push({name:(came?"Besucher ":"No-Shows ")+e.title,n:ids.size});toast(`Zielgruppe mit ${ids.size} Kunden gespeichert. Zu finden unter Kunden & Zielgruppen.`);},
+  seg:el=>{S.seg=el.dataset.k;render();},
+  cust:el=>{S.drawer=el.dataset.id;render();},
+  audience:()=>toast("Im Livesystem: Zielgruppe wird verschlüsselt als Custom Audience an Meta, TikTok und Google übertragen (nur mit Einwilligung)."),
+  csv:el=>{let txt="";if(el.dataset.k==="eval"){const tks=ad().tickets.filter(t=>t.eventId===S.evalEv);txt="Ticket;Besucher;Käufer;E-Mail;Kategorie;Status;Uhrzeit\n"+tks.map(t=>{const c=custById(t.customerId);return [t.no,t.holder,c.name,c.email,t.cat,t.checkedIn?"erschienen":"nicht erschienen",t.checkedIn?dTime(t.checkedIn):""].join(";");}).join("\n");}
+    else{const cs=custStats();txt="Name;E-Mail;PLZ;Ort;Bestellungen;Umsatz;Einwilligung\n"+ad().customers.filter(c=>cs[c.id]).map(c=>[c.name,c.email,c.plz,c.city,cs[c.id].orders,cs[c.id].rev.toFixed(2).replace(".",","),c.optin?"ja":"nein"].join(";")).join("\n");}
+    copyText(txt,"CSV in die Zwischenablage kopiert ("+(txt.split("\n").length-1)+" Zeilen).");},
+  copy:el=>copyText(el.dataset.t,"Link kopiert."),
+  trk:el=>{const t=db().settings.track[el.dataset.k];t.on=!t.on;render();},
+  flag:el=>{const st=db().settings;st[el.dataset.k]=!st[el.dataset.k];render();},
+  payT:el=>{const st=db().settings;st.pay[el.dataset.k]=!st.pay[el.dataset.k];render();},
+  accent:el=>{db().settings.accent=el.dataset.c;render();},
+  newEvent:()=>newEventModal(),
+  createEvent:()=>{const dbx=db();const d=$("#n_d").value||"2027-03-20",h=$("#n_h").value||"19:00";const [y,m,dd]=d.split("-").map(Number);const [hh,mm]=h.split(":").map(Number);const start=new Date(y,m-1,dd,hh,mm);
+    const ev={id:S.t+"e"+dbx.events.length,title:$("#n_t").value||"Neue Veranstaltung",sub:dbx.cfg.sub,venue:$("#n_v").value||dbx.cfg.venue,city:dbx.cfg.city,start,doors:new Date(start.getTime()-3600e3),code:String(m).padStart(2,"0")+String(dd).padStart(2,"0"),cats:dbx.cfg.cats.map((c,i)=>({name:$("#n_c"+i).value||c[0],price:+$("#n_p"+i).value||c[1],cap:+$("#n_k"+i).value||c[2],sold:0})),fill:0,status:"upcoming",seq:0};
+    dbx.events.push(ev);S.modal=null;render();toast("„"+ev.title+"“ ist jetzt im Ticketshop.");},
+  reset:()=>{P={buys:[],checks:{},foreign:{}};saveP();Object.keys(D).forEach(k=>delete D[k]);S.foreign={};S.trackLog=[];A.tenant({dataset:{id:S.t}});toast("Demo zurückgesetzt. Alle Käufe und Scans aus dieser Vorführung sind gelöscht.");}
+};
+function copyText(txt,msg){try{navigator.clipboard.writeText(txt).then(()=>toast(msg),()=>toast("Kopieren nicht möglich. Im Livesystem gibt es einen Download als Excel/CSV."));}catch(e){toast("Kopieren nicht möglich. Im Livesystem gibt es einen Download als Excel/CSV.");}}
+
+document.addEventListener("click",ev=>{const el=ev.target.closest("[data-a]");if(!el)return;const f=A[el.dataset.a];if(!f)return;if(el.dataset.a!=="closeBg")ev.preventDefault();f(el,ev);});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&(S.modal||S.drawer||S.tour)){S.modal=null;S.drawer=null;if(S.tour)A.tourClose();else render();}if(ev.key==="Enter"&&ev.target.id==="manual")doScan(ev.target.value);});
+function rerenderKeep(id){const el=document.getElementById(id);const pos=el?el.selectionStart:null;render();const n=document.getElementById(id);if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}}
+document.addEventListener("input",ev=>{const el=ev.target;const k=el.dataset.in;if(!k)return;const st=db().settings;
+  if(k==="evalQ"){S.evalQ=el.value;rerenderKeep("evalQ");}
+  else if(k==="custQ"){S.custQ=el.value;rerenderKeep("custQ");}
+  else if(k==="trkId"){st.track[el.dataset.k].id=el.value;}
+  else if(k==="set"){st[el.dataset.k]=el.value;renderTop();}
+  else if(k==="color"){st.accent=el.value;applyBrand();renderTop();}
+  else if(k==="calc"){S.calc[el.dataset.k]=parseFloat(el.value)||0;const c=S.calc,g=c.tickets*c.price;$("#calcOut").innerHTML=calcOut(g,c.tickets*c.fix+g*c.fee/100,g*c.payFee/100);}
+});
+document.addEventListener("change",ev=>{const el=ev.target;const k=el.dataset.in;if(!k)return;
+  if(k==="scanEv"){S.scan.ev=el.value;S.scan.last=null;render();}
+  else if(k==="evalEv"){S.evalEv=el.value;render();}
+  else if(k==="utmEv"){S.utm.ev=el.value;render();}
+  else if(k==="utmSrc"){S.utm.src=el.value;render();}
+  else if(k==="consent"){db().settings.consent=el.checked;}
+  else if(k==="color"){render();}
+});
+function fromHash(){const h=(location.hash||"").replace("#","");if(["shop","tickets","scanner","admin","vorteile"].includes(h)){S.view=h;render();}}
+window.addEventListener("hashchange",fromHash);
+try{ if(!IS_EMBED && !localStorage.getItem(LSK+"-tour")) S.tour=true; }catch(e){}
+try{ const t0=localStorage.getItem(LSK+"-t"); if(t0&&TIDS.includes(t0)){S.t=t0;S.area=t0;} }catch(e){}
+const h0=(location.hash||"").replace("#","");if(["shop","tickets","scanner","admin","vorteile"].includes(h0))S.view=h0;
+render();
+})();
+</script>
+
+</body>
+</html>
