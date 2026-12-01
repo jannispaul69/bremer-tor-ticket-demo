@@ -261,7 +261,8 @@ body{margin:0}
 .ev-img{aspect-ratio:16/8;max-width:100%;background-size:cover;background-position:center;border-bottom:1px solid var(--line)}
 .ev-banner{margin-top:14px;aspect-ratio:21/6;max-width:100%;border-radius:var(--r);background-size:cover;background-position:center;border:1px solid var(--line)}
 @media (max-width:620px){.ev-banner{aspect-ratio:16/7}}
-.logo-img{height:38px;width:auto;max-width:160px;object-fit:contain}
+.logo-img{height:42px;width:auto;max-width:170px;object-fit:contain}
+.logo-img.light{background:#fff;border-radius:6px;padding:3px 6px}
 .camvideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .vf-corners,.scanline,.vf-hint{z-index:1}
 .result{z-index:2}
@@ -363,13 +364,13 @@ const TCFG = {
      cats:[["Stehplatz",59,1800],["Sitzplatz",79,900],["Premium (vorne, inkl. Lounge)",139,120]],
      addons:[["Parkticket",9,.2],["Getränke-Gutschein (20 € Guthaben)",18,.22],["Sitzkissen & Decke",8,.1],["Shuttle ab Hauptbahnhof",6,.12]],
      pkg:{name:"Lounge-Paket",price:189,n:1,cat:2,inc:["Getränke-Gutschein (20 € Guthaben)","Parkticket"],desc:"Premium-Platz, Lounge-Zugang, Getränke-Gutschein und Parkticket"}},
-  bte:{name:"Bremer Tor Event",short:"Bremer Tor Event",mark:"BTE",tag:"Events & Catering · Delmenhorst",prefix:"BT",accent:"#E2B33C",seed:37,domain:"bremer-tor-event.de",
+  bte:{name:"Bremer Tor Event",short:"Bremer Tor Event",mark:"BTE",tag:"Events & Catering · Delmenhorst",prefix:"BT",accent:"#E2DCCF",seed:37,domain:"bremer-tor-event.de",logo:"https://static.wixstatic.com/media/414c6d_158e6e885a494b9996d073d88291115a~mv2.png/v1/fill/w_604,h_214,al_c,q_85/Logo_BremerTor_Event_v_weiss.png",
      venue:"Waldbühne",city:"Delmenhorst",sub:"Event",hero:"bte-hero",
      events:[{t:"90er Party",d:[2026,10,21,21,0],real:true,img:"party90",cat:"Party"},{t:"Kohlfahrt mit Grünkohlessen",d:[2026,11,1,18,30],img:"kohlfahrt",cat:"Ausflug"},{t:"X-Mas Party",d:[2026,11,12,21,0],img:"xmas",cat:"Party"},{t:"Kohlfahrt im Januar",d:[2027,0,16,11,0],img:"kohlfahrt",cat:"Ausflug"},{t:"Delmenhorst tanzt · Ü30 Party",d:[2027,0,30,21,0],img:"ue30",cat:"Party"},{t:"Spargel-Tour 2027",d:[2027,4,29,11,0],img:"spargel",cat:"Ausflug"}],
      cats:[["Ticket",19,380],["Ticket inkl. Essen",39,200],["VIP-Tisch",69,40]],
      addons:[["Garderobe",3,.4],["Getränkemarken (10 Stück)",25,.25],["Shuttle-Bus",8,.12],["Fast Lane",8,.08]],
      pkg:{name:"Firmen-Paket für 8",price:299,n:8,cat:1,inc:["Getränkemarken (10 Stück)"],desc:"8 Tickets inkl. Essen und Getränkemarken für die ganze Gruppe"}},
-  bs:{name:"Bremer Tor",short:"Bremer Tor",mark:"BT",tag:"Partys & Feiern · Delmenhorst",prefix:"BR",accent:"#B9BEC6",seed:53,domain:"bremer-tor.de",
+  bs:{name:"Bremer Tor",short:"Bremer Tor",mark:"BT",tag:"Partys & Feiern · Delmenhorst",prefix:"BR",accent:"#C4383F",seed:53,domain:"bremer-tor.de",logo:"https://static.wixstatic.com/media/414c6d_d6333cf8d7f54ff68405f35c9ebe5b3f~mv2.png/v1/crop/x_3,y_0,w_400,h_163/fill/w_380,h_154,al_c,q_85/Logo_BTE_Schierenbeck.png",logoLight:true,
      venue:"Bremer Tor",city:"Delmenhorst",sub:"Party & Feier",hero:"bs-hero",
      events:[{t:"Single Party",d:[2026,10,22,21,0],img:"singleparty",cat:"Party"},{t:"Afterwork am Bremer Tor",d:[2026,11,1,18,30],img:"afterwork",cat:"Party"},
        {t:"Weihnachtsbrunch",d:[2026,11,25,11,0],real:true,img:"brunch",cat:"Essen & Genuss",cats:[["Erwachsene",38.5,150],["Kinder bis 12 Jahre",19.5,40],["Tisch am Fenster (p. P.)",45,20]]},
@@ -547,7 +548,7 @@ function tourModal(){
 function shopFrame(inner){
   const st=db().settings;
   return `<div class="browser"><div class="browser-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">https://<b>${esc(st.domain)}</b>${({list:"",events:"/veranstaltungen",vouchers:"/gutscheine",vdone:"/gutscheine/danke",groups:"/feiern",account:"/konto",detail:"/event",checkout:"/kasse",done:"/kasse/danke"})[S.shop.step]||""}</div></div>
-  <div class="shop-head"><div class="logo"><img class="logo-img" src="assets/logo-${S.t}.png" alt="" onload="this.nextElementSibling.hidden=true" onerror="this.remove()"><span class="logo-mark">${esc(st.mark)}</span>${esc(st.name)} <span class="muted" style="font-family:var(--f-body);font-weight:500;font-size:.85rem">Tickets</span></div>
+  <div class="shop-head"><div class="logo"><img class="logo-img ${db().cfg.logoLight?"light":""}" src="${esc(db().cfg.logo||"assets/logo-"+S.t+".png")}" alt="${esc(st.name)}" onload="this.nextElementSibling.hidden=true" onerror="this.remove()"><span class="logo-mark">${esc(st.mark)}</span>${esc(st.name)} <span class="muted" style="font-family:var(--f-body);font-weight:500;font-size:.85rem">Tickets</span></div>
   ${shopNav()}</div>${inner}</div>`;
 }
 function renderShop(){
