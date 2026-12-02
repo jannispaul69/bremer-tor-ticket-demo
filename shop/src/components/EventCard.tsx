@@ -2,11 +2,11 @@ import Link from "next/link";
 import { dayNum, eur, monShort, time, dateLong } from "@/lib/format";
 
 export function EventCard({ e }: {
-  e: { slug: string; title: string; subtitle: string | null; image_url: string | null; venue: string | null; city: string | null; starts_at: string; category: string | null; from_cents: number; areas: { name: string; accent: string } };
+  e: { slug: string; title: string; subtitle: string | null; image_url: string | null; venue: string | null; city: string | null; starts_at: string; category: string | null; from_cents: number; areas: { name: string; accent: string; hero_image_url?: string | null } };
 }) {
   return (
     <Link href={`/veranstaltung/${e.slug}`} className="ev" style={{ ["--accent" as string]: e.areas.accent }}>
-      <div className="ev-img" style={e.image_url ? { backgroundImage: `url('${e.image_url}')` } : undefined}>
+      <div className="ev-img" style={(e.image_url ?? e.areas.hero_image_url) ? { backgroundImage: `url('${e.image_url ?? e.areas.hero_image_url}')` } : undefined}>
         <span className="chip"><i className="dot" style={{ background: e.areas.accent }} />{e.areas.name}</span>
       </div>
       <div className="ev-body">

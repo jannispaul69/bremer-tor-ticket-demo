@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Logo } from "@/components/Logo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAreaBySlug, getUpcomingEvents, isConfigured } from "@/lib/data";
@@ -25,7 +26,7 @@ export default async function House({ params }: { params: Promise<{ slug: string
     <div className="stack lg" style={{ ["--accent" as string]: a.accent }}>
       <Tracking config={a.tracking} events={[{ name: "PageView" }]} />
       <section className="hero" style={{ ["--hero-img" as string]: a.hero_image_url ? `url('${a.hero_image_url}')` : undefined }}>
-        {a.logo_url && <img src={a.logo_url} alt={a.name} className="area-logo" />}
+        {a.logo_url && <Logo src={a.logo_url} name={a.name} className="area-logo" />}
         <h1 style={{ marginTop: 10 }}>{a.name}</h1>
         {a.tagline && <p className="muted" style={{ marginTop: 6, fontSize: "1.05rem" }}>{a.tagline}</p>}
         {a.about && <p style={{ marginTop: 10 }}>{a.about}</p>}

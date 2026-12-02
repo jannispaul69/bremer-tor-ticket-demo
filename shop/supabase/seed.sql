@@ -22,7 +22,8 @@ update public.areas set website_url = 'https://www.bremer-tor.de', address = 'Br
 update public.areas set website_url = 'https://www.hudson-bremen.de', address = 'Konsul-Smidt-Straße 8D, 28217 Bremen',
   about = 'Eventloft in der Überseestadt für Partys, Hochzeiten, Firmen- und Weihnachtsfeiern und Kohlfahrten.',
   hero_image_url = 'https://static.wixstatic.com/media/414c6d_9d8e10c5ca034a7e9a0eed8d22a88ce8~mv2.png' where slug = 'hudson-eventloft';
-update public.areas set website_url = 'https://waldbuehne.com', about = 'Open-Air-Bühne im Bremer Bürgerpark.' where slug = 'waldbuehne-bremen';
+update public.areas set website_url = 'https://waldbuehne.com', about = 'Open-Air-Bühne im Bremer Bürgerpark.',
+  hero_image_url = 'https://images.pexels.com/photos/16803238/pexels-photo-16803238.jpeg?auto=compress&cs=tinysrgb&w=1600' where slug = 'waldbuehne-bremen';
 -- Entscheidung Jannis 02.12.2026: Seebühne Bremen und Brinkumer 3Days gehören nicht zu Bremer Tor Tickets (nur als ausgeblendete Testdaten).
 update public.areas set active = false where slug in ('seebuehne-bremen', 'brinkumer-3days');
 
@@ -45,7 +46,7 @@ insert into public.events (id, area_id, slug, title, subtitle, description, cate
    'https://images.pexels.com/photos/10555788/pexels-photo-10555788.jpeg?auto=compress&cs=tinysrgb&w=1600', 'Treffpunkt Bremer Tor', 'Delmenhorst',
    '2027-01-16 11:00+01', '2027-01-16 10:30+01', 'published', null),
   ('e0000000-0000-4000-8000-000000000005', 'a0000000-0000-4000-8000-000000000003', 'x-mas-loft-party-2026', 'X-Mas Loft Party', null,
-   'Weihnachtsparty im Hafenspeicher.', 'Party', null, 'Hudson Eventloft', 'Bremen', '2026-12-19 22:00+01', '2026-12-19 21:30+01', 'published', 18),
+   'Weihnachtsparty im Hafenspeicher.', 'Party', 'https://images.pexels.com/photos/1677765/pexels-photo-1677765.jpeg?auto=compress&cs=tinysrgb&w=1600', 'Hudson Eventloft', 'Bremen', '2026-12-19 22:00+01', '2026-12-19 21:30+01', 'published', 18),
   ('e0000000-0000-4000-8000-000000000006', 'a0000000-0000-4000-8000-000000000004', 'opening-weekend-2027', 'Opening Weekend 2027', 'Sommerkonzerte an der Waterfront',
    'Der Auftakt der Seebühnen-Saison.', 'Konzert', null, 'Seebühne Bremen, Waterfront', 'Bremen', '2027-07-17 20:00+02', '2027-07-17 18:30+02', 'published', null),
   ('e0000000-0000-4000-8000-000000000007', 'a0000000-0000-4000-8000-000000000005', 'brinkumer-3days-2027-samstag', '3Days 2027 · Samstag: Sommer Party XXL', 'Charity-Festival mit Kickers For Help e.V.',

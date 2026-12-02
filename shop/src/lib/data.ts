@@ -12,12 +12,12 @@ export async function getAreas(): Promise<Area[]> {
 
 export async function getUpcomingEvents(areaSlug?: string) {
   const db = adminDb();
-  let q = db.from("events").select("*, areas!inner(slug,name,accent), ticket_categories(price_cents,active)")
+  let q = db.from("events").select("*, areas!inner(slug,name,accent,hero_image_url), ticket_categories(price_cents,active)")
     .eq("status", "published").eq("areas.active", true).gte("starts_at", new Date(Date.now() - 6 * 3600e3).toISOString()).order("starts_at");
   if (areaSlug) q = q.eq("areas.slug", areaSlug);
   const { data, error } = await q;
   if (error) throw error;
-  return (data as (EventRow & { areas: Pick<Area, "slug" | "name" | "accent">; ticket_categories: { price_cents: number; active: boolean }[] })[])
+  return (data as (EventRow & { areas: Pick<Area, "slug" | "name" | "accent" | "hero_image_url">; ticket_categories: { price_cents: number; active: boolean }[] })[])
     .map((e) => ({ ...e, from_cents: Math.min(...e.ticket_categories.filter((c) => c.active).map((c) => c.price_cents), Infinity) }));
 }
 

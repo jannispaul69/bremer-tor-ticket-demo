@@ -38,7 +38,7 @@ export function Scanner({ eventId, title, when }: { eventId: string; title: stri
       const j: Res = await r.json();
       if (!r.ok) { setRes({ result: "invalid", error: j.error || "Fehler" }); return; }
       setRes(j); setCounts({ sold: j.sold, inside: j.inside });
-      setLog((l) => [{ ...j, at: new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) }, ...l].slice(0, 30));
+      setLog((l) => [{ ...j, at: new Date().toLocaleTimeString("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", second: "2-digit" }) }, ...l].slice(0, 30));
       try { navigator.vibrate?.(j.result === "ok" ? 80 : [200, 80, 200]); } catch {}
     } catch {
       setRes({ result: "invalid", error: "Keine Verbindung. Bitte Netz prüfen." });
@@ -117,7 +117,7 @@ export function Scanner({ eventId, title, when }: { eventId: string; title: stri
             {res.holder && <div style={{ fontSize: "1.15rem", fontWeight: 600 }}>{res.holder}</div>}
             {res.category && <div>{res.category}</div>}
             {res.addons && res.addons.length > 0 && <div style={{ fontWeight: 700 }}>+ {res.addons.join(", ")}</div>}
-            {res.result === "already_used" && res.checked_in_at && <div>um {new Date(res.checked_in_at).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr</div>}
+            {res.result === "already_used" && res.checked_in_at && <div>um {new Date(res.checked_in_at).toLocaleTimeString("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" })} Uhr</div>}
             {res.result === "wrong_event" && res.event && <div>Ticket für: {res.event}</div>}
             {res.manual && <div style={{ fontSize: ".8rem" }}>manuell eingegeben, Ausweis prüfen</div>}
             <span className="mono" style={{ fontSize: ".85rem", opacity: .85 }}>{res.ticket_no}</span>

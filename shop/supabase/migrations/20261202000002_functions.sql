@@ -451,9 +451,9 @@ returns jsonb language sql stable security definer set search_path = public as $
                      where p_area_ids is null or a.id = any(p_area_ids)
                      group by a.id) s),
     'by_channel', (select coalesce(jsonb_agg(x order by (x->>'revenue_cents')::int desc), '[]') from (
-                    select jsonb_build_object('channel', coalesce(utm_source, channel, 'direkt'),
+                    select jsonb_build_object('channel', coalesce(utm_source, channel, 'Direkt'),
                       'orders', count(*), 'revenue_cents', sum(rev_cents)) x
-                      from o group by coalesce(utm_source, channel, 'direkt')) s),
+                      from o group by coalesce(utm_source, channel, 'Direkt')) s),
     'by_payment', (select coalesce(jsonb_agg(x), '[]') from (
                     select jsonb_build_object('method', coalesce(payment_method, '–'), 'orders', count(*)) x
                       from o group by payment_method) s),

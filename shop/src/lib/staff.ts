@@ -18,7 +18,8 @@ export async function getStaff(): Promise<StaffCtx | null> {
   const { data: s } = await db.from("staff").select("*").eq("user_id", user.id).maybeSingle();
   if (!s) return null;
   const all = s.role === "admin" || (s.area_ids ?? []).length === 0;
-  const { data: areas } = await db.from("areas").select("*").order("sort");
+  // Ausgeblendete Bereiche (z. B. Seebühne, Brinkumer 3Days) erscheinen nicht in Filtern und Auswertungen.
+  const { data: areas } = await db.from("areas").select("*").eq("active", true).order("sort");
   return {
     userId: user.id, email: user.email ?? "", name: s.name, role: s.role,
     areaIds: all ? null : s.area_ids,

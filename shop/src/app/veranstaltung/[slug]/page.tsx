@@ -31,7 +31,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         offers: d.categories.map((c) => ({ "@type": "Offer", name: c.name, price: (c.price_cents / 100).toFixed(2), priceCurrency: "EUR", availability: (d.availability[c.id] ?? 0) > 0 ? "https://schema.org/InStock" : "https://schema.org/SoldOut" })),
       }).replace(/</g, "\\u003c") }} />
       <Tracking config={area.tracking} events={[{ name: "PageView" }, { name: "ViewContent", id: e.id }]} />
-      {e.image_url && <div className="ev-hero" style={{ backgroundImage: `url('${e.image_url}')` }} />}
+      {(e.image_url ?? area.hero_image_url) && <div className="ev-hero" style={{ backgroundImage: `url('${e.image_url ?? area.hero_image_url}')` }} />}
       <div className="detail">
         <div className="stack lg">
           <div className="stack" style={{ gap: 6 }}>
