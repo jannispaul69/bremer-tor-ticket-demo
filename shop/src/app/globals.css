@@ -84,6 +84,7 @@ td.wrap-cell { white-space: normal; min-width: 200px; }
 
 /* Kopf und Fuß */
 .testbar { background: var(--warn); color: #1a1205; text-align: center; font-size: .8rem; font-weight: 700; padding: 4px 16px; }
+.testbar a { color: inherit; text-decoration: underline; }
 .top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 62px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--f-display); font-weight: 700; font-size: 1.1rem; }

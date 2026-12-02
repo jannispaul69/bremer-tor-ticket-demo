@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/mode";
 import "server-only";
 import { eur, dateTime } from "./format";
 
@@ -17,7 +18,7 @@ export async function sendMail(to: string, subject: string, html: string) {
   return { ok: res.ok, dryRun: false };
 }
 
-const site = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+const site = siteUrl;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
 export function orderConfirmationMail(o: {

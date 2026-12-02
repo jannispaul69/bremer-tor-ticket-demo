@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Eingebaute Testdatenbank (nur ohne Supabase): WebAssembly-Dateien mit ausliefern
+  serverExternalPackages: ["@electric-sql/pglite"],
+  outputFileTracingIncludes: { "/**": ["./node_modules/@electric-sql/pglite/dist/pglite.*", "./node_modules/@electric-sql/pglite/dist/pgcrypto.tar.gz"] },
   images: { remotePatterns: [{ protocol: "https", hostname: "images.pexels.com" }, { protocol: "https", hostname: "static.wixstatic.com" }, { protocol: "https", hostname: "*.supabase.co" }] },
   async headers() {
     return [

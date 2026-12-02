@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { checkDigitOk } from "./ticketno.ts";
+import { isDemo } from "./mode";
 
 // Inhalt des QR-Codes: "BTT1.<Ticketnummer>.<Signatur>"
 // Die Signatur verhindert, dass jemand sich gültige Ticketnummern ausdenkt.
@@ -8,7 +9,8 @@ import { checkDigitOk } from "./ticketno.ts";
 const PREFIX = "BTT1";
 
 function secret() {
-  const s = process.env.TICKET_SIGNING_SECRET;
+  // Testmodus: fester Schlüssel, die Beispieltickets sind ohnehin nicht echt.
+  const s = process.env.TICKET_SIGNING_SECRET || (isDemo() ? "testmodus-nur-beispieldaten-nicht-produktiv-0000" : "");
   if (!s || s.length < 32) throw new Error("TICKET_SIGNING_SECRET fehlt oder ist zu kurz (mind. 32 Zeichen).");
   return s;
 }

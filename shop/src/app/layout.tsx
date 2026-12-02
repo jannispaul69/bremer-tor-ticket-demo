@@ -1,3 +1,4 @@
+import { isDemo, siteUrl } from "@/lib/mode";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
@@ -8,7 +9,7 @@ import { isTestMode } from "@/lib/payments";
 export const metadata: Metadata = {
   title: { default: "Bremer Tor Tickets", template: "%s · Bremer Tor Tickets" },
   description: "Tickets für Bremer Tor, Bremer Tor Event, Hudson Eventloft, Seebühne Bremen und Brinkumer 3Days. Direkt beim Veranstalter, sofort aufs Handy.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(siteUrl()),
 };
 export const viewport: Viewport = { themeColor: "#0e0f11", width: "device-width", initialScale: 1 };
 
@@ -21,7 +22,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" />
       </head>
       <body>
-        {isTestMode() && <div className="testbar">Testmodus: Zahlungen werden nur simuliert, es fließt kein Geld.</div>}
+        {isDemo() ? (
+          <div className="testbar">Testversion mit Beispieldaten: Zahlung nur simuliert, Daten werden zwischendurch zurückgesetzt. · <a href="/admin">Verwaltung</a> · <a href="/einlass">Einlass-Scanner</a></div>
+        ) : isTestMode() && <div className="testbar">Testmodus: Zahlungen werden nur simuliert, es fließt kein Geld.</div>}
         <header className="top">
           <div className="wrap">
             <Link href="/" className="brand"><span className="brand-mark">BTT</span>Bremer Tor Tickets</Link>

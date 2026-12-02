@@ -2,7 +2,7 @@ import "server-only";
 import { adminDb } from "./supabase/admin";
 import type { Addon, Area, Category, EventRow, Package } from "./types";
 
-export const isConfigured = () => !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+export const isConfigured = () => true; // ohne Supabase läuft der Testmodus (lib/mode.ts)
 
 export async function getAreas(): Promise<Area[]> {
   const { data, error } = await adminDb().from("areas").select("*").eq("active", true).order("sort");

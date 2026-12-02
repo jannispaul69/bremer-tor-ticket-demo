@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/mode";
 import { requireStaff, scopeFor } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import { AreaFilter } from "@/components/admin/AreaFilter";
@@ -11,7 +12,7 @@ export default async function TrackingAdmin({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const scope = scopeFor(staff, sp.bereich);
   const { data: evs } = await adminDb().from("events").select("id, slug, title, starts_at").in("area_id", scope.ids).eq("status", "published").gte("starts_at", new Date().toISOString()).order("starts_at");
-  const site = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+  const site = siteUrl();
   const ev = (evs ?? []).find((e) => e.id === sp.event);
   const src = SOURCES.find((s) => s[0] === sp.quelle);
   const link = ev && src ? `${site}/veranstaltung/${ev.slug}?${new URLSearchParams({ utm_source: src[0], utm_medium: src[1], utm_campaign: sp.kampagne || ev.slug })}` : null;

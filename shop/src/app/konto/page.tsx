@@ -6,6 +6,7 @@ import { currentUser } from "@/lib/supabase/server";
 import { adminDb } from "@/lib/supabase/admin";
 import { isConfigured } from "@/lib/data";
 import { sendLoginLink } from "@/lib/login";
+import { isDemo } from "@/lib/mode";
 import { TicketCard } from "@/components/TicketCard";
 import { PrintButton } from "@/components/PrintButton";
 import { SetupNotice } from "@/components/Setup";
@@ -51,9 +52,10 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         {sp.gesendet ? <div className="notice ok">Link ist unterwegs. Bitte in dein Postfach schauen.</div> : (
           <form action={sendLoginLink} className="stack">
             <input type="hidden" name="next" value="/konto" />
+            {isDemo() && <div className="notice">Testversion: Anmeldung sofort ohne E-Mail. Nimm die Adresse aus deiner Testbestellung oder z. B. <b>kunde1@beispiel-mail.de</b>.</div>}
             <label className="field"><span>E-Mail</span><input type="email" name="email" required autoComplete="email" /></label>
             {sp.fehler && <div className="notice bad">Bitte eine gültige E-Mail-Adresse eingeben.</div>}
-            <button className="btn pri">Login-Link senden</button>
+            <button className="btn pri">{isDemo() ? "Anmelden" : "Login-Link senden"}</button>
           </form>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/mode";
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
@@ -18,7 +19,7 @@ export type OrderForPayment = {
 export const paymentProvider = () => (process.env.PAYMENT_PROVIDER || "test") as "test" | "stripe" | "mollie";
 export const isTestMode = () => paymentProvider() === "test";
 
-const site = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+const site = siteUrl;
 
 export async function startPayment(order: OrderForPayment): Promise<PaymentStart> {
   const provider = paymentProvider();

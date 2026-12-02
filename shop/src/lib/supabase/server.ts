@@ -1,11 +1,14 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
+import { anonKey, isDemo, supabaseUrl } from "../mode";
+import { demoFetch } from "../demo/rest";
 
 /** Server-Client im Namen der eingeloggten Person (RLS greift). */
 export async function userDb() {
   const store = await cookies();
-  return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+  return createServerClient(supabaseUrl(), anonKey(), {
+    ...(isDemo() ? { global: { fetch: demoFetch } } : {}),
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => {
@@ -20,7 +23,6 @@ export async function userDb() {
 }
 
 export async function currentUser() {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return null;
   const db = await userDb();
   const { data } = await db.auth.getUser();
   return data.user ?? null;
