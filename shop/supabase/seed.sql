@@ -23,7 +23,7 @@ update public.areas set website_url = 'https://www.hudson-bremen.de', address = 
   about = 'Eventloft in der Überseestadt für Partys, Hochzeiten, Firmen- und Weihnachtsfeiern und Kohlfahrten.',
   hero_image_url = 'https://static.wixstatic.com/media/414c6d_9d8e10c5ca034a7e9a0eed8d22a88ce8~mv2.png' where slug = 'hudson-eventloft';
 update public.areas set website_url = 'https://waldbuehne.com', about = 'Open-Air-Bühne im Bremer Bürgerpark.' where slug = 'waldbuehne-bremen';
--- OFFEN: Gehören Seebühne Bremen und Brinkumer 3Days weiter dazu? Bis zur Klärung ausgeblendet.
+-- Entscheidung Jannis 02.12.2026: Seebühne Bremen und Brinkumer 3Days gehören nicht zu Bremer Tor Tickets (nur als ausgeblendete Testdaten).
 update public.areas set active = false where slug in ('seebuehne-bremen', 'brinkumer-3days');
 
 -- Veranstaltungen
