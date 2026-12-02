@@ -1,0 +1,4 @@
+# Shop und alte Demo werden über vercel.json (builds) gemeinsam ausgeliefert.
+shop/node_modules
+shop/.next
+shop/.env.local

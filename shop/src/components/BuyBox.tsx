@@ -1,0 +1,108 @@
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { addToCart } from "@/lib/cart";
+import { eur } from "@/lib/format";
+import type { Addon, Area, Category, CartItem, Package } from "@/lib/types";
+import { trackNow } from "./Tracking";
+
+function Stepper({ value, max, onChange, label }: { value: number; max: number; onChange: (n: number) => void; label: string }) {
+  return (
+    <div className="stepper" role="group" aria-label={label}>
+      <button type="button" aria-label="weniger" disabled={value <= 0} onClick={() => onChange(Math.max(0, value - 1))}>−</button>
+      <span aria-live="polite">{value}</span>
+      <button type="button" aria-label="mehr" disabled={value >= max} onClick={() => onChange(Math.min(max, value + 1))}>+</button>
+    </div>
+  );
+}
+
+export function BuyBox({ eventId, eventTitle, area, categories, addons, packages, availability, maxPerOrder }: {
+  eventId: string; eventTitle: string; area: Area; categories: Category[]; addons: Addon[]; packages: Package[];
+  availability: Record<string, number>; maxPerOrder: number;
+}) {
+  const router = useRouter();
+  const [q, setQ] = useState<Record<string, number>>({});
+  const [conflict, setConflict] = useState<string | null>(null);
+  const ticketCount = categories.reduce((s, c) => s + (q[c.id] || 0), 0) + packages.reduce((s, p) => s + (q[p.id] || 0) * p.ticket_count, 0);
+  const total = [...categories, ...packages, ...addons].reduce((s, x) => s + (q[x.id] || 0) * x.price_cents, 0);
+  const left = maxPerOrder - ticketCount;
+
+  const items = (): CartItem[] => [
+    ...categories.filter((c) => q[c.id]).map((c) => ({ type: "ticket" as const, category_id: c.id, event_id: eventId, quantity: q[c.id], label: `${eventTitle} · ${c.name}`, unit_cents: c.price_cents })),
+    ...packages.filter((p) => q[p.id]).map((p) => ({ type: "package" as const, package_id: p.id, event_id: eventId, quantity: q[p.id], label: `${eventTitle} · ${p.name}`, unit_cents: p.price_cents })),
+    ...addons.filter((a) => q[a.id]).map((a) => ({ type: "addon" as const, addon_id: a.id, event_id: eventId, quantity: q[a.id], label: `${a.name} · ${eventTitle}`, unit_cents: a.price_cents })),
+  ];
+  const add = (replace = false) => {
+    if (!addToCart(area.id, area.name, items(), replace)) { setConflict("other"); return; }
+    trackNow(area.tracking, { name: "AddToCart", value_cents: total, id: eventId, items: ticketCount });
+    router.push("/warenkorb");
+  };
+
+  return (
+    <div className="card pad stack">
+      <h3>Tickets</h3>
+      <div>
+        {categories.map((c) => {
+          const avail = availability[c.id] ?? 0;
+          const max = Math.max(0, Math.min(avail, (q[c.id] || 0) + left));
+          return (
+            <div className="prod" key={c.id}>
+              <div className="grow">
+                <b>{c.name}</b>
+                {c.description && <div className="muted" style={{ fontSize: ".85rem" }}>{c.description}</div>}
+                <div className="row" style={{ gap: 8, marginTop: 2 }}>
+                  <span>{eur(c.price_cents)}</span>
+                  {avail === 0 ? <span className="chip bad">ausverkauft</span> : avail <= 20 ? <span className="chip warn">nur noch {avail}</span> : null}
+                </div>
+              </div>
+              <Stepper label={c.name} value={q[c.id] || 0} max={max} onChange={(n) => setQ({ ...q, [c.id]: n })} />
+            </div>
+          );
+        })}
+      </div>
+
+      {packages.length > 0 && (
+        <>
+          <h3>Pakete</h3>
+          {packages.map((p) => {
+            const avail = availability[p.category_id] ?? 0;
+            const max = Math.floor(Math.min(avail, (q[p.id] || 0) * p.ticket_count + left) / p.ticket_count);
+            return (
+              <div className="prod" key={p.id}>
+                <div className="grow"><b>{p.name}</b><div className="muted" style={{ fontSize: ".85rem" }}>{p.description}</div><span>{eur(p.price_cents)}</span></div>
+                <Stepper label={p.name} value={q[p.id] || 0} max={Math.max(0, max)} onChange={(n) => setQ({ ...q, [p.id]: n })} />
+              </div>
+            );
+          })}
+        </>
+      )}
+
+      {addons.length > 0 && (
+        <>
+          <h3>Dazu buchen</h3>
+          {ticketCount === 0 && <p className="dim" style={{ fontSize: ".85rem" }}>Erst Tickets wählen, dann Extras dazu buchen.</p>}
+          {addons.map((a) => (
+            <div className="prod" key={a.id} style={{ opacity: ticketCount ? 1 : .5 }}>
+              <div className="grow"><b>{a.name}</b>{a.description && <div className="muted" style={{ fontSize: ".85rem" }}>{a.description}</div>}<span>{eur(a.price_cents)}{a.per_ticket ? " je Person" : ""}</span></div>
+              <Stepper label={a.name} value={q[a.id] || 0} max={ticketCount ? (a.per_ticket ? ticketCount : 20) : 0} onChange={(n) => setQ({ ...q, [a.id]: n })} />
+            </div>
+          ))}
+        </>
+      )}
+
+      <div className="sumline total"><span>Summe</span><span className="num">{eur(total)}</span></div>
+      {conflict ? (
+        <div className="notice stack">
+          <span>Im Warenkorb liegen schon Tickets eines anderen Veranstalters. Jeder Veranstalter wird getrennt bezahlt.</span>
+          <div className="row">
+            <a className="btn sm" href="/warenkorb">Erst diese bezahlen</a>
+            <button className="btn sm pri" type="button" onClick={() => add(true)}>Warenkorb leeren und diese nehmen</button>
+          </div>
+        </div>
+      ) : (
+        <button className="btn pri block" type="button" disabled={ticketCount === 0} onClick={() => add()}>In den Warenkorb</button>
+      )}
+      <p className="dim" style={{ fontSize: ".8rem" }}>Keine Vorverkaufsgebühr. Tickets kommen sofort per E-Mail und liegen in „Mein Konto“.</p>
+    </div>
+  );
+}

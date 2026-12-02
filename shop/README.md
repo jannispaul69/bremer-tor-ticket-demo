@@ -1,0 +1,85 @@
+# Bremer Tor Tickets
+
+Ein gemeinsamer Ticketshop für alle Bereiche: **Bremer Tor Event, Bremer Tor, Hudson Eventloft, Seebühne Bremen, Brinkumer 3Days**.
+Ersetzt Hansa-Ticket. Jede Veranstaltung und jede Bestellung gehört zu genau einem Bereich; in der Verwaltung lässt sich
+alles **Gesamt** oder **je Bereich** auswerten, ohne dass Zahlen vermischt werden.
+
+Die klickbare Demo im Repo-Wurzelverzeichnis (`/index.html`, live auf bremer-tor-ticket-demo.vercel.app) bleibt unverändert.
+Der echte Shop liegt in diesem Ordner `shop/`.
+
+## Architektur (und warum)
+
+| Baustein | Wahl | Begründung |
+|---|---|---|
+| Web-App | **Next.js 16** (App Router, TypeScript) auf **Vercel** | Shop, Verwaltung und Scanner in einer Codebasis; Seiten werden serverseitig gerendert (schnell, SEO für Veranstaltungen); Vercel ist schon im Einsatz. |
+| Datenbank, Login | **Supabase** (Postgres, Auth, Region EU) | Echte relationale Datenbank mit Transaktionen. Kontingente, Ticketnummern und Gutscheinguthaben werden **in der Datenbank atomar** vergeben, so gibt es keine Überbuchung und keine doppelten Nummern, auch wenn 500 Leute gleichzeitig kaufen. Login per E-Mail-Link ohne Passwort. Rechte über Row Level Security. |
+| Zahlung | austauschbar, **Testmodus** aktiv, **Stripe Checkout** fertig angebunden | Anbieter ist noch offen. Stripe deckt Karte, PayPal, Klarna, Apple/Google Pay und SEPA ab. Mollie ist vorbereitet. |
+| E-Mail | Resend (optional) | Bestellbestätigung mit Link zu den Tickets. Ohne Schlüssel nur Log-Ausgabe. |
+| QR-Codes | HMAC-signiert (`BTT1.<Ticketnummer>.<Signatur>`) | Ticketnummern lassen sich nicht ausdenken. Der Einlass prüft zusätzlich online (Entwertung, Storno, richtige Veranstaltung). |
+
+## Funktionen
+
+**Shop** (`/`): Veranstaltungen aller Bereiche mit Filter nach Veranstalter und Kategorie · Veranstaltungsseite mit Ticketkategorien,
+Restplatz-Anzeige, **Paketen** (z. B. „Firmen-Paket für 8") und **Extras/Upsells** (Garderobe, Getränkemarken, Shuttle …) ·
+Warenkorb und Kasse mit **Rabattcode** und **Wertgutschein** · keine Vorverkaufsgebühr · Bestätigungsseite mit
+**nummerierten Tickets und QR-Code**, druckbar als A4/PDF · **Gutscheine** kaufen (`/gutscheine`) · **Anfrageformular Feiern & Gruppen** (`/feiern`) ·
+**Mein Konto** (`/konto`): Login per E-Mail-Link, alle Tickets, **Ticket umschreiben** auf andere Person (bis Einlassbeginn), Gutscheine mit Restguthaben, Bestellungen ·
+Cookie-Hinweis, Pixel erst nach Zustimmung · schema.org-Daten und Sitemap für Google.
+
+**Verwaltung** (`/admin`, mit Bereichsfilter Gesamt / je Bereich auf jeder Seite):
+Übersicht (Umsatz, Tickets, Ø Bestellwert, Extras, Gutscheine, Umsatz je Tag, je Bereich, Herkunft/UTM, Zahlarten) ·
+Veranstaltungen anlegen, duplizieren, Kategorien/Kontingente/Pakete pflegen, Verkauf starten/pausieren/absagen ·
+Bestellungen suchen, Bestätigung erneut senden, stornieren · Kunden mit Newsletter-Einwilligung, CSV-Export ·
+Einlass-Auswertung (Quote, Kurve je 15 Minuten, No-Shows, Scan-Protokoll, Gästeliste CSV) ·
+Gutscheine & Rabattcodes · Extras je Bereich · Anfragen Feiern (Status, Zuordnung, Notiz) ·
+Tracking je Bereich (Meta, TikTok, GA4, Google Ads) und **Link-Generator mit UTM** · Team & Rollen (Admin, Bereichsleitung, nur Einlass).
+
+**Einlass** (`/einlass`): Scanner im Handy-Browser (Kamera, BarcodeDetector bzw. jsQR), Ampel grün/gelb/rot, Name, Kategorie und Extras
+des Gastes, Zähler „drin / verkauft", manuelle Eingabe der Ticketnummer, letzten Scan rückgängig machen. Funktioniert auch mit
+Handscannern, die als Tastatur arbeiten (in das Eingabefeld scannen).
+
+## Datenmodell (Kurzfassung)
+
+`areas` (Bereiche) → `events` → `ticket_categories`, `packages` · `addons` (je Bereich) · `customers` ·
+`orders` (immer **ein** Bereich) → `order_items` → `tickets` (nummeriert je Veranstaltung: `BT-1231-00042-6`) ·
+`vouchers`, `discount_codes` (je Bereich) · `scans`, `ticket_transfers`, `leads`, `staff`.
+Logik in `supabase/migrations/*_functions.sql`: `create_order`, `finalize_order`, `release_order`, `check_in`,
+`transfer_ticket`, `report_overview`, `report_events`, `report_entry_curve`, `report_customers`.
+
+## Einrichten
+
+1. Supabase-Projekt anlegen (Region Frankfurt `eu-central-1`).
+2. Migrationen aus `supabase/migrations/` der Reihe nach im SQL-Editor ausführen (oder `supabase db push`).
+   Für eine Testumgebung zusätzlich `supabase/seed.sql` (Beispielveranstaltungen, **nicht** in Produktion).
+3. In Supabase unter Authentication > URL Configuration die Shop-Adresse und `https://<domain>/auth/callback` eintragen.
+4. Ersten Admin anlegen: in Supabase unter Authentication einen Benutzer mit der eigenen E-Mail anlegen, dann im SQL-Editor
+   `insert into staff (user_id, name, role) values ('<user-id>', 'Jannis', 'admin');` Danach weitere Zugänge unter `/admin/team`.
+5. Vercel: neues Projekt aus diesem Repository, **Root Directory = `shop`**, Umgebungsvariablen aus `.env.example` setzen.
+6. Lokal: `npm install`, `.env.local` aus `.env.example` füllen, `npm run dev`.
+
+Checks: `npm run lint` (TypeScript), `npm test`, `npm run build`. Die SQL-Funktionen wurden lokal gegen Postgres 16 getestet
+(Kauf, Rabatt, Gutschein, Paket, Kontingent-Grenze, gemischter Warenkorb, Check-in doppelt/falsche Veranstaltung, Umschreiben, Auswertung, Zugriffsrechte).
+
+## Annahmen (bitte bestätigen oder korrigieren)
+
+- **Ein Warenkorb = ein Bereich.** Legt jemand Tickets eines zweiten Veranstalters in den Warenkorb, fragt der Shop, ob erst bezahlt oder geleert werden soll. Grund: Hinter den Bereichen stehen teils verschiedene Firmen, Geld und Belege müssen getrennt bleiben.
+- **Gutscheine gelten nur im Bereich**, in dem sie gekauft wurden. Gutscheinverkäufe zählen erst bei Einlösung als Umsatz.
+- Tickets laufen zunächst auf den Namen der bestellenden Person, Umschreiben ist bis Einlassbeginn möglich. Der QR-Code bleibt dabei gleich.
+- Reservierung im Warenkorb: 20 Minuten.
+- Gutscheine gültig 3 Jahre zum Jahresende (gesetzliche Regelverjährung).
+- Newsletter-Einwilligung gilt für „Bremer Tor Tickets" insgesamt, nicht je Bereich.
+- Ticket-Präfixe: BTE, BT, HE, WB (Waldbühne), SB, B3. Farben wie in der Demo.
+- Startseite = zentrale Anlaufstelle: Häuser (Bremer Tor Event, Bremer Tor, Hudson Eventloft, Waldbühne Bremen) mit Link zur eigenen Website und Seite je Haus unter `/haus/<slug>`. Diese Adresse kommt als Ticket-Link auf die Websites der Häuser. Seebühne und Brinkumer 3Days gehören nicht dazu (Entscheidung 02.12.2026).
+
+## Offene Punkte (Platzhalter im Code)
+
+- **Zahlungsanbieter** festlegen (Stripe ist fertig, Mollie vorbereitet). Bei mehreren Firmen: je Firma eigenes Händlerkonto (Stripe Connect oder Schlüssel je Bereich).
+- **Domain** (z. B. tickets.bremer-tor.de) und Absenderadresse für E-Mails.
+- **Rechnungen** mit MwSt.-Ausweis je Firma (7 % / 19 % je Leistung) und Rechnungsnummernkreis.
+- **Impressum** steht (Bremer Tor Gefken GmbH, aus bremer-tor.de). Zu bestätigen: verantwortliche Person nach MStV und der Satz zur Verbraucherschlichtung. **Datenschutz und AGB** fehlen noch.
+- **Apple Wallet / Google Wallet**-Tickets (braucht Apple-Developer-Konto).
+- **Offline-Scanner** (Einlass bei schlechtem Netz): aktuell online-Prüfung.
+- **Server-seitiges Tracking** (Meta Conversions API, TikTok Events API).
+- Bilder-Upload in der Verwaltung (aktuell Bild-URL), Schriften lokal ausliefern statt Google Fonts.
+- Saalpläne mit Sitzplatzwahl (falls für Seebühne nötig).
+- Datenübernahme aus Hansa-Ticket (Kunden mit Einwilligung, bereits verkaufte Tickets).
