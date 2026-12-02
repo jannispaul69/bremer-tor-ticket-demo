@@ -7,15 +7,25 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - name: Seite und Assets prüfen
+      - name: Handy-Screenshot der öffentlichen Seite
         run: |
-          U=https://bremer-tor-ticket-demo.vercel.app
-          curl -sS -D headers.txt "$U/" -o home.html
-          echo "== Header /"; cat headers.txt
-          echo "== Stylesheets/Skripte im HTML"
-          grep -oE '(href|src)="/_next/[^"]+"' home.html | sort -u | head -20
-          for p in $(grep -oE '(href|src)="/_next/[^"]+"' home.html | sed -E 's/.*="([^"]+)"/\1/' | sort -u | head -8); do
-            echo "== $p"; curl -sS -o /dev/null -w "%{http_code} %{content_type}\n" "$U$p"
-          done
-          echo "== Bekannter lokaler Hash"; curl -sS -o /dev/null -w "%{http_code} %{content_type}\n" "$U/_next/static/chunks/39voyx5qr384t.css"
-          echo "== HTML Anfang"; head -c 1500 home.html
+          npm i --no-save playwright@1.49.1 >/dev/null 2>&1
+          npx playwright install --with-deps webkit >/dev/null 2>&1
+          cat > shot.js <<'JS'
+          const { webkit, devices } = require("playwright");
+          (async () => {
+            const b = await webkit.launch();
+            const c = await b.newContext({ ...devices["iPhone 14"] });
+            const p = await c.newPage();
+            await p.goto("https://bremer-tor-ticket-demo.vercel.app/", { waitUntil: "networkidle" });
+            await p.screenshot({ path: "iphone-start.png" });
+            await p.goto("https://bremer-tor-ticket-demo.vercel.app/veranstaltung/silvester-2026", { waitUntil: "networkidle" });
+            await p.screenshot({ path: "iphone-silvester.png" });
+            await b.close();
+          })();
+          JS
+          node shot.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: "*.png"
