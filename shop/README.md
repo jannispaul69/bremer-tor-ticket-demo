@@ -75,7 +75,7 @@ Checks: `npm run lint` (TypeScript), `npm test`, `npm run build`. Die SQL-Funkti
 - **Zahlungsanbieter** festlegen (Stripe ist fertig, Mollie vorbereitet). Bei mehreren Firmen: je Firma eigenes Händlerkonto (Stripe Connect oder Schlüssel je Bereich).
 - **Domain** (z. B. tickets.bremer-tor.de) und Absenderadresse für E-Mails.
 - **Rechnungen** mit MwSt.-Ausweis je Firma (7 % / 19 % je Leistung) und Rechnungsnummernkreis.
-- **Impressum, Datenschutz, AGB**: Texte fehlen, Seiten sind Platzhalter.
+- **Impressum** steht (Bremer Tor Gefken GmbH, aus bremer-tor.de). Zu bestätigen: verantwortliche Person nach MStV und der Satz zur Verbraucherschlichtung. **Datenschutz und AGB** fehlen noch.
 - **Apple Wallet / Google Wallet**-Tickets (braucht Apple-Developer-Konto).
 - **Offline-Scanner** (Einlass bei schlechtem Netz): aktuell online-Prüfung.
 - **Server-seitiges Tracking** (Meta Conversions API, TikTok Events API).

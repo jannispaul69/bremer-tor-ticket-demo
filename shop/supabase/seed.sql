@@ -4,7 +4,7 @@
 
 insert into public.areas (id, slug, name, legal_entity, tagline, city, accent, logo_url, contact_email, ticket_prefix, sort) values
   ('a0000000-0000-4000-8000-000000000001', 'bremer-tor-event', 'Bremer Tor Event', 'Bremer Tor Gefken GmbH', 'Events & Ausflüge', 'Delmenhorst', '#E2DCCF',
-   'https://static.wixstatic.com/media/414c6d_158e6e885a494b9996d073d88291115a~mv2.png/v1/fill/w_604,h_214,al_c,q_85/Logo_BremerTor_Event_v_weiss.png', 'events@bremer-tor-event.de', 'BTE', 1),
+   'https://static.wixstatic.com/media/414c6d_158e6e885a494b9996d073d88291115a~mv2.png/v1/fill/w_604,h_214,al_c,q_85/Logo_BremerTor_Event_v_weiss.png', 'info@bremer-tor.de', 'BTE', 1),
   ('a0000000-0000-4000-8000-000000000002', 'bremer-tor', 'Bremer Tor', 'Bremer Tor Gefken GmbH', 'Partys, Brunch & Feiern', 'Delmenhorst', '#C4383F',
    'https://static.wixstatic.com/media/414c6d_d6333cf8d7f54ff68405f35c9ebe5b3f~mv2.png/v1/crop/x_3,y_0,w_400,h_163/fill/w_380,h_154,al_c,q_85/Logo_BTE_Schierenbeck.png', 'info@bremer-tor.de', 'BT', 2),
   ('a0000000-0000-4000-8000-000000000003', 'hudson-eventloft', 'Hudson Eventloft', null, 'Eventloft im Hafenspeicher', 'Bremen', '#C9A46A', null, null, 'HE', 3),
