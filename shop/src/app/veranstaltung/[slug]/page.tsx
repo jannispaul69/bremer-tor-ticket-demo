@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getEventPage, isConfigured } from "@/lib/data";
 import { dateLong, time } from "@/lib/format";
@@ -35,7 +36,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         <div className="stack lg">
           <div className="stack" style={{ gap: 6 }}>
             <div className="row" style={{ gap: 8 }}>
-              <span className="chip"><i className="dot" style={{ background: area.accent }} />{area.name}</span>
+              <Link href={`/haus/${area.slug}`} className="chip"><i className="dot" style={{ background: area.accent }} />{area.name}</Link>
               {e.category && <span className="chip">{e.category}</span>}
               {e.min_age && <span className="chip">ab {e.min_age} Jahren</span>}
               {e.status === "cancelled" && <span className="chip bad">abgesagt</span>}

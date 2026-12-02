@@ -7,9 +7,24 @@ insert into public.areas (id, slug, name, legal_entity, tagline, city, accent, l
    'https://static.wixstatic.com/media/414c6d_158e6e885a494b9996d073d88291115a~mv2.png/v1/fill/w_604,h_214,al_c,q_85/Logo_BremerTor_Event_v_weiss.png', 'info@bremer-tor.de', 'BTE', 1),
   ('a0000000-0000-4000-8000-000000000002', 'bremer-tor', 'Bremer Tor', 'Bremer Tor Gefken GmbH', 'Partys, Brunch & Feiern', 'Delmenhorst', '#C4383F',
    'https://static.wixstatic.com/media/414c6d_d6333cf8d7f54ff68405f35c9ebe5b3f~mv2.png/v1/crop/x_3,y_0,w_400,h_163/fill/w_380,h_154,al_c,q_85/Logo_BTE_Schierenbeck.png', 'info@bremer-tor.de', 'BT', 2),
-  ('a0000000-0000-4000-8000-000000000003', 'hudson-eventloft', 'Hudson Eventloft', null, 'Eventloft im Hafenspeicher', 'Bremen', '#C9A46A', null, null, 'HE', 3),
+  ('a0000000-0000-4000-8000-000000000003', 'hudson-eventloft', 'Hudson Eventloft', null, 'Eventloft über den Dächern Bremens', 'Bremen', '#C9A46A', 'https://static.wixstatic.com/media/414c6d_a30c140c6da344fcb00d5ebb69a63d8b~mv2.jpg', 'info@hudson-bremen.de', 'HE', 3),
   ('a0000000-0000-4000-8000-000000000004', 'seebuehne-bremen', 'Seebühne Bremen', null, 'Open-Air-Bühne am Wasser', 'Bremen', '#5FB3C8', null, null, 'SB', 4),
-  ('a0000000-0000-4000-8000-000000000005', 'brinkumer-3days', 'Brinkumer 3Days', null, 'Charity-Festival in Brinkum', 'Stuhr', '#6CC08B', null, null, 'B3', 5);
+  ('a0000000-0000-4000-8000-000000000005', 'brinkumer-3days', 'Brinkumer 3Days', null, 'Charity-Festival in Brinkum', 'Stuhr', '#6CC08B', null, null, 'B3', 6),
+  ('a0000000-0000-4000-8000-000000000006', 'waldbuehne-bremen', 'Waldbühne Bremen', null, 'Open-Air-Bühne im Bürgerpark', 'Bremen', '#7FA36B', null, null, 'WB', 5);
+
+-- Angaben für die Startseite (aus den Websites der Häuser, Stand 02.12.2026)
+update public.areas set website_url = 'https://www.bremer-tor-event.de', address = 'Bremer Straße 327, 27751 Delmenhorst',
+  about = 'Event-Service und Catering rund um Bremen seit den 1970ern: Catering, Verleih und Locations.',
+  hero_image_url = 'https://static.wixstatic.com/media/414c6d_d74602903f3a47af8a73befeb1120c22~mv2.jpg' where slug = 'bremer-tor-event';
+update public.areas set website_url = 'https://www.bremer-tor.de', address = 'Bremer Straße 327, 27751 Delmenhorst', tagline = 'Gastronomie mit Herz',
+  about = 'Restaurant und Eventlocation im ehemaligen Gasthaus Schierenbeck: Brunch, Partys, Silvester, Hochzeiten und Firmenfeiern.',
+  hero_image_url = 'https://images.pexels.com/photos/801863/pexels-photo-801863.jpeg?auto=compress&cs=tinysrgb&w=1600' where slug = 'bremer-tor';
+update public.areas set website_url = 'https://www.hudson-bremen.de', address = 'Konsul-Smidt-Straße 8D, 28217 Bremen',
+  about = 'Eventloft in der Überseestadt für Partys, Hochzeiten, Firmen- und Weihnachtsfeiern und Kohlfahrten.',
+  hero_image_url = 'https://static.wixstatic.com/media/414c6d_9d8e10c5ca034a7e9a0eed8d22a88ce8~mv2.png' where slug = 'hudson-eventloft';
+update public.areas set website_url = 'https://waldbuehne.com', about = 'Open-Air-Bühne im Bremer Bürgerpark.' where slug = 'waldbuehne-bremen';
+-- OFFEN: Gehören Seebühne Bremen und Brinkumer 3Days weiter dazu? Bis zur Klärung ausgeblendet.
+update public.areas set active = false where slug in ('seebuehne-bremen', 'brinkumer-3days');
 
 -- Veranstaltungen
 insert into public.events (id, area_id, slug, title, subtitle, description, category, image_url, venue, city, starts_at, doors_at, status, min_age) values
@@ -23,7 +38,7 @@ insert into public.events (id, area_id, slug, title, subtitle, description, cate
    '2026-12-25 11:00+01', '2026-12-25 10:45+01', 'published', null),
   ('e0000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000001', 'x-mas-party-2026', 'X-Mas Party', 'Die Weihnachtsparty in Delmenhorst',
    'Weihnachtshits, Glühwein-Bar und DJ bis in die Nacht.', 'Party',
-   'https://images.pexels.com/photos/14822892/pexels-photo-14822892.jpeg?auto=compress&cs=tinysrgb&w=1600', 'Waldbühne', 'Delmenhorst',
+   'https://images.pexels.com/photos/14822892/pexels-photo-14822892.jpeg?auto=compress&cs=tinysrgb&w=1600', 'Bremer Tor', 'Delmenhorst',
    '2026-12-12 21:00+01', '2026-12-12 20:30+01', 'published', 18),
   ('e0000000-0000-4000-8000-000000000004', 'a0000000-0000-4000-8000-000000000001', 'kohlfahrt-januar-2027', 'Kohlfahrt im Januar', 'Mit Bollerwagen und Grünkohlessen',
    'Geführte Kohlfahrt mit Spielen unterwegs und Grünkohlessen zum Abschluss.', 'Ausflug',

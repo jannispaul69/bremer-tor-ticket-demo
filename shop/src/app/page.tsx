@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getAreas, getUpcomingEvents, isConfigured } from "@/lib/data";
 import { EventCard } from "@/components/EventCard";
+import { HouseCard } from "@/components/HouseCard";
 import { SetupNotice } from "@/components/Setup";
 
 export const dynamic = "force-dynamic";
@@ -19,11 +20,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
     <div className="stack lg">
       <section className="hero" style={{ ["--hero-img" as string]: "url('https://images.pexels.com/photos/801863/pexels-photo-801863.jpeg?auto=compress&cs=tinysrgb&w=1800')" }}>
         <div className="label">Bremer Tor Tickets</div>
-        <h1 style={{ marginTop: 6, maxWidth: "20ch" }}>Tickets direkt beim Veranstalter</h1>
-        <p className="muted" style={{ marginTop: 10 }}>Partys, Konzerte, Brunch und Ausflüge in Bremen und Delmenhorst. Ohne Vorverkaufsgebühr, Ticket sofort aufs Handy oder zum Ausdrucken.</p>
+        <h1 style={{ marginTop: 6, maxWidth: "22ch" }}>Alle Veranstaltungen unserer Häuser an einem Ort</h1>
+        <p className="muted" style={{ marginTop: 10 }}>Partys, Brunch, Kohlfahrten, Open Air und Feiern in Bremen und Delmenhorst. Tickets direkt beim Veranstalter, ohne Vorverkaufsgebühr, sofort aufs Handy oder zum Ausdrucken.</p>
+        <div className="row" style={{ marginTop: 16 }}><a href="#veranstaltungen" className="btn pri">Veranstaltungen ansehen</a><Link href="/feiern" className="btn">Feier anfragen</Link></div>
       </section>
 
-      <section className="stack">
+      {!bereich && !kategorie && (
+        <section className="stack">
+          <h2>Unsere Häuser</h2>
+          <div className="houses">{areas.map((a) => <HouseCard key={a.id} a={a} count={events.filter((e) => e.area_id === a.id).length} />)}</div>
+        </section>
+      )}
+
+      <section className="stack" id="veranstaltungen" style={{ scrollMarginTop: 80 }}>
+        <h2>Alle Veranstaltungen</h2>
         <div className="filters" aria-label="Veranstalter">
           <Link href={href(undefined, kategorie)} className={!bereich ? "on" : ""}>Alle</Link>
           {areas.map((a) => (

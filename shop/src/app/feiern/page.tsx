@@ -36,9 +36,9 @@ async function sendLead(formData: FormData) {
   redirect("/feiern?gesendet=1");
 }
 
-export default async function Groups({ searchParams }: { searchParams: Promise<{ gesendet?: string; fehler?: string }> }) {
+export default async function Groups({ searchParams }: { searchParams: Promise<{ gesendet?: string; fehler?: string; haus?: string }> }) {
   if (!isConfigured()) return <SetupNotice />;
-  const { gesendet, fehler } = await searchParams;
+  const { gesendet, fehler, haus } = await searchParams;
   const areas = await getAreas();
   return (
     <div className="stack lg">
@@ -56,7 +56,7 @@ export default async function Groups({ searchParams }: { searchParams: Promise<{
             {fehler && <div className="notice bad">Bitte Name und eine gültige E-Mail-Adresse angeben.</div>}
             <div className="grid2">
               <label className="field"><span>Anlass</span><select name="occasion">{OCCASIONS.map((o) => <option key={o}>{o}</option>)}</select></label>
-              <label className="field"><span>Location</span><select name="area_id"><option value="">Noch offen / beratet mich</option>{areas.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
+              <label className="field"><span>Location</span><select name="area_id" defaultValue={areas.find((a) => a.slug === haus)?.id ?? ""}><option value="">Noch offen / beratet mich</option>{areas.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
               <label className="field"><span>Wunschtermin</span><input type="date" name="date" /></label>
               <label className="field"><span>Personen</span><input type="number" name="guests" min={1} defaultValue={30} /></label>
               <label className="field"><span>Name *</span><input name="name" required /></label>

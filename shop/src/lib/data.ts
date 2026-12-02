@@ -13,7 +13,7 @@ export async function getAreas(): Promise<Area[]> {
 export async function getUpcomingEvents(areaSlug?: string) {
   const db = adminDb();
   let q = db.from("events").select("*, areas!inner(slug,name,accent), ticket_categories(price_cents,active)")
-    .eq("status", "published").gte("starts_at", new Date(Date.now() - 6 * 3600e3).toISOString()).order("starts_at");
+    .eq("status", "published").eq("areas.active", true).gte("starts_at", new Date(Date.now() - 6 * 3600e3).toISOString()).order("starts_at");
   if (areaSlug) q = q.eq("areas.slug", areaSlug);
   const { data, error } = await q;
   if (error) throw error;
@@ -26,6 +26,8 @@ export async function getEventPage(slug: string) {
   const { data: ev } = await db.from("events").select("*").eq("slug", slug).neq("status", "draft").maybeSingle();
   if (!ev) return null;
   const event = ev as EventRow;
+  const { data: areaActive } = await db.from("areas").select("active").eq("id", event.area_id).single();
+  if (!areaActive?.active) return null;
   const [area, cats, addons, pkgs, avail] = await Promise.all([
     db.from("areas").select("*").eq("id", event.area_id).single(),
     db.from("ticket_categories").select("*").eq("event_id", event.id).eq("active", true).order("sort"),
@@ -42,4 +44,9 @@ export async function getEventPage(slug: string) {
     event, area: area.data as Area, categories: (cats.data ?? []) as Category[], addons: (addons.data ?? []) as Addon[],
     packages: (pkgs.data ?? []) as Package[], availability, salesOpen,
   };
+}
+
+export async function getAreaBySlug(slug: string): Promise<Area | null> {
+  const { data } = await adminDb().from("areas").select("*").eq("slug", slug).eq("active", true).maybeSingle();
+  return (data as Area) ?? null;
 }

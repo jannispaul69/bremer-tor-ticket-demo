@@ -68,7 +68,8 @@ Checks: `npm run lint` (TypeScript), `npm test`, `npm run build`. Die SQL-Funkti
 - Reservierung im Warenkorb: 20 Minuten.
 - Gutscheine gültig 3 Jahre zum Jahresende (gesetzliche Regelverjährung).
 - Newsletter-Einwilligung gilt für „Bremer Tor Tickets" insgesamt, nicht je Bereich.
-- Ticket-Präfixe: BTE, BT, HE, SB, B3. Farben wie in der Demo.
+- Ticket-Präfixe: BTE, BT, HE, WB (Waldbühne), SB, B3. Farben wie in der Demo.
+- Startseite = zentrale Anlaufstelle: Häuser (Bremer Tor Event, Bremer Tor, Hudson Eventloft, Waldbühne Bremen) mit Link zur eigenen Website und Seite je Haus unter `/haus/<slug>`. Diese Adresse kommt als Ticket-Link auf die Websites der Häuser. Seebühne und Brinkumer 3Days sind bis zur Klärung ausgeblendet.
 
 ## Offene Punkte (Platzhalter im Code)
 
