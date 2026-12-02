@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite"],
   outputFileTracingIncludes: { "/**": ["./node_modules/@electric-sql/pglite/dist/pglite.*", "./node_modules/@electric-sql/pglite/dist/pgcrypto.tar.gz"] },
   images: { remotePatterns: [{ protocol: "https", hostname: "images.pexels.com" }, { protocol: "https", hostname: "static.wixstatic.com" }, { protocol: "https", hostname: "*.supabase.co" }] },
+  // Erste klickbare Demo (statisches HTML) unter /demo
+  async redirects() {
+    return [{ source: "/demo", destination: "/demo/index.html", permanent: false }];
+  },
   async headers() {
     return [
       {
@@ -15,6 +19,8 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
         ],
       },
+      // Testversion (ohne Supabase) gar nicht in Suchmaschinen
+      ...(process.env.SUPABASE_SERVICE_ROLE_KEY ? [] : [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]),
       // Verwaltung und Einlass nie in Suchmaschinen
       { source: "/(admin|einlass)/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ];

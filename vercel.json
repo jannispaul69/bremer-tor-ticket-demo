@@ -1,14 +1,7 @@
 {
-  "builds": [
-    { "src": "shop/package.json", "use": "@vercel/next" },
-    { "src": "index.html", "use": "@vercel/static" },
-    { "src": "assets/**", "use": "@vercel/static" },
-    { "src": "*.js", "use": "@vercel/static" }
-  ],
-  "routes": [
-    { "src": "/(.*)", "headers": { "X-Robots-Tag": "noindex", "Permissions-Policy": "camera=(self)" }, "continue": true },
-    { "src": "/demo/?", "dest": "/index.html" },
-    { "src": "/(assets/.*|jsQR\\.js|qrcode\\.js)", "dest": "/$1" },
-    { "src": "/(.*)", "dest": "/shop/$1" }
-  ]
+  "framework": "nextjs",
+  "installCommand": "npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next",
+  "crons": [{ "path": "/api/cron/expire-orders", "schedule": "0 4 * * *" }]
 }
