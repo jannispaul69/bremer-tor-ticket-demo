@@ -1,0 +1,59 @@
+import "server-only";
+import { adminDb } from "./supabase/admin";
+import { orderConfirmationMail, sendMail } from "./email";
+
+/** Zahlung verbuchen, Tickets ausstellen und Bestätigung senden. Mehrfacher Aufruf ist unschädlich. */
+export async function finalizeAndNotify(orderId: string, provider: string, method: string | null, ref: string | null) {
+  const db = adminDb();
+  const { data, error } = await db.rpc("finalize_order", { p_order_id: orderId, p_provider: provider, p_method: method, p_ref: ref });
+  if (error) throw error;
+  if (!(data as { already?: boolean })?.already) await sendConfirmation(orderId);
+  return data;
+}
+
+export async function sendConfirmation(orderId: string) {
+  const db = adminDb();
+  const { data: o } = await db.from("orders")
+    .select("id, order_no, access_token, total_cents, voucher_cents, areas(name), customers(email, first_name), tickets(ticket_no, events(title, starts_at), ticket_categories(name)), vouchers!vouchers_order_fk(code, initial_cents)")
+    .eq("id", orderId).single();
+  if (!o) return;
+  const r = o as unknown as {
+    id: string; order_no: string; access_token: string; total_cents: number; voucher_cents: number; areas: { name: string };
+    customers: { email: string; first_name: string | null };
+    tickets: { ticket_no: string; events: { title: string; starts_at: string }; ticket_categories: { name: string } }[];
+    vouchers: { code: string; initial_cents: number }[];
+  };
+  const mail = orderConfirmationMail({
+    id: r.id, order_no: r.order_no, access_token: r.access_token, area_name: r.areas.name, first_name: r.customers.first_name,
+    total_cents: r.total_cents + r.voucher_cents,
+    tickets: r.tickets.map((t) => ({ ticket_no: t.ticket_no, event: t.events.title, starts_at: t.events.starts_at, category: t.ticket_categories.name })),
+    vouchers: r.vouchers.map((v) => ({ code: v.code, amount_cents: v.initial_cents })),
+  });
+  await sendMail(r.customers.email, mail.subject, mail.html);
+}
+
+/** Bestellung für die Bestätigungsseite laden. Zugriff nur mit dem geheimen Link (access_token). */
+export async function loadOrderForToken(orderId: string, token: string | undefined) {
+  if (!token || !/^[0-9a-f-]{36}$/.test(orderId)) return null;
+  const db = adminDb();
+  const { data } = await db.from("orders")
+    .select("*, areas(name, accent, logo_url, contact_email, legal_entity), customers(email, first_name, last_name), order_items(*), tickets(*, events(title, slug, starts_at, doors_at, venue, city), ticket_categories(name)), vouchers!vouchers_order_fk(code, initial_cents, balance_cents, status, recipient_name, message, expires_at)")
+    .eq("id", orderId).maybeSingle();
+  if (!data || data.access_token !== token) return null;
+  return data as OrderView;
+}
+
+export type TicketView = {
+  id: string; ticket_no: string; holder_name: string; price_cents: number; addon_names: string[]; status: string; checked_in_at: string | null;
+  events: { title: string; slug: string; starts_at: string; doors_at: string | null; venue: string | null; city: string | null };
+  ticket_categories: { name: string };
+};
+export type OrderView = {
+  id: string; order_no: string; status: string; total_cents: number; subtotal_cents: number; discount_cents: number; voucher_cents: number;
+  access_token: string; created_at: string; paid_at: string | null; payment_method: string | null; area_id: string;
+  areas: { name: string; accent: string; logo_url: string | null; contact_email: string | null; legal_entity: string | null };
+  customers: { email: string; first_name: string | null; last_name: string | null };
+  order_items: { id: string; kind: string; name: string; quantity: number; unit_price_cents: number; total_cents: number }[];
+  tickets: TicketView[];
+  vouchers: { code: string; initial_cents: number; balance_cents: number; status: string; recipient_name: string | null; message: string | null; expires_at: string | null }[];
+};

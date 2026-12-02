@@ -1,0 +1,26 @@
+import Link from "next/link";
+import { dayNum, eur, monShort, time, dateLong } from "@/lib/format";
+
+export function EventCard({ e }: {
+  e: { slug: string; title: string; subtitle: string | null; image_url: string | null; venue: string | null; city: string | null; starts_at: string; category: string | null; from_cents: number; areas: { name: string; accent: string } };
+}) {
+  return (
+    <Link href={`/veranstaltung/${e.slug}`} className="ev" style={{ ["--accent" as string]: e.areas.accent }}>
+      <div className="ev-img" style={e.image_url ? { backgroundImage: `url('${e.image_url}')` } : undefined}>
+        <span className="chip"><i className="dot" style={{ background: e.areas.accent }} />{e.areas.name}</span>
+      </div>
+      <div className="ev-body">
+        <div className="datebox"><b>{dayNum(e.starts_at)}</b><span>{monShort(e.starts_at)}</span></div>
+        <div className="grow stack" style={{ gap: 2 }}>
+          <h3>{e.title}</h3>
+          {e.subtitle && <span className="muted" style={{ fontSize: ".88rem" }}>{e.subtitle}</span>}
+          <span className="dim" style={{ fontSize: ".82rem" }}>{dateLong(e.starts_at)}, {time(e.starts_at)} Uhr · {[e.venue, e.city].filter(Boolean).join(", ")}</span>
+        </div>
+      </div>
+      <div className="ev-foot">
+        <span className="muted" style={{ fontSize: ".85rem" }}>{e.category}</span>
+        {Number.isFinite(e.from_cents) ? <b>ab {eur(e.from_cents)}</b> : <span className="chip warn">ausverkauft</span>}
+      </div>
+    </Link>
+  );
+}

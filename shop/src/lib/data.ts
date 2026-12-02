@@ -1,0 +1,45 @@
+import "server-only";
+import { adminDb } from "./supabase/admin";
+import type { Addon, Area, Category, EventRow, Package } from "./types";
+
+export const isConfigured = () => !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+
+export async function getAreas(): Promise<Area[]> {
+  const { data, error } = await adminDb().from("areas").select("*").eq("active", true).order("sort");
+  if (error) throw error;
+  return data as Area[];
+}
+
+export async function getUpcomingEvents(areaSlug?: string) {
+  const db = adminDb();
+  let q = db.from("events").select("*, areas!inner(slug,name,accent), ticket_categories(price_cents,active)")
+    .eq("status", "published").gte("starts_at", new Date(Date.now() - 6 * 3600e3).toISOString()).order("starts_at");
+  if (areaSlug) q = q.eq("areas.slug", areaSlug);
+  const { data, error } = await q;
+  if (error) throw error;
+  return (data as (EventRow & { areas: Pick<Area, "slug" | "name" | "accent">; ticket_categories: { price_cents: number; active: boolean }[] })[])
+    .map((e) => ({ ...e, from_cents: Math.min(...e.ticket_categories.filter((c) => c.active).map((c) => c.price_cents), Infinity) }));
+}
+
+export async function getEventPage(slug: string) {
+  const db = adminDb();
+  const { data: ev } = await db.from("events").select("*").eq("slug", slug).neq("status", "draft").maybeSingle();
+  if (!ev) return null;
+  const event = ev as EventRow;
+  const [area, cats, addons, pkgs, avail] = await Promise.all([
+    db.from("areas").select("*").eq("id", event.area_id).single(),
+    db.from("ticket_categories").select("*").eq("event_id", event.id).eq("active", true).order("sort"),
+    db.from("addons").select("*").eq("area_id", event.area_id).eq("active", true).or(`event_id.is.null,event_id.eq.${event.id}`).order("sort"),
+    db.from("packages").select("*").eq("event_id", event.id).eq("active", true).order("sort"),
+    db.rpc("category_availability", { p_event_id: event.id }),
+  ]);
+  const availability = Object.fromEntries(((avail.data ?? []) as { category_id: string; available: number }[]).map((a) => [a.category_id, a.available]));
+  const now = Date.now();
+  const salesOpen = event.status === "published"
+    && (!event.sales_start_at || new Date(event.sales_start_at).getTime() <= now)
+    && new Date(event.sales_end_at ?? event.ends_at ?? new Date(new Date(event.starts_at).getTime() + 6 * 3600e3)).getTime() > now;
+  return {
+    event, area: area.data as Area, categories: (cats.data ?? []) as Category[], addons: (addons.data ?? []) as Addon[],
+    packages: (pkgs.data ?? []) as Package[], availability, salesOpen,
+  };
+}
