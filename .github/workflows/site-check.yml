@@ -1,0 +1,21 @@
+name: Site-Check
+on:
+  push:
+    branches: [claude/project-thread-b6olw2]
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Seite und Assets prüfen
+        run: |
+          U=https://bremer-tor-ticket-demo.vercel.app
+          curl -sS -D headers.txt "$U/" -o home.html
+          echo "== Header /"; cat headers.txt
+          echo "== Stylesheets/Skripte im HTML"
+          grep -oE '(href|src)="/_next/[^"]+"' home.html | sort -u | head -20
+          for p in $(grep -oE '(href|src)="/_next/[^"]+"' home.html | sed -E 's/.*="([^"]+)"/\1/' | sort -u | head -8); do
+            echo "== $p"; curl -sS -o /dev/null -w "%{http_code} %{content_type}\n" "$U$p"
+          done
+          echo "== Bekannter lokaler Hash"; curl -sS -o /dev/null -w "%{http_code} %{content_type}\n" "$U/_next/static/chunks/39voyx5qr384t.css"
+          echo "== HTML Anfang"; head -c 1500 home.html
