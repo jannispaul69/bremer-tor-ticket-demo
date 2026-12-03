@@ -70,7 +70,7 @@ export function HeroStories({ events, houses }: { events: HeroEvent[]; houses: n
       </div>
 
       <div className="hs-top">
-        <span className="hs-kicker"><span className="hs-live" />Jetzt im Vorverkauf · {houses} Häuser</span>
+        <span className="hs-kicker"><span className="hs-live" />Jetzt im Vorverkauf</span>
       </div>
 
       <div className="hs-body">

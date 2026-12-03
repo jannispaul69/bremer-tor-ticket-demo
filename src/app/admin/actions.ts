@@ -100,7 +100,12 @@ export async function saveArea(f: FormData) {
   await adminDb().from("areas").update({
     name: s("name"), legal_entity: s("legal_entity"), tagline: s("tagline"), city: s("city"), accent: s("accent") ?? "#C9CCD1",
     logo_url: s("logo_url"), contact_email: s("contact_email"), active: f.get("active") === "on",
+    ...(f.has("phone") ? {
+      phone: s("phone"), address: s("address"), website_url: s("website_url"), instagram_url: s("instagram_url"), facebook_url: s("facebook_url"),
+      hero_image_url: s("hero_image_url"), about: s("about"), highlights: s("highlights"), spaces: s("spaces"), opening_hours: s("opening_hours"), arrival: s("arrival"),
+    } : {}),
   }).eq("id", id);
+  revalidatePath("/haus/[slug]", "page");
   revalidatePath("/admin/team");
 }
 

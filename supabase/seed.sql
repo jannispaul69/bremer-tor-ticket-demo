@@ -87,3 +87,30 @@ select 'e0000000-0000-4000-8000-000000000003', c.id, 'Firmen-Paket für 8', '8 T
 
 insert into public.discount_codes (area_id, code, percent_off, max_uses) values
   ('a0000000-0000-4000-8000-000000000002', 'SILVESTER10', 10, 100);
+
+-- Hausseiten: Angaben von den Websites der Häuser (Stand 03.12.2026). Anfahrt steht dort nicht, daher leer (in der Verwaltung pflegbar).
+update public.areas set phone = '0421 806780', contact_email = 'info@bremer-tor-event.de',
+  about = 'Familienunternehmen aus dem Raum Bremen seit den 70er Jahren. Catering für 5 bis 500 Personen, Verleih und eigene Locations, mit einem individuellen Konzept für jeden Anlass.',
+  opening_hours = E'Büro: Mo bis Fr 08:30 bis 15:30 Uhr',
+  spaces = E'Saal: 20 bis 220 Gäste\nRestaurant: 15 bis 120 Gäste\nPartydiele: 30 bis 120 Personen',
+  highlights = E'Catering für 5 bis 500 Personen\nFünf-Gänge-Menü, Buffet oder Fingerfood\nGeschirr, Gläser und Dekoration zum Leihen\nGrillbuffet aus dem Smoker\nThemenabende wie der Bayerische Abend',
+  instagram_url = 'https://www.instagram.com/bremertorevent', facebook_url = 'https://www.facebook.com/bremertor'
+  where slug = 'bremer-tor-event';
+update public.areas set phone = '0421 806780',
+  about = 'Gastronomie mit Herz in fünfter Generation: Familie Gefken führt die Gasthaus-Tradition seit 1904 fort und feiert seit April 2023 im ehemaligen Gasthaus Schierenbeck in Heidkrug Feste aller Art.',
+  opening_hours = E'Büro: Mo bis Fr 08:30 bis 15:30 Uhr',
+  spaces = E'Großer Saal: über zwei Etagen, bis 270 Personen an Tafeln\nKleiner Saal: bis 40 Personen\nDiele: rustikal-chic, bis 80 Personen\nRestaurant: kombinierbare Räume mit Kamin, 15 bis 120 Personen\nTerrasse: 20 bis 60 Personen, ideal für freie Trauungen',
+  highlights = E'Hochzeiten, Familien- und Firmenfeiern\nFreie Trauungen auf der Terrasse\nKamin im Saal und im Restaurant\nBrunch, Partys und Silvester\nBetreuung von der Idee bis zum Abend',
+  instagram_url = 'https://www.instagram.com/bremertor'
+  where slug = 'bremer-tor';
+update public.areas set
+  about = 'Industrieller Charme und stilvolle Eleganz mitten in Bremen, über den Dächern der Überseestadt. Für Menschen, die das Besondere lieben.',
+  spaces = E'Loft: Dinner, Hochzeiten, Firmen- und Weihnachtsfeiern\nClub: Partys, DJ und Ausklang\nLounge: freie Trauungen, Empfänge und kleinere Gruppen',
+  highlights = E'Platz für 50 bis 500 Gäste\nDrei kombinierbare Bereiche\nHauseigenes Vollcatering\nFeiern und Tagungen\nKohlfahrten im Winter',
+  instagram_url = 'https://www.instagram.com/hudson_bremen'
+  where slug = 'hudson-eventloft';
+update public.areas set address = 'Bürgerpark, Bremen',
+  about = 'Mitten im Bremer Bürgerpark: Spaziergang mit Einkehr, sonntäglicher Frühschoppen mit Konzerten im Sommer, Jazz-Abende und Platz für private oder Firmenfeiern.',
+  opening_hours = E'1. April bis 3. Oktober: Di bis Sa ab 12 Uhr, So ab 11 Uhr, Mo Ruhetag\n4. Oktober bis 31. März: Di, Do, Fr, Sa 12 bis 19 Uhr, So 11 bis 19 Uhr\nGruppen auch außerhalb der Zeiten nach Absprache',
+  highlights = E'Open Air im Bürgerpark\nFrühschoppen mit Konzerten im Sommer\nJazz-Abende\nPrivat- und Firmenfeiern'
+  where slug = 'waldbuehne-bremen';
