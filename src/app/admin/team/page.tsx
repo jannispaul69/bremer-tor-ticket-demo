@@ -1,41 +1,100 @@
-import { requireStaff } from "@/lib/staff";
+import { requirePerm } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import type { Area } from "@/lib/types";
-import { inviteStaff, removeStaff, saveArea } from "../actions";
+import { PERMS, ROLES, roleLabel, type Perm } from "@/lib/roles";
+import { inviteStaff, removeStaff, saveArea, updateStaff } from "../actions";
 
-const ROLE: Record<string, string> = { admin: "Admin (alles)", manager: "Bereichsleitung", scanner: "Nur Einlass" };
+type StaffRow = { user_id: string; name: string | null; role: string | null; roles: string[] | null; area_ids: string[] };
+
+function RolePicker({ selected }: { selected: string[] }) {
+  return (
+    <div className="role-pick">
+      {Object.entries(ROLES).map(([k, r]) => (
+        <label key={k} className="role-opt">
+          <input type="checkbox" name="roles" value={k} defaultChecked={selected.includes(k)} />
+          <span><b>{r.label}</b><small>{r.desc}</small></span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
+function AreaPicker({ areas, selected }: { areas: Area[]; selected: string[] }) {
+  return (
+    <div className="row" style={{ gap: 14 }}>
+      <span className="label">Bereiche (keiner = alle)</span>
+      {areas.filter((a) => a.active).map((a) => (
+        <label key={a.id} className="check"><input type="checkbox" name="area_ids" value={a.id} defaultChecked={selected.includes(a.id)} /> {a.name}</label>
+      ))}
+    </div>
+  );
+}
 
 export default async function Team() {
-  const me = await requireStaff(["admin"]);
+  const me = await requirePerm("team");
   const db = adminDb();
   const [{ data: staff }, { data: areas }, { data: users }] = await Promise.all([
     db.from("staff").select("*").order("created_at"),
     db.from("areas").select("*").order("sort"),
     db.auth.admin.listUsers({ perPage: 1000 }),
   ]);
+  const allAreas = (areas ?? []) as Area[];
   const mail = (id: string) => users?.users.find((u) => u.id === id)?.email ?? id;
-  const aName = (id: string) => (areas ?? []).find((a) => a.id === id)?.name ?? "?";
+  const aName = (id: string) => allAreas.find((a) => a.id === id)?.name ?? "?";
+  const rolesOf = (s: StaffRow) => (s.roles?.length ? s.roles : s.role ? [s.role] : []);
   return (
     <>
-      <div><div className="label">Team & Bereiche</div><h1>Zugänge</h1></div>
+      <div><div className="label">Team & Bereiche</div><h1>Zugänge und Rollen</h1></div>
       <section className="card pad stack">
         <h3>Mitarbeitende</h3>
-        <div className="tbl-wrap"><table><thead><tr><th>Name</th><th>E-Mail</th><th>Rolle</th><th>Bereiche</th><th></th></tr></thead>
-          <tbody>{(staff ?? []).map((s) => (
-            <tr key={s.user_id}><td className="tt">{s.name}</td><td>{mail(s.user_id)}</td><td>{ROLE[s.role]}</td>
-              <td>{s.role === "admin" || !s.area_ids.length ? "alle" : s.area_ids.map(aName).join(", ")}</td>
-              <td>{s.user_id !== me.userId && <form action={removeStaff}><input type="hidden" name="user_id" value={s.user_id} /><button className="btn sm danger">Entfernen</button></form>}</td></tr>
-          ))}</tbody></table></div>
-        <form action={inviteStaff} className="stack">
-          <div className="grid3">
+        <p className="dim" style={{ fontSize: ".85rem" }}>Eine Person kann mehrere Rollen haben (z. B. Abendkasse und Einlass). Bereiche begrenzen, für welche Häuser die Rollen gelten.</p>
+        <div className="stack" style={{ gap: 8 }}>
+          {((staff ?? []) as StaffRow[]).map((s) => {
+            const roles = rolesOf(s);
+            return (
+              <details key={s.user_id} className="staff-row">
+                <summary>
+                  <span className="grow"><b>{s.name ?? mail(s.user_id)}</b><span className="dim"> · {mail(s.user_id)}</span></span>
+                  <span className="row" style={{ gap: 6 }}>
+                    {roles.map((r) => <span key={r} className="chip">{roleLabel(r)}</span>)}
+                    <span className="dim" style={{ fontSize: ".8rem" }}>{roles.includes("admin") || !s.area_ids.length ? "alle Bereiche" : s.area_ids.map(aName).join(", ")}</span>
+                  </span>
+                </summary>
+                <form action={updateStaff} className="stack" style={{ paddingTop: 12 }}>
+                  <input type="hidden" name="user_id" value={s.user_id} />
+                  <label className="field"><span>Name</span><input name="name" defaultValue={s.name ?? ""} /></label>
+                  <RolePicker selected={roles} />
+                  <AreaPicker areas={allAreas} selected={s.area_ids} />
+                  <div className="row"><button className="btn sm pri">Speichern</button></div>
+                </form>
+                {s.user_id !== me.userId && <form action={removeStaff} style={{ marginTop: 8 }}><input type="hidden" name="user_id" value={s.user_id} /><button className="btn sm danger">Zugang entfernen</button></form>}
+              </details>
+            );
+          })}
+        </div>
+        <form action={inviteStaff} className="stack" style={{ borderTop: "1px solid var(--line)", paddingTop: 14 }}>
+          <h3>Neuer Zugang</h3>
+          <div className="grid2">
             <label className="field"><span>Name</span><input name="name" /></label>
             <label className="field"><span>E-Mail *</span><input name="email" type="email" required /></label>
-            <label className="field"><span>Rolle</span><select name="role" defaultValue="manager">{Object.entries(ROLE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
           </div>
-          <div className="row" style={{ gap: 14 }}><span className="label">Bereiche (keiner = alle)</span>{(areas ?? []).filter((a) => a.active).map((a) => <label key={a.id} className="check"><input type="checkbox" name="area_ids" value={a.id} /> {a.name}</label>)}</div>
+          <RolePicker selected={["box_office"]} />
+          <AreaPicker areas={allAreas} selected={[]} />
           <button className="btn pri" style={{ alignSelf: "flex-start" }}>Zugang anlegen</button>
-          <p className="dim" style={{ fontSize: ".8rem" }}>Die Person meldet sich unter /admin/login mit ihrer E-Mail an und bekommt einen Login-Link.</p>
+          <p className="dim" style={{ fontSize: ".8rem" }}>Die Person meldet sich unter /admin/login mit ihrer E-Mail an und bekommt einen Login-Link. Danach landet sie direkt auf ihrer Startseite (z. B. Abendkasse oder Scanner).</p>
         </form>
+      </section>
+
+      <section className="card pad stack">
+        <h3>Was darf welche Rolle?</h3>
+        <div className="role-cards">
+          {Object.entries(ROLES).map(([k, r]) => (
+            <div key={k} className="role-card">
+              <b>{r.label}</b><div className="dim" style={{ fontSize: ".8rem" }}>{r.desc} · startet auf {r.home}</div>
+              <ul>{(Object.keys(PERMS) as Perm[]).filter((p) => r.perms.includes(p)).map((p) => <li key={p}>{PERMS[p]}</li>)}</ul>
+            </div>
+          ))}
+        </div>
       </section>
 
       {((areas ?? []) as Area[]).map((a) => (

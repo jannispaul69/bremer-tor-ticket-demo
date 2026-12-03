@@ -2,11 +2,11 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { adminDb } from "@/lib/supabase/admin";
-import { canArea, requireStaff } from "@/lib/staff";
+import { canArea, requirePerm } from "@/lib/staff";
 import { centsFromInput, fromLocalInput, slugify } from "@/lib/format";
 
 async function eventGuard(eventId: string) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("events");
   const { data } = await adminDb().from("events").select("id, area_id").eq("id", eventId).single();
   if (!data || !canArea(staff, data.area_id)) throw new Error("Keine Berechtigung für diesen Bereich.");
   return data;
@@ -23,7 +23,7 @@ function eventFields(f: FormData) {
 }
 
 export async function createEvent(f: FormData) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("events");
   const areaId = String(f.get("area_id"));
   if (!canArea(staff, areaId)) throw new Error("Keine Berechtigung für diesen Bereich.");
   const fields = eventFields(f);

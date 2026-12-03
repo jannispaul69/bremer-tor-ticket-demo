@@ -460,6 +460,19 @@ main { flex: 1; padding: 24px 0 56px; }
   .hs-glow, .hs-live { animation: none; }
 }
 
+/* Team & Rollen */
+.staff-row { border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; background: var(--surface); }
+.staff-row > summary { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; cursor: pointer; list-style: none; }
+.staff-row > summary::-webkit-details-marker { display: none; }
+.role-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.role-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface2); cursor: pointer; }
+.role-opt:has(input:checked) { border-color: var(--accent); background: var(--surface3); }
+.role-opt input { margin-top: 3px; }
+.role-opt b { display: block; font-size: .92rem; }
+.role-opt small { color: var(--muted); font-size: .78rem; line-height: 1.3; display: block; }
+.role-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.role-card { border: 1px solid var(--line); border-radius: var(--r); padding: 12px; background: var(--surface2); }
+.role-card ul { margin: 8px 0 0; padding-left: 18px; font-size: .85rem; color: var(--muted); }
 /* ---------- Hausseite ---------- */
 .hh-wrap { margin: -24px calc(50% - 50vw) 0; }
 .hh { --pad: max(16px, calc((100vw - 1200px) / 2 + 16px)); position: relative; min-height: min(72svh, 640px); display: flex; align-items: flex-end; color: #fff; isolation: isolate; overflow: hidden; }

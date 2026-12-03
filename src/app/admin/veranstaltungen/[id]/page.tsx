@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { canArea, requireStaff } from "@/lib/staff";
+import { canArea, requirePerm } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import { EventFields } from "@/components/admin/EventForm";
 import { eur, int } from "@/lib/format";
@@ -10,7 +10,7 @@ import { duplicateEvent, saveEvent, setStatus, upsertCategory, upsertPackage } f
 const euroInput = (c: number) => (c / 100).toFixed(2).replace(".", ",");
 
 export default async function EditEvent({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ gespeichert?: string; neu?: string }> }) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("events");
   const { id } = await params; const sp = await searchParams;
   const db = adminDb();
   const { data: ev } = await db.from("events").select("*, areas(name, slug)").eq("id", id).maybeSingle();

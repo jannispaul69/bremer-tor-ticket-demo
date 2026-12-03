@@ -1,12 +1,13 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { adminDb } from "@/lib/supabase/admin";
-import { canArea, requireStaff } from "@/lib/staff";
+import { canArea, requirePerm, requireStaff } from "@/lib/staff";
+import { validRoles } from "@/lib/roles";
 import { centsFromInput } from "@/lib/format";
 import { sendConfirmation } from "@/lib/orders";
 
 async function orderGuard(orderId: string) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("orders.edit");
   const { data } = await adminDb().from("orders").select("id, area_id, status").eq("id", orderId).single();
   if (!data || !canArea(staff, data.area_id)) throw new Error("Keine Berechtigung.");
   return data;
@@ -93,8 +94,7 @@ export async function saveTracking(f: FormData) {
 }
 
 export async function saveArea(f: FormData) {
-  const staff = await requireStaff(["admin"]);
-  void staff;
+  await requirePerm("team");
   const id = String(f.get("id"));
   const s = (k: string) => String(f.get(k) ?? "").trim() || null;
   await adminDb().from("areas").update({
@@ -110,10 +110,10 @@ export async function saveArea(f: FormData) {
 }
 
 export async function inviteStaff(f: FormData) {
-  await requireStaff(["admin"]);
+  await requirePerm("team");
   const email = String(f.get("email") ?? "").trim().toLowerCase();
-  const role = String(f.get("role"));
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !["admin", "manager", "scanner"].includes(role)) return;
+  const roles = validRoles(f.getAll("roles").map(String));
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !roles.length) return;
   const db = adminDb();
   // Benutzer anlegen bzw. finden (Login später per E-Mail-Link)
   let userId: string | undefined;
@@ -124,12 +124,25 @@ export async function inviteStaff(f: FormData) {
     userId = list.users.find((u) => u.email?.toLowerCase() === email)?.id;
   }
   if (!userId) return;
-  await db.from("staff").upsert({ user_id: userId, name: String(f.get("name") ?? "") || email, role, area_ids: f.getAll("area_ids").map(String) });
+  await db.from("staff").upsert({ user_id: userId, name: String(f.get("name") ?? "") || email, roles, area_ids: f.getAll("area_ids").map(String) });
+  revalidatePath("/admin/team");
+}
+
+/** Rollen und Bereiche einer Person ändern. Eigene Admin-Rolle kann man sich nicht selbst nehmen. */
+export async function updateStaff(f: FormData) {
+  const me = await requirePerm("team");
+  const id = String(f.get("user_id"));
+  let roles = validRoles(f.getAll("roles").map(String));
+  if (id === me.userId && !roles.includes("admin")) roles = ["admin", ...roles];
+  if (!roles.length) return;
+  await adminDb().from("staff").update({
+    roles, area_ids: f.getAll("area_ids").map(String), name: String(f.get("name") ?? "").trim() || null,
+  }).eq("user_id", id);
   revalidatePath("/admin/team");
 }
 
 export async function removeStaff(f: FormData) {
-  const me = await requireStaff(["admin"]);
+  const me = await requirePerm("team");
   const id = String(f.get("user_id"));
   if (id === me.userId) return;
   await adminDb().from("staff").delete().eq("user_id", id);

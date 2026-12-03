@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getStaff, scopeFor, canArea } from "@/lib/staff";
+import { can, getStaff, scopeFor, canArea } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 
 // CSV für Excel (Semikolon, UTF-8 mit BOM, deutsche Zahlen)
@@ -13,7 +13,7 @@ const berlin = (iso: string | null) => (iso ? new Date(iso).toLocaleString("de-D
 
 export async function GET(req: Request) {
   const staff = await getStaff();
-  if (!staff || staff.role === "scanner") return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!staff || !can(staff, "dashboard")) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const url = new URL(req.url);
   const typ = url.searchParams.get("typ");
   const scope = scopeFor(staff, url.searchParams.get("bereich") ?? undefined);

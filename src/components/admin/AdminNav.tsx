@@ -8,35 +8,36 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-type Role = "admin" | "manager" | "scanner";
-const LINKS: { href: string; label: string; short?: string; Icon: LucideIcon; roles: Role[] }[] = [
-  { href: "/admin", label: "Übersicht", Icon: ChartNoAxesColumn, roles: ["admin", "manager"] },
-  { href: "/admin/veranstaltungen", label: "Veranstaltungen", short: "Events", Icon: CalendarDays, roles: ["admin", "manager"] },
-  { href: "/admin/bestellungen", label: "Bestellungen", Icon: Receipt, roles: ["admin", "manager"] },
-  { href: "/admin/kunden", label: "Kunden", Icon: UsersRound, roles: ["admin", "manager"] },
-  { href: "/admin/einlass", label: "Einlass-Auswertung", short: "Einlass", Icon: DoorOpen, roles: ["admin", "manager"] },
-  { href: "/admin/gutscheine", label: "Gutscheine & Rabatte", Icon: Gift, roles: ["admin", "manager"] },
-  { href: "/admin/extras", label: "Extras (Upsells)", Icon: Sparkles, roles: ["admin", "manager"] },
-  { href: "/admin/galerie", label: "Bildergalerie", Icon: Images, roles: ["admin", "manager"] },
-  { href: "/admin/anfragen", label: "Anfragen Feiern", Icon: PartyPopper, roles: ["admin", "manager"] },
-  { href: "/admin/tracking", label: "Tracking & Links", Icon: Link2, roles: ["admin", "manager"] },
-  { href: "/admin/team", label: "Team & Bereiche", Icon: UserRoundCog, roles: ["admin"] },
-  { href: "/einlass", label: "Scanner öffnen", short: "Scanner", Icon: ScanLine, roles: ["admin", "manager", "scanner"] },
+import type { Perm } from "@/lib/roles";
+
+const LINKS: { href: string; label: string; short?: string; Icon: LucideIcon; perm: Perm }[] = [
+  { href: "/admin", label: "Übersicht", Icon: ChartNoAxesColumn, perm: "dashboard" },
+  { href: "/admin/veranstaltungen", label: "Veranstaltungen", short: "Events", Icon: CalendarDays, perm: "events" },
+  { href: "/admin/bestellungen", label: "Bestellungen", Icon: Receipt, perm: "orders" },
+  { href: "/admin/kunden", label: "Kunden", Icon: UsersRound, perm: "customers" },
+  { href: "/admin/einlass", label: "Einlass-Auswertung", short: "Einlass", Icon: DoorOpen, perm: "entry.report" },
+  { href: "/admin/gutscheine", label: "Gutscheine & Rabatte", Icon: Gift, perm: "vouchers" },
+  { href: "/admin/extras", label: "Extras (Upsells)", Icon: Sparkles, perm: "addons" },
+  { href: "/admin/galerie", label: "Bildergalerie", Icon: Images, perm: "gallery" },
+  { href: "/admin/anfragen", label: "Anfragen Feiern", Icon: PartyPopper, perm: "leads" },
+  { href: "/admin/tracking", label: "Tracking & Links", Icon: Link2, perm: "tracking" },
+  { href: "/admin/team", label: "Team & Bereiche", Icon: UserRoundCog, perm: "team" },
+  { href: "/einlass", label: "Scanner öffnen", short: "Scanner", Icon: ScanLine, perm: "scan" },
 ];
 // Auf dem Handy direkt in der Leiste unten, der Rest unter „Mehr“
 const TAB = ["/admin", "/admin/veranstaltungen", "/admin/bestellungen", "/einlass"];
 
-function useNav(role: Role) {
+function useNav(perms: Perm[]) {
   const path = usePathname();
   const b = useSearchParams().get("bereich");
-  const links = LINKS.filter((l) => l.roles.includes(role));
+  const links = LINKS.filter((l) => perms.includes(l.perm));
   const isOn = (href: string) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
   const to = (href: string) => (b && href.startsWith("/admin") ? `${href}?bereich=${b}` : href);
   return { path, links, isOn, to };
 }
 
-export function AdminNav({ role }: { role: Role }) {
-  const { links, isOn, to } = useNav(role);
+export function AdminNav({ perms }: { perms: Perm[] }) {
+  const { links, isOn, to } = useNav(perms);
   return (
     <nav className="side" aria-label="Verwaltung">
       {links.map(({ href, label, Icon }) => (
@@ -47,8 +48,8 @@ export function AdminNav({ role }: { role: Role }) {
 }
 
 /** Handy: Leiste unten mit den wichtigsten Seiten, alles weitere in einem Menü, das von unten hochfährt. */
-export function AdminTabBar({ role, who, scopeText }: { role: Role; who: string; scopeText: string }) {
-  const { path, links, isOn, to } = useNav(role);
+export function AdminTabBar({ perms, who, scopeText }: { perms: Perm[]; who: string; scopeText: string }) {
+  const { path, links, isOn, to } = useNav(perms);
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
   const tabs = links.filter((l) => TAB.includes(l.href));
