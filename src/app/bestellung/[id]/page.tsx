@@ -8,6 +8,7 @@ import { AutoRefresh, PrintButton } from "@/components/PrintButton";
 import { Tracking } from "@/components/Tracking";
 import { dateLong, eur } from "@/lib/format";
 import type { TrackingConfig } from "@/lib/types";
+import { reservationForOrder } from "@/lib/tables";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Deine Bestellung", robots: { index: false } };
@@ -18,6 +19,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   if (!o) notFound();
   const { data: area } = await adminDb().from("areas").select("tracking").eq("id", o.area_id).single();
   const tickets = [...o.tickets].sort((a, b) => a.ticket_no.localeCompare(b.ticket_no));
+  const res = o.order_items.some((i) => i.kind === "table") ? await reservationForOrder(o.id) : null;
 
   if (o.status === "pending") {
     return (
@@ -48,6 +50,20 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       </div>
 
       {tickets.length > 0 && <div className="tickets">{await Promise.all(tickets.map((tk) => TicketCard({ t: tk, areaName: o.areas.name, accent: o.areas.accent })))}</div>}
+
+      {res && (
+        <div className="card pad stack" style={{ maxWidth: 520 }}>
+          <span className={`chip ${res.status === "cancelled" ? "bad" : "ok"}`} style={{ alignSelf: "flex-start" }}>{res.status === "cancelled" ? "Reservierung storniert" : "Tisch reserviert"}</span>
+          <h2 style={{ fontSize: "1.3rem" }}>{res.events.title}</h2>
+          <p className="muted">{dateLong(res.events.starts_at)}{res.events.venue ? ` · ${res.events.venue}` : ""}</p>
+          <div className="sumline"><span>Tisch</span><b>{res.vip_tables.label} · {res.vip_tables.vip_zones.name}</b></div>
+          <div className="sumline"><span>Personen</span><span>{res.guests}</span></div>
+          <div className="sumline"><span>Mindestverzehr</span><span className="num">{eur(res.min_spend_cents)}</span></div>
+          {res.deposit_cents > 0 && <div className="sumline"><span>Anzahlung (wird angerechnet)</span><span className="num">{eur(res.deposit_cents)}</span></div>}
+          {res.note && <p className="dim" style={{ fontSize: ".85rem" }}>Eure Wünsche: {res.note}</p>}
+          <p className="dim" style={{ fontSize: ".8rem" }}>Nennt am Abend einfach euren Namen beim VIP-Service. Eintrittskarten sind nicht enthalten, sofern nicht anders angegeben.</p>
+        </div>
+      )}
 
       {o.vouchers.length > 0 && (
         <div className="stack">

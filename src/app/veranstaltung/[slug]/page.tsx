@@ -3,7 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getEventPage, isConfigured } from "@/lib/data";
 import { dateLong, time } from "@/lib/format";
+import { after } from "next/server";
 import { BuyBox } from "@/components/BuyBox";
+import { visibleCategories } from "@/lib/earlybird";
+import { WaitlistForm } from "@/components/WaitlistForm";
+import { eventTables } from "@/lib/tables";
+import { hasWaiting, processWaitlist } from "@/lib/waitlist";
+import { eur } from "@/lib/format";
+import "@/app/booking.css";
 import { Tracking } from "@/components/Tracking";
 import { SetupNotice } from "@/components/Setup";
 import { galleryTeaser } from "@/lib/gallery";
@@ -18,11 +25,20 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: d.event.title, description: d.event.subtitle ?? d.event.description ?? undefined, openGraph: { images: d.event.image_url ? [d.event.image_url] : [] } };
 }
 
-export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function EventPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ warteliste?: string }> }) {
   if (!isConfigured()) return <SetupNotice />;
   const d = await getEventPage((await params).slug);
   if (!d) notFound();
   const { event: e, area } = d;
+  const sp = await searchParams;
+  const onSale = d.salesOpen && e.status === "published";
+  const shown = visibleCategories(d.categories, d.offers);
+  const soldOut = onSale && shown.length > 0 && shown.every((x) => (d.availability[x.cat.id] ?? 0) === 0 && d.offers[x.cat.id]?.state !== "soon");
+  const soldOutCats = shown.filter((x) => d.offers[x.cat.id]?.state === "sold_out").map((x) => ({ id: x.regular?.id ?? x.cat.id, name: x.regular?.name ?? x.cat.name }));
+  // Freie Plätze (verfallene Reservierungen, Stornos) an die Warteliste geben, ohne den Seitenaufbau aufzuhalten
+  if (onSale && !soldOut) after(async () => { if (await hasWaiting(e.id)) await processWaitlist(e.id); });
+  const tables = onSale && e.table_booking ? await eventTables(e.id) : [];
+  const freeTables = tables.filter((t) => t.available);
   const gal = e.gallery_published ? await galleryTeaser(e.id) : null;
   const over = new Date(e.ends_at ?? new Date(new Date(e.starts_at).getTime() + 6 * 3600e3)).getTime() < Date.now();
   const galLink = gal && gal.count > 0 && (
@@ -64,15 +80,32 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           {e.description && <div className="stack" style={{ maxWidth: "68ch" }}>{e.description.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}</div>}
           <p className="dim" style={{ fontSize: ".82rem" }}>Veranstalter: {area.legal_entity ?? area.name}{area.contact_email ? ` · ${area.contact_email}` : ""}</p>
         </div>
-        <div className="sticky">
-          {d.salesOpen && e.status === "published" ? (
-            <BuyBox eventId={e.id} eventTitle={e.title} area={area} categories={d.categories} addons={d.addons} packages={d.packages} availability={d.availability} maxPerOrder={e.max_per_order} />
+        <div className="sticky stack">
+          {sp.warteliste && !soldOut && onSale && <div className="notice ok">Für dich sind wieder Tickets frei. Wir halten sie 12 Stunden lang für dich bereit.</div>}
+          {soldOut ? (
+            <WaitlistForm eventId={e.id} soldOut categories={[]} maxPerOrder={Math.min(e.max_per_order, 10)} />
+          ) : onSale ? (
+            <>
+              <BuyBox eventId={e.id} eventTitle={e.title} area={area} categories={d.categories} addons={d.addons} packages={d.packages} availability={d.availability} offers={d.offers} maxPerOrder={e.max_per_order} />
+              {soldOutCats.length > 0 && <WaitlistForm eventId={e.id} soldOut={false} categories={soldOutCats} maxPerOrder={Math.min(e.max_per_order, 10)} />}
+            </>
           ) : (
             <div className="card pad stack">
               <b>{e.status === "cancelled" ? "Diese Veranstaltung ist abgesagt." : over ? "Diese Veranstaltung ist vorbei. Danke fürs Kommen!" : "Aktuell kein Vorverkauf."}</b>
               {over && e.status !== "cancelled" && (galLink ? <span className="muted" style={{ fontSize: ".88rem" }}>Die Fotos findet ihr in der Galerie.</span> : <span className="muted" style={{ fontSize: ".88rem" }}>Fotos folgen, sobald sie freigegeben sind.</span>)}
               <Link href={`/haus/${area.slug}`} className="btn">Nächste Events im {area.name}</Link>
             </div>
+          )}
+          {tables.length > 0 && (
+            <Link href={`/veranstaltung/${e.slug}/tisch`} className="card pad table-teaser">
+              <span className="grow stack" style={{ gap: 2 }}>
+                <b>Tisch reservieren</b>
+                <span className="muted" style={{ fontSize: ".86rem" }}>
+                  {freeTables.length ? `${freeTables.length} von ${tables.length} Tischen frei · Mindestverzehr ab ${eur(Math.min(...freeTables.map((t) => t.min_spend_cents)))}` : "Alle Tische sind vergeben."}
+                </span>
+              </span>
+              <span aria-hidden>→</span>
+            </Link>
           )}
         </div>
       </div>
