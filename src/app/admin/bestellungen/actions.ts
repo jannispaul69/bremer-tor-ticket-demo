@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { adminDb } from "@/lib/supabase/admin";
-import { canArea, requireStaff } from "@/lib/staff";
+import { canArea, requirePerm } from "@/lib/staff";
 import { centsFromInput, eur } from "@/lib/format";
 import { sendConfirmation } from "@/lib/orders";
 import { logAdmin } from "@/lib/adminlog";
@@ -10,14 +10,14 @@ import { logAdmin } from "@/lib/adminlog";
 type O = { id: string; area_id: string; customer_id: string; status: string; total_cents: number; refunded_cents: number; order_no: string };
 
 async function guard(orderId: string) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("orders.edit");
   const { data } = await adminDb().from("orders").select("id, area_id, customer_id, status, total_cents, refunded_cents, order_no").eq("id", orderId).maybeSingle();
   if (!data || !canArea(staff, data.area_id)) throw new Error("Keine Berechtigung.");
   return { staff, o: data as O };
 }
 
 async function ticketGuard(ticketId: string) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("orders.edit");
   const { data } = await adminDb().from("tickets").select("id, ticket_no, holder_name, status, area_id, order_id, checked_in_at, orders(customer_id)").eq("id", ticketId).maybeSingle();
   if (!data || !canArea(staff, data.area_id)) throw new Error("Keine Berechtigung.");
   return { staff, t: data as unknown as { id: string; ticket_no: string; holder_name: string; status: string; area_id: string; order_id: string; checked_in_at: string | null; orders: { customer_id: string } } };

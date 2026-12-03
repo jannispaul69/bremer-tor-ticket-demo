@@ -2,13 +2,13 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { adminDb } from "@/lib/supabase/admin";
-import { requireStaff, type StaffCtx } from "@/lib/staff";
+import { requirePerm, requireStaff } from "@/lib/staff";
 import { customerAccess, logAdmin } from "@/lib/adminlog";
 
 type C = { id: string; email: string; first_name: string | null; last_name: string | null; phone: string | null; zip: string | null; city: string | null; marketing_optin: boolean; note: string | null; tags: string[] };
 
-async function guard(id: string, roles?: StaffCtx["role"][]) {
-  const staff = await requireStaff(roles);
+async function guard(id: string, adminOnly = false) {
+  const staff = adminOnly ? await requireStaff(["admin"]) : await requirePerm("customers.edit");
   const { data } = await adminDb().from("customers").select("id, email, first_name, last_name, phone, zip, city, marketing_optin, note, tags").eq("id", id).maybeSingle();
   if (!data || !(await customerAccess(staff, id))) throw new Error("Keine Berechtigung.");
   return { staff, c: data as C };
@@ -56,7 +56,7 @@ export async function saveCustomerNote(f: FormData) {
 
 /** DSGVO-Löschung: persönliche Daten entfernen, Bestellungen und Umsätze bleiben für die Buchhaltung erhalten. Nur Admin. */
 export async function anonymizeCustomer(f: FormData) {
-  const { staff, c } = await guard(s(f, "id"), ["admin"]);
+  const { staff, c } = await guard(s(f, "id"), true);
   if (s(f, "confirm").toUpperCase() !== "LÖSCHEN") done(c.id, "fehler=" + encodeURIComponent("Zum Anonymisieren bitte LÖSCHEN eintippen."));
   const db = adminDb();
   await db.from("customers").update({

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, ExternalLink, Mail, Phone } from "lucide-react";
-import { canArea, requireStaff } from "@/lib/staff";
+import { can, canArea, requirePerm } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import { dateLong, dateTime, eur, time } from "@/lib/format";
 import { LOG_LABEL } from "@/lib/adminlog";
@@ -33,7 +33,9 @@ type Order = {
 type Log = { id: string; action: string; detail: string | null; by_name: string | null; created_at: string };
 
 export default async function OrderDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; fehler?: string; bereich?: string }> }) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("orders");
+  const edit = can(staff, "orders.edit");
+  const crm = can(staff, "customers");
   const { id } = await params; const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const db = adminDb();
@@ -108,7 +110,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
                       : t.checked_in_at ? <span className="chip ok">eingelassen {time(t.checked_in_at)}</span>
                       : <span className="chip">gültig</span>}
                   </div>
-                  <details>
+                  {edit && <details>
                     <summary>Ticket bearbeiten</summary>
                     <div className="tk-forms">
                       {t.status === "valid" && !t.checked_in_at && (
@@ -131,7 +133,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
                         <form action={restoreTicket}><input type="hidden" name="ticket_id" value={t.id} /><button className="btn sm block">Wieder gültig machen</button></form>
                       )}
                     </div>
-                  </details>
+                  </details>}
                 </div>
               ))}
             </section>
@@ -153,7 +155,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             )}
           </section>
 
-          <section className="ad-card">
+          <section className="ad-card late">
             <h3>Verlauf</h3>
             <ul className="ad-log">
               {events.map((e, i) => (
@@ -172,7 +174,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
         <div className="ad-col">
           <section className="ad-card">
             <h3>Kunde</h3>
-            <Link href={`/admin/kunden/${c.id}`} className="ad-person">
+            <Link href={crm ? `/admin/kunden/${c.id}` : "#"} className="ad-person">
               <span className="ad-avatar">{(c.first_name?.[0] ?? c.email[0]).toUpperCase()}{c.last_name?.[0]?.toUpperCase() ?? ""}</span>
               <span className="grow"><b>{name}</b><div className="dim" style={{ fontSize: ".82rem", overflowWrap: "anywhere" }}>{c.email}</div></span>
             </Link>
@@ -181,7 +183,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             <div className="row" style={{ gap: 8 }}>
               <a className="btn sm" href={`mailto:${c.email}?subject=${encodeURIComponent(`Deine Bestellung ${o.order_no}`)}`}><Mail size={14} />E-Mail</a>
               {c.phone && <a className="btn sm" href={`tel:${c.phone}`}><Phone size={14} />Anrufen</a>}
-              <Link className="btn sm ghost" href={`/admin/kunden/${c.id}`}>Kundenprofil{(otherOrders ?? 0) > 1 ? ` (${otherOrders} Bestellungen)` : ""}</Link>
+              {crm && <Link className="btn sm ghost" href={`/admin/kunden/${c.id}`}>Kundenprofil{(otherOrders ?? 0) > 1 ? ` (${otherOrders} Bestellungen)` : ""}</Link>}
             </div>
           </section>
 
@@ -206,7 +208,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             </dl>
           </section>
 
-          <section className="ad-card">
+          {edit && <section className="ad-card">
             <h3>Aktionen</h3>
             <div className="ad-actions">
               {o.status === "paid" && (
@@ -262,14 +264,14 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
                 </details>
               )}
             </div>
-          </section>
+          </section>}
 
           <section className="ad-card">
             <h3>Interne Notiz</h3>
             <form action={saveOrderNote} className="stack" style={{ gap: 8 }}>
               <input type="hidden" name="id" value={o.id} />
               <textarea className="ad-note" name="note" defaultValue={o.internal_note ?? ""} placeholder="Nur für das Team sichtbar, z. B. Absprachen, Sonderwünsche" />
-              <button className="btn sm">Notiz speichern</button>
+              {edit && <button className="btn sm">Notiz speichern</button>}
             </form>
           </section>
         </div>

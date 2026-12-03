@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, Mail, Phone } from "lucide-react";
-import { requireStaff, scopeFor } from "@/lib/staff";
+import { can, requirePerm, scopeFor } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import { dateLong, eur, eur0, int, time } from "@/lib/format";
 import { customerAccess, LOG_LABEL } from "@/lib/adminlog";
@@ -24,7 +24,8 @@ type Order = {
 type Log = { id: string; action: string; detail: string | null; by_name: string | null; created_at: string; area_id: string | null; order_id: string | null };
 
 export default async function CustomerDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; fehler?: string; anderer?: string; bereich?: string }> }) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("customers");
+  const edit = can(staff, "customers.edit");
   const { id } = await params; const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const db = adminDb();
@@ -135,7 +136,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
             </section>
           )}
 
-          <section className="ad-card">
+          <section className="ad-card late">
             <h3>Verlauf</h3>
             <ul className="ad-log">
               {history.map((e, i) => (
@@ -164,7 +165,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
               <label className="field"><span>Ort</span><input name="city" defaultValue={c.city ?? ""} autoComplete="off" /></label>
               <label className="field full"><span>Merkmale (mit Komma getrennt)</span><input name="tags" defaultValue={c.tags.join(", ")} placeholder="z. B. VIP, Stammgast, Firma" /></label>
               <label className="check full"><input type="checkbox" name="marketing_optin" defaultChecked={c.marketing_optin} /> Newsletter-Einwilligung{c.optin_at ? ` (seit ${dateLong(c.optin_at)})` : ""}</label>
-              <button className="btn pri full">Speichern</button>
+              {edit && <button className="btn pri full">Speichern</button>}
             </form>
             <dl className="ad-kv" style={{ fontSize: ".8rem" }}>
               <dt>Kunde seit</dt><dd>{dateLong(c.created_at)}</dd>
@@ -179,11 +180,11 @@ export default async function CustomerDetail({ params, searchParams }: { params:
             <form action={saveCustomerNote} className="stack" style={{ gap: 8 }}>
               <input type="hidden" name="id" value={c.id} />
               <textarea className="ad-note" name="note" defaultValue={c.note ?? ""} placeholder="Nur für das Team, z. B. Allergien, Wünsche, Ansprechpartner" />
-              <button className="btn sm">Notiz speichern</button>
+              {edit && <button className="btn sm">Notiz speichern</button>}
             </form>
           </section>
 
-          {staff.role === "admin" && !anonym && (
+          {staff.roles.includes("admin") && !anonym && (
             <section className="ad-card">
               <div className="ad-actions">
                 <details>

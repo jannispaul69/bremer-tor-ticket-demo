@@ -29,7 +29,7 @@ create index if not exists admin_log_customer_idx on public.admin_log(customer_i
 alter table public.admin_log enable row level security;
 create policy admin_log_staff on public.admin_log for select using (
   (area_id is not null and public.staff_area_ok(area_id))
-  or (area_id is null and exists (select 1 from public.staff s where s.user_id = auth.uid() and (s.role = 'admin' or cardinality(s.area_ids) = 0))));
+  or (area_id is null and exists (select 1 from public.staff s where s.user_id = auth.uid() and ('admin' = any(s.roles) or cardinality(s.area_ids) = 0))));
 
 -- Einzelnes Ticket stornieren. Sind danach alle Tickets der Bestellung storniert und gibt es keine Gutscheine,
 -- gilt die Bestellung als erstattet. Die Rückzahlung selbst läuft beim Zahlungsanbieter.
