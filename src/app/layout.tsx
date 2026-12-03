@@ -5,6 +5,8 @@ import "./globals.css";
 import { CartLink } from "@/components/CartLink";
 import { TabBar } from "@/components/TabBar";
 import { TableLabels } from "@/components/TableLabels";
+import { Spotlight } from "@/components/Spotlight";
+import "./pages.css";
 import { ConsentBanner } from "@/components/Tracking";
 import { isTestMode } from "@/lib/payments";
 
@@ -54,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </footer>
         <TabBar />
         <TableLabels />
+        <Spotlight />
         <ConsentBanner />
       </body>
     </html>

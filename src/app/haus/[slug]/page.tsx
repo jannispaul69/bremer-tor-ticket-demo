@@ -10,6 +10,7 @@ import { SetupNotice } from "@/components/Setup";
 import { GalleryStrip } from "@/components/GalleryCard";
 import { getPublishedGalleries } from "@/lib/gallery";
 import { MapEmbed } from "@/components/MapEmbed";
+import { dateLong } from "@/lib/format";
 import { Reveal } from "@/components/Reveal";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +36,7 @@ export default async function House({ params }: { params: Promise<{ slug: string
   const highlights = lines(a.highlights);
   const mapQuery = a.address && /\d{5}/.test(a.address) ? a.address : [a.name, a.address ?? a.city].filter(Boolean).join(", ");
   const tel = a.phone?.replace(/[^\d+]/g, "");
+  const next = events[0];
   const nav = [
     ["veranstaltungen", "Veranstaltungen"], ["haus", "Das Haus"], ...(galleries.length ? [["fotos", "Fotos"]] : []), ["anfahrt", "Anfahrt"], ["kontakt", "Kontakt"],
   ];
@@ -73,29 +75,41 @@ export default async function House({ params }: { params: Promise<{ slug: string
         )}
       </section>
 
-      <Reveal className="stack" >
-        <section id="haus" className="hh-about">
-          <div className="stack">
-            <h2 className="sec-title">Das Haus</h2>
-            {a.about && <p className="hh-lead">{a.about}</p>}
-            {highlights.length > 0 && (
-              <ul className="hh-high">{highlights.map((h) => <li key={h}><span className="hh-check"><Check size={14} strokeWidth={3} /></span>{h}</li>)}</ul>
-            )}
-          </div>
-          <div className="stack">
-            {spaces.length > 0 && (
-              <div className="card pad stack">
-                <h3 className="row" style={{ gap: 8 }}><Users size={18} />Räume und Platz</h3>
-                <dl className="hh-dl">{spaces.map(([k, v], i) => <div key={i}>{k && <dt>{k}</dt>}<dd>{v}</dd></div>)}</dl>
+      <Reveal>
+        <section id="haus" className="stack">
+          <div><div className="label">Das Haus</div><h2 className="sec-title">{a.tagline ?? a.name}</h2></div>
+          <div className="bento">
+            {a.about && (
+              <div className="bento-main spot">
+                <p className="hh-lead">{a.about}</p>
+                {highlights.length > 0 && <ul className="hh-high">{highlights.map((h) => <li key={h}><span className="hh-check"><Check size={14} strokeWidth={3} /></span>{h}</li>)}</ul>}
               </div>
             )}
-            {hours.length > 0 && (
-              <div className="card pad stack">
-                <h3 className="row" style={{ gap: 8 }}><Clock size={18} />Öffnungszeiten</h3>
-                <dl className="hh-dl">{hours.map(([k, v], i) => <div key={i}>{k && <dt>{k}</dt>}<dd>{v}</dd></div>)}</dl>
-              </div>
-            )}
+            <div className="bento-side">
+              {next && (
+                <Link href={`/veranstaltung/${next.slug}`} className="bento-tile spot">
+                  <small>Nächste Veranstaltung</small><b>{next.title}</b><span className="muted">{dateLong(next.starts_at)}</span>
+                </Link>
+              )}
+              {hours.length > 0 && (
+                <div className="bento-tile spot">
+                  <small><Clock size={13} /> Öffnungszeiten</small>
+                  {hours.map(([k, v], i) => <div key={i} className="bento-hours">{k && <b>{k}</b>}<span className="muted">{v}</span></div>)}
+                </div>
+              )}
+              {a.address && <a href="#anfahrt" className="bento-tile spot"><small><MapPin size={13} /> Adresse</small><b>{a.address}</b><span className="muted">Route planen →</span></a>}
+            </div>
           </div>
+          {spaces.length > 0 && (
+            <>
+              <h3 className="row" style={{ gap: 8, marginTop: 8 }}><Users size={18} />Räume und Platz</h3>
+              <div className="rooms">
+                {spaces.map(([k, v], i) => (
+                  <div key={i} className="room spot"><span className="room-n">{String(i + 1).padStart(2, "0")}</span><b>{k || v}</b>{k && <span className="muted">{v}</span>}</div>
+                ))}
+              </div>
+            </>
+          )}
         </section>
       </Reveal>
 
@@ -122,14 +136,14 @@ export default async function House({ params }: { params: Promise<{ slug: string
         <section id="kontakt" className="stack">
           <h2 className="sec-title">Kontakt</h2>
           <div className="hh-contact">
-            {a.phone && <a className="hh-tile" href={`tel:${tel}`}><Phone size={20} /><span><small>Telefon</small>{a.phone}</span></a>}
-            {a.contact_email && <a className="hh-tile" href={`mailto:${a.contact_email}`}><Mail size={20} /><span><small>E-Mail</small>{a.contact_email}</span></a>}
-            {a.website_url && <a className="hh-tile" href={a.website_url} target="_blank" rel="noopener"><Globe size={20} /><span><small>Website</small>{a.website_url.replace(/^https?:\/\/(www\.)?/, "")}</span></a>}
-            {a.instagram_url && <a className="hh-tile" href={a.instagram_url} target="_blank" rel="noopener"><Camera size={20} /><span><small>Instagram</small>@{a.instagram_url.replace(/\/+$/, "").split("/").pop()}</span></a>}
+            {a.phone && <a className="hh-tile spot" href={`tel:${tel}`}><Phone size={20} /><span><small>Telefon</small>{a.phone}</span></a>}
+            {a.contact_email && <a className="hh-tile spot" href={`mailto:${a.contact_email}`}><Mail size={20} /><span><small>E-Mail</small>{a.contact_email}</span></a>}
+            {a.website_url && <a className="hh-tile spot" href={a.website_url} target="_blank" rel="noopener"><Globe size={20} /><span><small>Website</small>{a.website_url.replace(/^https?:\/\/(www\.)?/, "")}</span></a>}
+            {a.instagram_url && <a className="hh-tile spot" href={a.instagram_url} target="_blank" rel="noopener"><Camera size={20} /><span><small>Instagram</small>@{a.instagram_url.replace(/\/+$/, "").split("/").pop()}</span></a>}
           </div>
           <div className="hh-teasers">
-            <Link href={`/feiern?haus=${a.slug}`} className="hh-cta-card"><PartyPopper size={22} /><span><b>Feier oder Firmenevent planen</b><small>Unverbindlich anfragen, Angebot in 24 Stunden</small></span><ArrowRight size={18} /></Link>
-            <Link href={`/gutscheine?bereich=${a.slug}`} className="hh-cta-card"><Gift size={22} /><span><b>Gutschein verschenken</b><small>Wertgutscheine für {a.name}, sofort per E-Mail</small></span><ArrowRight size={18} /></Link>
+            <Link href={`/feiern?haus=${a.slug}`} className="hh-cta-card spot"><PartyPopper size={22} /><span><b>Feier oder Firmenevent planen</b><small>Unverbindlich anfragen, Angebot in 24 Stunden</small></span><ArrowRight size={18} /></Link>
+            <Link href={`/gutscheine?bereich=${a.slug}`} className="hh-cta-card spot"><Gift size={22} /><span><b>Gutschein verschenken</b><small>Wertgutscheine für {a.name}, sofort per E-Mail</small></span><ArrowRight size={18} /></Link>
           </div>
         </section>
       </Reveal>
