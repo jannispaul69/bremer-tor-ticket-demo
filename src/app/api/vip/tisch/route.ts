@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { cookies } from "next/headers";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { adminDb } from "@/lib/supabase/admin";
+import { pushVipRequest } from "@/lib/push";
 import { currentVipEvent, menuFor, tableByToken, type VipLine, type VipRequest } from "@/lib/vip";
 
 // Gast am Tisch: Auftrag senden (POST) und eigene Aufträge mit Status abfragen (GET). Kein Konto nötig, der Tisch-Code reicht.
@@ -79,7 +80,10 @@ export async function POST(req: Request) {
     note: b.data.note?.trim() || null, guest_key: key,
   }).select("*").single();
   if (error || !data) return NextResponse.json({ error: "Konnte nicht gesendet werden. Bitte erneut versuchen." }, { status: 500 });
-  const res = NextResponse.json({ ok: true, request: pub(data as VipRequest) });
+  const created = data as VipRequest;
+  // Push an Betreuung/Tresen erst nach der Antwort, damit der Gast nicht wartet.
+  after(() => pushVipRequest(created, { table: t.table.label, zone: t.zone.name }).catch((e) => console.error("[push]", e)));
+  const res = NextResponse.json({ ok: true, request: pub(created) });
   res.cookies.set(COOKIE, key, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 18, path: "/" });
   return res;
 }
