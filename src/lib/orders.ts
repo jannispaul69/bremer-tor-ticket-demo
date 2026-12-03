@@ -64,7 +64,7 @@ export async function loadOrderForToken(orderId: string, token: string | undefin
   if (!token || !/^[0-9a-f-]{36}$/.test(orderId)) return null;
   const db = adminDb();
   const { data } = await db.from("orders")
-    .select("*, areas(name, accent, logo_url, contact_email, legal_entity), customers(email, first_name, last_name), order_items(*), tickets(*, events(title, slug, starts_at, doors_at, venue, city), ticket_categories(name)), vouchers!vouchers_order_fk(code, initial_cents, balance_cents, status, recipient_name, message, expires_at, design, delivery, ship_to, shipped_at)")
+    .select("*, areas(name, accent, logo_url, contact_email, legal_entity), customers(email, first_name, last_name), order_items(*), tickets(*, events(title, slug, starts_at, doors_at, venue, city, ticket_design), ticket_categories(name)), vouchers!vouchers_order_fk(code, initial_cents, balance_cents, status, recipient_name, message, expires_at, design, delivery, ship_to, shipped_at)")
     .eq("id", orderId).maybeSingle();
   if (!data || data.access_token !== token) return null;
   return data as OrderView;
@@ -72,7 +72,7 @@ export async function loadOrderForToken(orderId: string, token: string | undefin
 
 export type TicketView = {
   id: string; ticket_no: string; holder_name: string; price_cents: number; addon_names: string[]; status: string; checked_in_at: string | null;
-  events: { title: string; slug: string; starts_at: string; doors_at: string | null; venue: string | null; city: string | null };
+  events: { title: string; slug: string; starts_at: string; doors_at: string | null; venue: string | null; city: string | null; ticket_design?: string | null };
   ticket_categories: { name: string };
 };
 export type OrderView = {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ExternalLink, Mail, Phone } from "lucide-react";
+import { ChevronLeft, ExternalLink, Mail, Phone, Printer } from "lucide-react";
 import { can, canArea, requirePerm } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import { dateLong, dateTime, eur, time } from "@/lib/format";
@@ -80,6 +80,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
           <div className="row">
             <a className="btn" href={custLink} target="_blank" rel="noreferrer"><ExternalLink size={15} />Kundenansicht</a>
             <CopyText path={custLink} label="Ticket-Link kopieren" />
+            {validCount > 0 && <a className="btn" href={`/druck/hardticket/${o.id}`} target="_blank" rel="noreferrer"><Printer size={15} />Hardtickets drucken</a>}
           </div>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { eventImage } from "@/lib/ticketDesigns";
 import Link from "next/link";
 import { getAreas, getUpcomingEvents, isConfigured } from "@/lib/data";
 import { EventCard } from "@/components/EventCard";
@@ -19,7 +20,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
   const cats = [...new Set(events.map((e) => e.category).filter(Boolean))] as string[];
   const shown = kategorie ? events.filter((e) => e.category === kategorie) : events;
   const hero: HeroEvent[] = events.slice(0, 5).map((e) => ({
-    slug: e.slug, title: e.title, subtitle: e.subtitle, image: e.image_url ?? e.areas.hero_image_url ?? null, starts_at: e.starts_at,
+    slug: e.slug, title: e.title, subtitle: e.subtitle, image: eventImage(e), starts_at: e.starts_at,
     venue: e.venue, city: e.city, from_cents: e.from_cents, area: e.areas.name, accent: e.areas.accent,
   }));
   const href = (b?: string, k?: string) => {

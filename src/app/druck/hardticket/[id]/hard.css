@@ -1,0 +1,27 @@
+/* Hardticket 156 × 66 mm (150 × 60 mm Endformat + 3 mm Beschnitt), Abriss ab 72 % der Breite */
+.hard-wrap { max-width: 720px; margin: 0 auto; }
+.hard-pair { display: grid; gap: 12px; margin-bottom: 28px; }
+.hard { position: relative; width: 100%; aspect-ratio: 156 / 66; background: #101014 center / 100% 100% no-repeat; border-radius: 6px; overflow: hidden; container-type: inline-size; color: #fff; }
+.hard-main { position: absolute; left: 7%; top: 12%; width: 60%; bottom: 12%; display: flex; flex-direction: column; gap: 1.2cqw; }
+.hard-house { font-size: 2cqw; letter-spacing: .14em; text-transform: uppercase; color: #d4af37; font-weight: 700; }
+.hard-title { font-family: var(--f-display); font-size: 5.2cqw; line-height: 1.05; font-weight: 700; }
+.hard-when, .hard-where { font-size: 2.2cqw; color: rgba(255,255,255,.85); }
+.hard-meta { margin-top: auto; display: flex; gap: 4cqw; font-size: 2.1cqw; color: #e9d9a6; }
+.hard-stub { position: absolute; left: 74%; right: 3.5%; top: 10%; bottom: 10%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6cqw; color: #141518; }
+.hard-qr { width: 17cqw; }
+.hard-qr svg { width: 100%; height: auto; display: block; }
+.hard-no { font-family: var(--f-mono, ui-monospace, monospace); font-size: 1.8cqw; letter-spacing: .05em; }
+.hard-backtext { position: absolute; left: 7%; top: 14%; width: 55%; font-size: 2cqw; line-height: 1.4; color: rgba(255,255,255,.85); }
+.hard-backtext b { display: block; font-size: 3cqw; color: #d4af37; margin-bottom: 1.5cqw; }
+.hard-backtext p { margin: 0 0 1cqw; }
+.hard-backtext .hard-no { color: rgba(255,255,255,.6); }
+
+@page hard { size: 156mm 66mm; margin: 0; }
+@media print {
+  body:has(.hard-wrap) { display: block; min-height: 0; }
+  body:has(.hard-wrap) main, body:has(.hard-wrap) .wrap { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  .hard-wrap { max-width: none; margin: 0; }
+  .hard-pair { display: block; margin: 0; gap: 0; }
+  .hard { page: hard; width: 156mm; height: 66mm; margin: 0; aspect-ratio: auto; border-radius: 0; break-after: page; }
+  .hard-pair:last-of-type .hard.back { break-after: auto; }
+}
