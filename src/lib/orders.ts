@@ -11,7 +11,8 @@ export async function finalizeAndNotify(orderId: string, provider: string, metho
   return data;
 }
 
-export async function sendConfirmation(orderId: string) {
+/** Bestätigung mit Ticket-Link senden. `to` überschreibt die Empfängeradresse (z. B. neue Adresse aus der Verwaltung). */
+export async function sendConfirmation(orderId: string, to?: string) {
   const db = adminDb();
   const { data: o } = await db.from("orders")
     .select("id, order_no, access_token, total_cents, voucher_cents, areas(name), customers(email, first_name), tickets(ticket_no, events(title, starts_at), ticket_categories(name)), vouchers!vouchers_order_fk(code, initial_cents)")
@@ -29,8 +30,9 @@ export async function sendConfirmation(orderId: string) {
     tickets: r.tickets.map((t) => ({ ticket_no: t.ticket_no, event: t.events.title, starts_at: t.events.starts_at, category: t.ticket_categories.name })),
     vouchers: r.vouchers.map((v) => ({ code: v.code, amount_cents: v.initial_cents })),
   });
-  if (r.customers.email.endsWith(".invalid")) return; // Abendkasse ohne E-Mail
-  await sendMail(r.customers.email, mail.subject, mail.html);
+  const dest = to || r.customers.email;
+  if (dest.endsWith(".invalid")) return; // Abendkasse ohne E-Mail
+  return sendMail(dest, mail.subject, mail.html);
 }
 
 /** Bestellung für die Bestätigungsseite laden. Zugriff nur mit dem geheimen Link (access_token). */

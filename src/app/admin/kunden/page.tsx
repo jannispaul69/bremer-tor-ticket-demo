@@ -27,13 +27,14 @@ export default async function Customers({ searchParams }: { searchParams: Promis
         <button className="btn">Filtern</button><span className="dim">{int(total)} Kund:innen</span>
       </form>
       <div className="tbl-wrap"><table>
-        <thead><tr><th>Name</th><th>E-Mail</th><th>Ort</th><th className="r">Bestellungen</th><th className="r">Tickets</th><th className="r">Umsatz</th><th>Erstkauf</th><th>Letzter Kauf</th><th>Quelle</th><th>Newsletter</th></tr></thead>
+        <thead><tr><th>Name</th><th>E-Mail</th><th>Ort</th><th className="r">Bestellungen</th><th className="r">Tickets</th><th className="r">Umsatz</th><th>Erstkauf</th><th>Letzter Kauf</th><th>Quelle</th><th>Newsletter</th><th></th></tr></thead>
         <tbody>{rows.map((c) => (
           <tr key={c.customer_id}>
-            <td className="tt">{[c.first_name, c.last_name].filter(Boolean).join(" ") || "–"}</td><td>{c.email}</td><td>{[c.zip, c.city].filter(Boolean).join(" ") || "–"}</td>
+            <td className="tt"><Link href={`/admin/kunden/${c.customer_id}${sp.bereich ? `?bereich=${sp.bereich}` : ""}`}>{[c.first_name, c.last_name].filter(Boolean).join(" ") || "–"}</Link></td><td>{c.email}</td><td>{[c.zip, c.city].filter(Boolean).join(" ") || "–"}</td>
             <td className="r num">{int(c.orders)}</td><td className="r num">{int(c.tickets)}</td><td className="r num">{eur0(c.revenue_cents)}</td>
             <td>{dateLong(c.first_order)}</td><td>{dateLong(c.last_order)}</td><td>{c.first_source ?? "–"}</td>
             <td>{c.marketing_optin ? <span className="chip ok">ja</span> : <span className="chip">nein</span>}</td>
+            <td><Link className="btn sm" href={`/admin/kunden/${c.customer_id}${sp.bereich ? `?bereich=${sp.bereich}` : ""}`}>Öffnen</Link></td>
           </tr>
         ))}</tbody>
       </table></div>
