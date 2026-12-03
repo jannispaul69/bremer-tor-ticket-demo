@@ -44,7 +44,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <h1>{e.title}</h1>
             {e.subtitle && <p className="muted" style={{ fontSize: "1.05rem" }}>{e.subtitle}</p>}
           </div>
-          <div className="grid3">
+          <div className="grid3 facts">
             <div className="card pad"><div className="label">Datum</div><b>{dateLong(e.starts_at)}</b></div>
             <div className="card pad"><div className="label">Beginn</div><b>{time(e.starts_at)} Uhr</b>{e.doors_at && <div className="muted" style={{ fontSize: ".85rem" }}>Einlass {time(e.doors_at)} Uhr</div>}</div>
             <div className="card pad"><div className="label">Ort</div><b>{e.venue}</b><div className="muted" style={{ fontSize: ".85rem" }}>{e.city}</div></div>

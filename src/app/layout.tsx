@@ -3,15 +3,16 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { CartLink } from "@/components/CartLink";
+import { TabBar } from "@/components/TabBar";
 import { ConsentBanner } from "@/components/Tracking";
 import { isTestMode } from "@/lib/payments";
 
 export const metadata: Metadata = {
   title: { default: "Bremer Tor Tickets", template: "%s · Bremer Tor Tickets" },
-  description: "Tickets für Bremer Tor, Bremer Tor Event, Hudson Eventloft, Seebühne Bremen und Brinkumer 3Days. Direkt beim Veranstalter, sofort aufs Handy.",
+  description: "Tickets für Bremer Tor, Bremer Tor Event, Hudson Eventloft und Waldbühne Bremen. Direkt beim Veranstalter, sofort aufs Handy.",
   metadataBase: new URL(siteUrl()),
 };
-export const viewport: Viewport = { themeColor: "#0e0f11", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0e0f11", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -23,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         {isDemo() ? (
-          <div className="testbar">Testversion mit Beispieldaten: Zahlung nur simuliert, Daten werden zwischendurch zurückgesetzt. · <a href="/admin">Verwaltung</a> · <a href="/einlass">Einlass-Scanner</a></div>
+          <div className="testbar"><span className="hide-sm">Testversion mit Beispieldaten: Zahlung nur simuliert, Daten werden zwischendurch zurückgesetzt.</span><span className="show-sm">Testversion mit Beispieldaten</span> · <a href="/admin">Verwaltung</a> · <a href="/einlass">Scanner</a></div>
         ) : isTestMode() && <div className="testbar">Testmodus: Zahlungen werden nur simuliert, es fließt kein Geld.</div>}
         <header className="top">
           <div className="wrap">
@@ -33,8 +34,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/gutscheine">Gutscheine</Link>
               <Link href="/feiern">Feiern & Gruppen</Link>
               <Link href="/konto">Mein Konto</Link>
-              <CartLink />
             </nav>
+            <CartLink />
           </div>
         </header>
         <main><div className="wrap">{children}</div></main>
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </span>
           </div>
         </footer>
+        <TabBar />
         <ConsentBanner />
       </body>
     </html>
