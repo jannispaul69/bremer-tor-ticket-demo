@@ -31,7 +31,7 @@ export default async function Events({ searchParams }: { searchParams: Promise<{
           {list.map((e) => (
             <tr key={e.event_id}>
               <td>{dateLong(e.starts_at)}, {time(e.starts_at)}</td>
-              <td><Link href={`/admin/veranstaltungen/${e.event_id}`}>{e.title}</Link></td>
+              <td className="tt"><Link href={`/admin/veranstaltungen/${e.event_id}`}>{e.title}</Link></td>
               {!scope.selected && <td>{staff.areas.find((a) => a.id === e.area_id)?.name}</td>}
               <td><span className={`chip ${STATUS[e.status]?.[1] ?? ""}`}>{STATUS[e.status]?.[0] ?? e.status}</span></td>
               <td><div className="bar"><i style={{ width: `${e.capacity ? Math.min(100, (e.sold / e.capacity) * 100) : 0}%` }} /></div></td>

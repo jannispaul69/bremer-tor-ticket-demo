@@ -30,7 +30,7 @@ export default async function VouchersAdmin({ searchParams }: { searchParams: Pr
         <h3>Rabattcodes</h3>
         <div className="tbl-wrap"><table><thead><tr><th>Code</th>{!scope.selected && <th>Bereich</th>}<th>Rabatt</th><th className="r">Genutzt</th><th>Gültig bis</th><th>Status</th><th></th></tr></thead>
           <tbody>{(dcs ?? []).map((d) => (
-            <tr key={d.id}><td className="mono">{d.code}</td>{!scope.selected && <td>{an(d.area_id)}</td>}<td>{d.percent_off ? `${d.percent_off} %` : eur(d.amount_off_cents)}</td>
+            <tr key={d.id}><td className="mono tt">{d.code}</td>{!scope.selected && <td>{an(d.area_id)}</td>}<td>{d.percent_off ? `${d.percent_off} %` : eur(d.amount_off_cents)}</td>
               <td className="r num">{d.uses}{d.max_uses ? ` / ${d.max_uses}` : ""}</td><td>{d.valid_until ? dateLong(d.valid_until) : "–"}</td>
               <td>{d.active ? <span className="chip ok">aktiv</span> : <span className="chip">aus</span>}</td>
               <td><form action={toggleDiscount}><input type="hidden" name="id" value={d.id} /><button className="btn sm">{d.active ? "Deaktivieren" : "Aktivieren"}</button></form></td></tr>
@@ -51,7 +51,7 @@ export default async function VouchersAdmin({ searchParams }: { searchParams: Pr
           <form className="row" action="/admin/gutscheine">{sp.bereich && <input type="hidden" name="bereich" value={sp.bereich} />}<input name="q" placeholder="Code suchen" defaultValue={sp.q} style={{ maxWidth: 200 }} /><button className="btn sm">Suchen</button></form></div>
         <div className="tbl-wrap"><table><thead><tr><th>Code</th>{!scope.selected && <th>Bereich</th>}<th>Verkauft</th><th>Für</th><th className="r">Wert</th><th className="r">Rest</th><th>Status</th><th>Gültig bis</th></tr></thead>
           <tbody>{vouchers.map((v) => (
-            <tr key={v.code}><td className="mono">{v.code}</td>{!scope.selected && <td>{an(v.area_id)}</td>}<td>{dateLong(v.created_at)}</td><td>{v.recipient_name ?? "–"}</td>
+            <tr key={v.code}><td className="mono tt">{v.code}</td>{!scope.selected && <td>{an(v.area_id)}</td>}<td>{dateLong(v.created_at)}</td><td>{v.recipient_name ?? "–"}</td>
               <td className="r num">{eur(v.initial_cents)}</td><td className="r num">{eur(v.balance_cents)}</td>
               <td><span className={`chip ${v.status === "active" ? "ok" : ""}`}>{({ active: "aktiv", used: "eingelöst", cancelled: "storniert" } as Record<string, string>)[v.status] ?? v.status}</span></td>
               <td>{v.expires_at ? dateLong(v.expires_at) : "–"}</td></tr>

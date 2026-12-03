@@ -116,7 +116,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           <h2>Gutscheine</h2>
           <div className="tbl-wrap"><table><thead><tr><th>Code</th><th>Veranstalter</th><th className="r">Wert</th><th className="r">Restguthaben</th><th>Gültig bis</th></tr></thead>
             <tbody>{(vouchers as unknown as { code: string; initial_cents: number; balance_cents: number; status: string; expires_at: string | null; areas: { name: string } }[]).map((v) => (
-              <tr key={v.code}><td className="mono">{v.code}</td><td>{v.areas.name}</td><td className="r num">{eur(v.initial_cents)}</td><td className="r num">{eur(v.balance_cents)}</td><td>{v.expires_at ? dateLong(v.expires_at) : "–"}</td></tr>
+              <tr key={v.code}><td className="mono tt">{v.code}</td><td>{v.areas.name}</td><td className="r num">{eur(v.initial_cents)}</td><td className="r num">{eur(v.balance_cents)}</td><td>{v.expires_at ? dateLong(v.expires_at) : "–"}</td></tr>
             ))}</tbody></table></div>
         </section>
       )}
@@ -126,7 +126,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         {(orders ?? []).length === 0 ? <p className="muted">Noch keine Bestellungen mit dieser E-Mail-Adresse.</p> : (
           <div className="tbl-wrap"><table><thead><tr><th>Nummer</th><th>Datum</th><th>Veranstalter</th><th className="r">Betrag</th><th>Status</th><th></th></tr></thead>
             <tbody>{(orders as unknown as { id: string; order_no: string; status: string; total_cents: number; created_at: string; access_token: string; areas: { name: string } }[]).map((o) => (
-              <tr key={o.id}><td className="mono">{o.order_no}</td><td>{dateLong(o.created_at)}</td><td>{o.areas.name}</td><td className="r num">{eur(o.total_cents)}</td>
+              <tr key={o.id}><td className="mono tt">{o.order_no}</td><td>{dateLong(o.created_at)}</td><td>{o.areas.name}</td><td className="r num">{eur(o.total_cents)}</td>
                 <td>{o.status === "paid" ? <span className="chip ok">bezahlt</span> : <span className="chip">{o.status}</span>}</td>
                 <td>{o.status === "paid" && <Link href={`/bestellung/${o.id}?t=${o.access_token}`}>Ansehen</Link>}</td></tr>
             ))}</tbody></table></div>

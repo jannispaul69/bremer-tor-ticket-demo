@@ -22,7 +22,7 @@ export default async function Team() {
         <h3>Mitarbeitende</h3>
         <div className="tbl-wrap"><table><thead><tr><th>Name</th><th>E-Mail</th><th>Rolle</th><th>Bereiche</th><th></th></tr></thead>
           <tbody>{(staff ?? []).map((s) => (
-            <tr key={s.user_id}><td>{s.name}</td><td>{mail(s.user_id)}</td><td>{ROLE[s.role]}</td>
+            <tr key={s.user_id}><td className="tt">{s.name}</td><td>{mail(s.user_id)}</td><td>{ROLE[s.role]}</td>
               <td>{s.role === "admin" || !s.area_ids.length ? "alle" : s.area_ids.map(aName).join(", ")}</td>
               <td>{s.user_id !== me.userId && <form action={removeStaff}><input type="hidden" name="user_id" value={s.user_id} /><button className="btn sm danger">Entfernen</button></form>}</td></tr>
           ))}</tbody></table></div>
@@ -32,7 +32,7 @@ export default async function Team() {
             <label className="field"><span>E-Mail *</span><input name="email" type="email" required /></label>
             <label className="field"><span>Rolle</span><select name="role" defaultValue="manager">{Object.entries(ROLE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
           </div>
-          <div className="row" style={{ gap: 14 }}><span className="label">Bereiche (keiner = alle)</span>{(areas ?? []).map((a) => <label key={a.id} className="check"><input type="checkbox" name="area_ids" value={a.id} /> {a.name}</label>)}</div>
+          <div className="row" style={{ gap: 14 }}><span className="label">Bereiche (keiner = alle)</span>{(areas ?? []).filter((a) => a.active).map((a) => <label key={a.id} className="check"><input type="checkbox" name="area_ids" value={a.id} /> {a.name}</label>)}</div>
           <button className="btn pri" style={{ alignSelf: "flex-start" }}>Zugang anlegen</button>
           <p className="dim" style={{ fontSize: ".8rem" }}>Die Person meldet sich unter /admin/login mit ihrer E-Mail an und bekommt einen Login-Link.</p>
         </form>

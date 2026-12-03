@@ -30,7 +30,7 @@ export default async function Customers({ searchParams }: { searchParams: Promis
         <thead><tr><th>Name</th><th>E-Mail</th><th>Ort</th><th className="r">Bestellungen</th><th className="r">Tickets</th><th className="r">Umsatz</th><th>Erstkauf</th><th>Letzter Kauf</th><th>Quelle</th><th>Newsletter</th></tr></thead>
         <tbody>{rows.map((c) => (
           <tr key={c.customer_id}>
-            <td>{[c.first_name, c.last_name].filter(Boolean).join(" ") || "–"}</td><td>{c.email}</td><td>{[c.zip, c.city].filter(Boolean).join(" ") || "–"}</td>
+            <td className="tt">{[c.first_name, c.last_name].filter(Boolean).join(" ") || "–"}</td><td>{c.email}</td><td>{[c.zip, c.city].filter(Boolean).join(" ") || "–"}</td>
             <td className="r num">{int(c.orders)}</td><td className="r num">{int(c.tickets)}</td><td className="r num">{eur0(c.revenue_cents)}</td>
             <td>{dateLong(c.first_order)}</td><td>{dateLong(c.last_order)}</td><td>{c.first_source ?? "–"}</td>
             <td>{c.marketing_optin ? <span className="chip ok">ja</span> : <span className="chip">nein</span>}</td>

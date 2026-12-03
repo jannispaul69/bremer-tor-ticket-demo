@@ -39,7 +39,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <div className="row between">
+      <div className="row between page-head">
         <div><div className="label">Übersicht</div><h1>{scope.label}</h1></div>
         <PeriodFilter path="/admin" current={range.key} bereich={sp.bereich} />
       </div>
@@ -62,7 +62,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         {!scope.selected && o.by_area.length > 1 && (
           <div className="card pad stack">
             <h3>Je Bereich</h3>
-            <div className="tbl-wrap"><table><thead><tr><th>Bereich</th><th className="r">Bestellungen</th><th className="r">Umsatz</th></tr></thead>
+            <div className="tbl-wrap keep"><table><thead><tr><th>Bereich</th><th className="r">Bestellungen</th><th className="r">Umsatz</th></tr></thead>
               <tbody>{o.by_area.map((a) => {
                 const slug = staff.areas.find((x) => x.id === a.area_id)?.slug;
                 return <tr key={a.area_id}><td><Link href={`/admin?bereich=${slug}&zeitraum=${range.key}`}><i className="dot" style={{ background: a.accent, marginRight: 8 }} />{a.name}</Link></td><td className="r num">{int(a.orders)}</td><td className="r num">{eur0(a.revenue_cents)}</td></tr>;
@@ -72,14 +72,14 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <div className="card pad stack">
           <h3>Herkunft der Bestellungen</h3>
           {o.by_channel.length === 0 ? <p className="muted">Noch keine Daten.</p> : (
-            <div className="tbl-wrap"><table><thead><tr><th>Quelle</th><th className="r">Bestellungen</th><th className="r">Umsatz</th></tr></thead>
+            <div className="tbl-wrap keep"><table><thead><tr><th>Quelle</th><th className="r">Bestellungen</th><th className="r">Umsatz</th></tr></thead>
               <tbody>{o.by_channel.map((c) => <tr key={c.channel}><td>{c.channel}</td><td className="r num">{int(c.orders)}</td><td className="r num">{eur0(c.revenue_cents)}</td></tr>)}</tbody></table></div>
           )}
         </div>
         <div className="card pad stack">
           <h3>Beliebteste Extras</h3>
           {o.top_addons.length === 0 ? <p className="muted">Noch keine Extras verkauft.</p> : (
-            <div className="tbl-wrap"><table><thead><tr><th>Extra</th><th className="r">Menge</th><th className="r">Umsatz</th></tr></thead>
+            <div className="tbl-wrap keep"><table><thead><tr><th>Extra</th><th className="r">Menge</th><th className="r">Umsatz</th></tr></thead>
               <tbody>{o.top_addons.map((a) => <tr key={a.name}><td>{a.name}</td><td className="r num">{int(a.quantity)}</td><td className="r num">{eur0(a.revenue_cents)}</td></tr>)}</tbody></table></div>
           )}
         </div>
@@ -93,7 +93,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <div className="row between"><h3>Nächste Veranstaltungen</h3><Link className="btn sm" href={`/admin/veranstaltungen${sp.bereich ? `?bereich=${sp.bereich}` : ""}`}>Alle</Link></div>
         <div className="tbl-wrap"><table><thead><tr><th>Datum</th><th>Veranstaltung</th>{!scope.selected && <th>Bereich</th>}<th>Auslastung</th><th className="r">Verkauft</th><th className="r">Umsatz</th></tr></thead>
           <tbody>{upcoming.map((e) => (
-            <tr key={e.event_id}><td>{dateLong(e.starts_at)}</td><td><Link href={`/admin/veranstaltungen/${e.event_id}`}>{e.title}</Link></td>{!scope.selected && <td>{areaName(e.area_id)}</td>}
+            <tr key={e.event_id}><td>{dateLong(e.starts_at)}</td><td className="tt"><Link href={`/admin/veranstaltungen/${e.event_id}`}>{e.title}</Link></td>{!scope.selected && <td>{areaName(e.area_id)}</td>}
               <td><div className="bar"><i style={{ width: `${e.capacity ? Math.min(100, (e.sold / e.capacity) * 100) : 0}%` }} /></div></td>
               <td className="r num">{int(e.sold)} / {int(e.capacity)}</td><td className="r num">{eur0(e.revenue_cents)}</td></tr>
           ))}</tbody></table></div>

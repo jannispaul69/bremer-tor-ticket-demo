@@ -12,7 +12,7 @@ export function AreaFilter({ staff, path, current, extra = {} }: { staff: StaffC
   };
   if (staff.areas.length <= 1) return null;
   return (
-    <div className="filters" aria-label="Bereich">
+    <div className="filters scroll" aria-label="Bereich">
       <Link href={href()} className={!current || current === "alle" ? "on" : ""}>Gesamt</Link>
       {staff.areas.map((a) => (
         <Link key={a.id} href={href(a.slug)} className={current === a.slug ? "on" : ""}><i className="dot" style={{ background: a.accent }} />{a.name}</Link>

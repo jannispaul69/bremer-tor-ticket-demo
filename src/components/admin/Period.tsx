@@ -11,7 +11,7 @@ export function periodRange(z?: string) {
 
 export function PeriodFilter({ path, current, bereich }: { path: string; current: string; bereich?: string }) {
   return (
-    <div className="filters">
+    <div className="filters scroll">
       {PERIODS.map(([k, label]) => (
         <Link key={k} href={`${path}?zeitraum=${k}${bereich ? `&bereich=${bereich}` : ""}`} className={current === k ? "on" : ""}>{label}</Link>
       ))}

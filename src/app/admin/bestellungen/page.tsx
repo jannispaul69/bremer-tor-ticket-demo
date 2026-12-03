@@ -44,7 +44,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<{
         <tbody>
           {rows.map((o) => (
             <tr key={o.id}>
-              <td className="mono">{o.order_no}</td>
+              <td className="mono tt">{o.order_no}</td>
               <td>{dateLong(o.created_at)} {time(o.created_at)}</td>
               {!scope.selected && <td>{staff.areas.find((a) => a.id === o.area_id)?.name}</td>}
               <td>{[o.customers.first_name, o.customers.last_name].filter(Boolean).join(" ")}<div className="dim" style={{ fontSize: ".78rem" }}>{o.customers.email}</div></td>

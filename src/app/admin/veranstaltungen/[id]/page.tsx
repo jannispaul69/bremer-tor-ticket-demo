@@ -56,26 +56,26 @@ export default async function EditEvent({ params, searchParams }: { params: Prom
             {((cats ?? []) as Category[]).map((c) => (
               <tr key={c.id}>
                 <td colSpan={8} style={{ padding: 0 }}>
-                  <form action={upsertCategory} className="row" style={{ padding: "8px 12px", flexWrap: "nowrap" }}>
+                  <form action={upsertCategory} className="row catrow" style={{ padding: "8px 12px", flexWrap: "nowrap" }}>
                     <input type="hidden" name="id" value={c.id} /><input type="hidden" name="event_id" value={e.id} /><input type="hidden" name="sort" value={c.sort} />
-                    <input name="name" defaultValue={c.name} style={{ minWidth: 180 }} />
-                    <input name="description" defaultValue={c.description ?? ""} style={{ minWidth: 180 }} />
-                    <input name="price" defaultValue={euroInput(c.price_cents)} style={{ width: 90, textAlign: "right" }} />
-                    <input name="capacity" type="number" defaultValue={c.capacity} style={{ width: 90, textAlign: "right" }} />
-                    <span className="num" style={{ width: 60, textAlign: "right" }}>{int(soldBy[c.id] || 0)}</span>
-                    <span className="num" style={{ width: 60, textAlign: "right" }}>{int(availBy[c.id] ?? 0)}</span>
-                    <input type="checkbox" name="active" defaultChecked={c.active} aria-label="aktiv" />
+                    <label className="cf wide"><span>Name</span><input name="name" defaultValue={c.name} style={{ minWidth: 180 }} /></label>
+                    <label className="cf wide"><span>Beschreibung</span><input name="description" defaultValue={c.description ?? ""} style={{ minWidth: 180 }} /></label>
+                    <label className="cf"><span>Preis €</span><input name="price" inputMode="decimal" defaultValue={euroInput(c.price_cents)} style={{ width: 90, textAlign: "right" }} /></label>
+                    <label className="cf"><span>Kontingent</span><input name="capacity" type="number" defaultValue={c.capacity} style={{ width: 90, textAlign: "right" }} /></label>
+                    <span className="cf num" style={{ width: 60, textAlign: "right" }}><span>Verkauft</span>{int(soldBy[c.id] || 0)}</span>
+                    <span className="cf num" style={{ width: 60, textAlign: "right" }}><span>Frei</span>{int(availBy[c.id] ?? 0)}</span>
+                    <label className="cf check"><input type="checkbox" name="active" defaultChecked={c.active} aria-label="aktiv" /><span>Aktiv</span></label>
                     <button className="btn sm">Speichern</button>
                   </form>
                 </td>
               </tr>
             ))}
             <tr><td colSpan={8} style={{ padding: 0 }}>
-              <form action={upsertCategory} className="row" style={{ padding: "8px 12px", flexWrap: "nowrap" }}>
+              <form action={upsertCategory} className="row catrow" style={{ padding: "8px 12px", flexWrap: "nowrap" }}>
                 <input type="hidden" name="event_id" value={e.id} /><input type="hidden" name="sort" value={(cats?.length ?? 0) + 1} />
-                <input name="name" placeholder="Neue Kategorie, z. B. VIP" required style={{ minWidth: 180 }} />
-                <input name="description" placeholder="Beschreibung" style={{ minWidth: 180 }} />
-                <input name="price" placeholder="Preis" required style={{ width: 90 }} />
+                <input className="wide" name="name" placeholder="Neue Kategorie, z. B. VIP" required style={{ minWidth: 180 }} />
+                <input className="wide" name="description" placeholder="Beschreibung" style={{ minWidth: 180 }} />
+                <input name="price" inputMode="decimal" placeholder="Preis €" required style={{ width: 90 }} />
                 <input name="capacity" type="number" placeholder="Anzahl" required style={{ width: 90 }} />
                 <button className="btn sm pri">Hinzufügen</button>
               </form>
