@@ -5,13 +5,15 @@ import { HouseCard } from "@/components/HouseCard";
 import { SetupNotice } from "@/components/Setup";
 import { HeroStories, type HeroEvent } from "@/components/HeroStories";
 import { Reveal } from "@/components/Reveal";
+import { GalleryStrip } from "@/components/GalleryCard";
+import { getPublishedGalleries } from "@/lib/gallery";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ bereich?: string; kategorie?: string }> }) {
   if (!isConfigured()) return <SetupNotice />;
   const { bereich, kategorie } = await searchParams;
-  const [areas, events] = await Promise.all([getAreas(), getUpcomingEvents(bereich)]);
+  const [areas, events, galleries] = await Promise.all([getAreas(), getUpcomingEvents(bereich), getPublishedGalleries({ limit: 8 }).catch(() => [])]);
   const cats = [...new Set(events.map((e) => e.category).filter(Boolean))] as string[];
   const shown = kategorie ? events.filter((e) => e.category === kategorie) : events;
   const hero: HeroEvent[] = events.slice(0, 5).map((e) => ({
@@ -43,6 +45,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
           <div className="houses">{areas.map((a) => <HouseCard key={a.id} a={a} count={events.filter((e) => e.area_id === a.id).length} />)}</div>
         </Reveal>
       )}
+
+      {!bereich && !kategorie && galleries.length > 0 && <Reveal><GalleryStrip items={galleries} /></Reveal>}
 
       <section className="stack" id="veranstaltungen" style={{ scrollMarginTop: 64 }}>
         <h2 className="sec-title">Alle Veranstaltungen</h2>
