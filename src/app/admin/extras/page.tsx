@@ -1,4 +1,4 @@
-import { requireStaff, scopeFor } from "@/lib/staff";
+import { requirePerm, scopeFor } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import { AreaFilter } from "@/components/admin/AreaFilter";
 import type { Addon } from "@/lib/types";
@@ -7,7 +7,7 @@ import { upsertAddon } from "../actions";
 const euroInput = (c: number) => (c / 100).toFixed(2).replace(".", ",");
 
 export default async function Extras({ searchParams }: { searchParams: Promise<{ bereich?: string }> }) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("addons");
   const sp = await searchParams;
   const scope = scopeFor(staff, sp.bereich);
   const { data } = await adminDb().from("addons").select("*").in("area_id", scope.ids).is("event_id", null).order("sort");

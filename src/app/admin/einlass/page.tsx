@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireStaff, scopeFor } from "@/lib/staff";
+import { requirePerm, scopeFor } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import { AreaFilter } from "@/components/admin/AreaFilter";
 import { dateLong, int, time } from "@/lib/format";
@@ -7,7 +7,7 @@ import { dateLong, int, time } from "@/lib/format";
 const RES: Record<string, [string, string]> = { ok: ["gültig", "ok"], already_used: ["schon benutzt", "warn"], invalid: ["ungültig", "bad"], wrong_event: ["andere Veranstaltung", "bad"], cancelled: ["storniert", "bad"] };
 
 export default async function EntryReport({ searchParams }: { searchParams: Promise<{ bereich?: string; event?: string }> }) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("entry.report");
   const sp = await searchParams;
   const scope = scopeFor(staff, sp.bereich);
   const db = adminDb();

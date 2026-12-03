@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { canArea, getStaff } from "@/lib/staff";
+import { can, canArea, getStaff } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import { parseQr } from "@/lib/qr";
 
@@ -9,6 +9,7 @@ const Body = z.object({ raw: z.string().min(1).max(300), event_id: z.string().uu
 export async function POST(req: Request) {
   const staff = await getStaff();
   if (!staff) return NextResponse.json({ error: "Bitte neu anmelden." }, { status: 401 });
+  if (!can(staff, "scan")) return NextResponse.json({ error: "Keine Berechtigung für den Einlass." }, { status: 403 });
   const b = Body.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Ungültige Anfrage" }, { status: 400 });
   const db = adminDb();

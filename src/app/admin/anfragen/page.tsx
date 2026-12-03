@@ -1,4 +1,4 @@
-import { requireStaff, scopeFor } from "@/lib/staff";
+import { requirePerm, scopeFor } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import { AreaFilter } from "@/components/admin/AreaFilter";
 import { dateLong } from "@/lib/format";
@@ -7,7 +7,7 @@ import { updateLead } from "../actions";
 const ST: Record<string, string> = { new: "neu", in_progress: "in Bearbeitung", offer_sent: "Angebot verschickt", won: "gebucht", lost: "abgesagt" };
 
 export default async function Leads({ searchParams }: { searchParams: Promise<{ bereich?: string; status?: string }> }) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("leads");
   const sp = await searchParams;
   const scope = scopeFor(staff, sp.bereich);
   let q = adminDb().from("leads").select("*").order("created_at", { ascending: false }).limit(200);

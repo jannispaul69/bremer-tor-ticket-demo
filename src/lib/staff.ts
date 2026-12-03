@@ -2,10 +2,17 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { currentUser } from "./supabase/server";
 import { adminDb } from "./supabase/admin";
+import { homeOf, permsOf, roleLabel, type Perm } from "./roles";
 import type { Area } from "./types";
 
 export type StaffCtx = {
-  userId: string; email: string; name: string | null; role: "admin" | "manager" | "scanner";
+  userId: string; email: string; name: string | null;
+  /** Rollen-Schlüssel aus src/lib/roles.ts, z. B. ["box_office", "scanner"] */
+  roles: string[];
+  perms: Perm[];
+  /** Startseite der ranghöchsten Rolle */
+  home: string;
+  roleText: string;
   /** null = alle Bereiche */
   areaIds: string[] | null;
   areas: Area[];
@@ -17,20 +24,37 @@ export async function getStaff(): Promise<StaffCtx | null> {
   const db = adminDb();
   const { data: s } = await db.from("staff").select("*").eq("user_id", user.id).maybeSingle();
   if (!s) return null;
-  const all = s.role === "admin" || (s.area_ids ?? []).length === 0;
+  const roles: string[] = s.roles?.length ? s.roles : s.role ? [s.role] : [];
+  const all = roles.includes("admin") || (s.area_ids ?? []).length === 0;
   // Ausgeblendete Bereiche (z. B. Seebühne, Brinkumer 3Days) erscheinen nicht in Filtern und Auswertungen.
   const { data: areas } = await db.from("areas").select("*").eq("active", true).order("sort");
   return {
-    userId: user.id, email: user.email ?? "", name: s.name, role: s.role,
+    userId: user.id, email: user.email ?? "", name: s.name, roles, perms: permsOf(roles), home: homeOf(roles),
+    roleText: roles.map(roleLabel).join(" + ") || "ohne Rolle",
     areaIds: all ? null : s.area_ids,
     areas: ((areas ?? []) as Area[]).filter((a) => all || s.area_ids.includes(a.id)),
   };
 }
 
-export async function requireStaff(roles: StaffCtx["role"][] = ["admin", "manager"]) {
+export const can = (staff: StaffCtx | null, perm: Perm) => !!staff && staff.perms.includes(perm);
+
+/** Seite/Aktion nur mit diesem Recht. Ohne Login zur Anmeldung, ohne Recht zur eigenen Startseite. */
+export async function requirePerm(perm: Perm) {
   const s = await getStaff();
   if (!s) redirect("/admin/login");
-  if (!roles.includes(s.role)) redirect(s.role === "scanner" ? "/einlass" : "/admin/login?fehlt=recht");
+  if (!s.perms.includes(perm)) redirect(s.home.startsWith("/admin/login") || s.home === "/admin" ? "/admin/login?fehlt=recht" : s.home);
+  return s;
+}
+
+/**
+ * Älterer Aufruf: ohne Argument = Zugang zur Verwaltung (Recht "dashboard"),
+ * mit Rollenliste = eine der Rollen nötig (["admin"] etc.).
+ */
+export async function requireStaff(roles?: string[]) {
+  if (!roles) return requirePerm("dashboard");
+  const s = await getStaff();
+  if (!s) redirect("/admin/login");
+  if (!s.roles.some((r) => roles.includes(r))) redirect(s.home === "/admin" ? "/admin/login?fehlt=recht" : s.home);
   return s;
 }
 
