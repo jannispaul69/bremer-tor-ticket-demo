@@ -55,8 +55,12 @@ export async function accessByToken(token: string) {
 }
 
 export type GalleryCard = Pick<EventRow, "id" | "slug" | "title" | "subtitle" | "starts_at" | "venue" | "city" | "image_url"> & {
-  gallery_cover_id: string | null; area: Pick<Area, "slug" | "name" | "accent">; count: number; cover: string | null;
+  gallery_cover_id: string | null; area: Pick<Area, "slug" | "name" | "accent">; count: number; cover: string | null; thumbs: string[];
 };
+
+/** Bildadresse für Vorschaubilder: externe Adresse direkt, sonst über die geschützte Bild-Route. */
+const thumbSrc = (p: { id: string; thumb_path?: string | null; path?: string | null }) =>
+  p.thumb_path && /^https?:/.test(p.thumb_path) ? p.thumb_path : photoUrl(p.id);
 
 /** Veröffentlichte Galerien (neueste zuerst), optional nur ein Haus. Für Galerie-Übersicht, Hausseiten und Startseite. */
 export async function getPublishedGalleries(opts: { limit?: number; areaSlug?: string } = {}): Promise<GalleryCard[]> {
@@ -70,15 +74,21 @@ export async function getPublishedGalleries(opts: { limit?: number; areaSlug?: s
   if (!events.length) return [];
   const [{ data: stats }, { data: firsts }] = await Promise.all([
     db.from("gallery_stats").select("event_id, approved").in("event_id", events.map((e) => e.id)),
-    db.from("photos").select("id, event_id").in("event_id", events.map((e) => e.id)).eq("status", "approved").order("sort").order("uploaded_at").limit(2000),
+    db.from("photos").select("id, event_id, thumb_path").in("event_id", events.map((e) => e.id)).eq("status", "approved").order("sort").order("uploaded_at").limit(2000),
   ]);
   const count = new Map(((stats ?? []) as { event_id: string; approved: number }[]).map((s) => [s.event_id, s.approved]));
-  const first = new Map<string, string>();
-  for (const p of (firsts ?? []) as { id: string; event_id: string }[]) if (!first.has(p.event_id)) first.set(p.event_id, p.id);
+  const byEvent = new Map<string, { id: string; thumb_path: string | null }[]>();
+  for (const p of (firsts ?? []) as { id: string; event_id: string; thumb_path: string | null }[]) {
+    const l = byEvent.get(p.event_id) ?? [];
+    if (l.length < 6) l.push(p);
+    byEvent.set(p.event_id, l);
+  }
   return events
     .map(({ areas, ...e }) => {
-      const coverId = e.gallery_cover_id ?? first.get(e.id) ?? null;
-      return { ...e, area: areas, count: count.get(e.id) ?? 0, cover: coverId ? photoUrl(coverId) : e.image_url };
+      const list = byEvent.get(e.id) ?? [];
+      const coverP = (e.gallery_cover_id && list.find((p) => p.id === e.gallery_cover_id)) || null;
+      const cover = coverP ? thumbSrc(coverP) : e.gallery_cover_id ? photoUrl(e.gallery_cover_id) : list[0] ? thumbSrc(list[0]) : e.image_url;
+      return { ...e, area: areas, count: count.get(e.id) ?? 0, cover, thumbs: list.map(thumbSrc) };
     })
     .filter((g) => g.count > 0)
     .slice(0, opts.limit ?? 1000);

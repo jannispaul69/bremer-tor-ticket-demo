@@ -19,6 +19,9 @@ export function demoDb(): Promise<PGlite> {
         throw e;
       }
     }
+    // Feste IDs für die Beispielfotos: Auf Vercel laufen mehrere Server-Instanzen mit je eigener Testdatenbank.
+    // Mit zufälligen IDs findet die Instanz, die ein Bild ausliefert, die ID aus der Seite der anderen Instanz nicht.
+    await db.exec("update public.photos set id = md5(event_id::text || path)::uuid");
     console.log("[demo] Datenbank mit Beispieldaten bereit");
     return db;
   })();

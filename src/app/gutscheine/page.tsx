@@ -1,34 +1,47 @@
 import type { Metadata } from "next";
+import { CalendarClock, Gift, Mail, Split } from "lucide-react";
 import { getAreas, isConfigured } from "@/lib/data";
 import { VoucherForm } from "@/components/VoucherForm";
 import { SetupNotice } from "@/components/Setup";
+import { PageHero } from "@/components/PageHero";
+import { Reveal } from "@/components/Reveal";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Gutscheine" };
+
+const STEPS = [
+  { Icon: Gift, t: "Haus und Betrag wählen", d: "Für Bremer Tor, Bremer Tor Event, Hudson Eventloft oder Waldbühne, ab 5 €." },
+  { Icon: Mail, t: "Sofort per E-Mail", d: "Nach dem Bezahlen kommt der Gutschein per E-Mail, zum Ausdrucken oder Weiterleiten." },
+  { Icon: Split, t: "In Teilen einlösen", d: "Beim Ticketkauf den Code eingeben. Ein Restbetrag bleibt für das nächste Mal." },
+  { Icon: CalendarClock, t: "3 Jahre gültig", d: "Bis zum Ende des dritten Jahres nach dem Kauf." },
+];
 
 export default async function Vouchers({ searchParams }: { searchParams: Promise<{ bereich?: string }> }) {
   if (!isConfigured()) return <SetupNotice />;
   const areas = await getAreas();
   const { bereich } = await searchParams;
+  const sel = areas.find((a) => a.slug === bereich);
   return (
-    <div className="detail">
-      <div className="stack lg">
-        <div className="stack" style={{ gap: 6 }}>
-          <div className="label">Gutscheine</div>
-          <h1>Abende verschenken</h1>
-          <p className="muted" style={{ maxWidth: "58ch" }}>Wertgutschein sofort per E-Mail, zum Ausdrucken oder Weiterleiten. Einlösbar beim Kauf von Tickets und Extras des gewählten Veranstalters, auch in mehreren Teilen. Gültig 3 Jahre zum Jahresende.</p>
-        </div>
+    <div className="stack lg">
+      <PageHero kicker="Gutscheine" title="Abende verschenken" accent={sel?.accent}
+        text="Ein Abend mit Freunden, ein Brunch oder die nächste Party: Wertgutscheine sofort per E-Mail."
+        image="https://images.pexels.com/photos/5872351/pexels-photo-5872351.jpeg?auto=compress&cs=tinysrgb&w=1800">
+        <a href="#gutschein" className="btn hs-btn">Gutschein gestalten</a>
+      </PageHero>
+      <section id="gutschein" style={{ scrollMarginTop: 80 }}>
         <VoucherForm areas={areas.map((a) => ({ id: a.id, name: a.name, slug: a.slug, accent: a.accent }))} initialSlug={bereich} />
-      </div>
-      <div className="card pad stack">
-        <h3>So funktioniert es</h3>
-        <ol className="muted" style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 8 }}>
-          <li>Veranstalter und Betrag wählen</li>
-          <li>Bezahlen, Gutschein kommt sofort per E-Mail</li>
-          <li>Beim Ticketkauf den Code im Feld „Gutscheincode“ eingeben</li>
-        </ol>
-        <p className="dim" style={{ fontSize: ".82rem" }}>Gutscheine gelten nur beim jeweiligen Veranstalter, weil jeder Bereich getrennt abrechnet.</p>
-      </div>
+      </section>
+      <Reveal>
+        <section className="stack">
+          <h2 className="sec-title">So funktioniert es</h2>
+          <div className="steps">
+            {STEPS.map(({ Icon, t, d }, i) => (
+              <div key={t} className="step spot"><span className="step-n">{i + 1}</span><Icon size={22} className="step-ico" /><b>{t}</b><p className="muted">{d}</p></div>
+            ))}
+          </div>
+          <p className="dim" style={{ fontSize: ".82rem" }}>Gutscheine gelten nur im jeweiligen Haus, weil jedes Haus getrennt abrechnet.</p>
+        </section>
+      </Reveal>
     </div>
   );
 }
