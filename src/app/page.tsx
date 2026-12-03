@@ -20,9 +20,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
     <div className="stack lg">
       <section className="hero" style={{ ["--hero-img" as string]: "url('https://images.pexels.com/photos/801863/pexels-photo-801863.jpeg?auto=compress&cs=tinysrgb&w=1800')" }}>
         <div className="label">Bremer Tor Tickets</div>
-        <h1 style={{ marginTop: 6, maxWidth: "22ch" }}>Alle Veranstaltungen unserer Häuser an einem Ort</h1>
-        <p className="muted" style={{ marginTop: 10 }}>Partys, Brunch, Kohlfahrten, Open Air und Feiern in Bremen und Delmenhorst. Tickets direkt beim Veranstalter, ohne Vorverkaufsgebühr, sofort aufs Handy oder zum Ausdrucken.</p>
-        <div className="row" style={{ marginTop: 16 }}><a href="#veranstaltungen" className="btn pri">Veranstaltungen ansehen</a><Link href="/feiern" className="btn">Feier anfragen</Link></div>
+        <h1 className="hero-title">Alle Veranstaltungen unserer Häuser an einem Ort</h1>
+        <p className="muted" style={{ marginTop: 10 }}>Partys, Brunch, Kohlfahrten, Open Air und Feiern in Bremen und Delmenhorst.<span className="hide-sm"> Tickets direkt beim Veranstalter, ohne Vorverkaufsgebühr, sofort aufs Handy oder zum Ausdrucken.</span></p>
+        <div className="hero-cta"><a href="#veranstaltungen" className="btn pri">Tickets finden</a><Link href="/feiern" className="btn">Feier anfragen</Link></div>
       </section>
 
       {!bereich && !kategorie && (
@@ -34,14 +34,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
 
       <section className="stack" id="veranstaltungen" style={{ scrollMarginTop: 80 }}>
         <h2>Alle Veranstaltungen</h2>
-        <div className="filters" aria-label="Veranstalter">
+        <div className="filters scroll" aria-label="Veranstalter">
           <Link href={href(undefined, kategorie)} className={!bereich ? "on" : ""}>Alle</Link>
           {areas.map((a) => (
             <Link key={a.id} href={href(a.slug, kategorie)} className={bereich === a.slug ? "on" : ""}><i className="dot" style={{ background: a.accent }} />{a.name}</Link>
           ))}
         </div>
         {cats.length > 1 && (
-          <div className="filters" aria-label="Kategorie">
+          <div className="filters scroll" aria-label="Kategorie">
             <Link href={href(bereich)} className={!kategorie ? "on" : ""}>Alle Kategorien</Link>
             {cats.map((c) => <Link key={c} href={href(bereich, c)} className={kategorie === c ? "on" : ""}>{c}</Link>)}
           </div>
