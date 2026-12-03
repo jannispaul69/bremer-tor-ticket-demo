@@ -19,6 +19,7 @@ export function EventFields({ e }: { e?: Partial<EventRow> }) {
         <label className="field"><span>Vorverkauf bis (leer = bis Ende)</span><input type="datetime-local" name="sales_end_at" defaultValue={toLocalInput(e?.sales_end_at)} /></label>
         <label className="field"><span>Mindestalter</span><input type="number" name="min_age" min={0} defaultValue={e?.min_age ?? ""} /></label>
         <label className="field"><span>Max. Tickets je Bestellung</span><input type="number" name="max_per_order" min={1} max={100} defaultValue={e?.max_per_order ?? 10} /></label>
+        <label className="field"><span>Erinnerungsmail (Std. vorher, 0 = aus)</span><input type="number" name="remind_hours" min={0} max={168} defaultValue={(e as { remind_hours?: number } | undefined)?.remind_hours ?? 24} /></label>
       </div>
       <label className="field"><span>Bild-URL (16:9, mind. 1600 px breit)</span><input type="url" name="image_url" defaultValue={e?.image_url ?? ""} /></label>
       <label className="field"><span>Beschreibung</span><textarea name="description" rows={5} defaultValue={e?.description ?? ""} /></label>

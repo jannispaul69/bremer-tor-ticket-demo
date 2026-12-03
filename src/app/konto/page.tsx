@@ -8,6 +8,8 @@ import { isConfigured } from "@/lib/data";
 import { sendLoginLink } from "@/lib/login";
 import { isDemo } from "@/lib/mode";
 import { TicketCard } from "@/components/TicketCard";
+import { WalletButtons } from "@/components/WalletButtons";
+import "@/app/engage.css";
 import { PrintButton } from "@/components/PrintButton";
 import { SetupNotice } from "@/components/Setup";
 import { friendlyError } from "@/lib/errors";
@@ -66,10 +68,10 @@ export default async function Account({ searchParams }: { searchParams: Promise<
   const cid = me.customer?.id ?? "00000000-0000-0000-0000-000000000000";
   const [{ data: orders }, { data: tickets }, { data: vouchers }] = await Promise.all([
     db.from("orders").select("id, order_no, status, total_cents, paid_at, created_at, access_token, areas(name)").eq("customer_id", cid).order("created_at", { ascending: false }),
-    db.from("tickets").select("*, events(title, slug, starts_at, doors_at, venue, city), ticket_categories(name), orders!inner(customer_id, areas(name, accent))").eq("orders.customer_id", cid).eq("status", "valid"),
+    db.from("tickets").select("*, events(title, slug, starts_at, doors_at, venue, city), ticket_categories(name), orders!inner(id, access_token, customer_id, areas(name, accent))").eq("orders.customer_id", cid).eq("status", "valid"),
     db.from("vouchers").select("code, initial_cents, balance_cents, status, expires_at, areas(name), orders!vouchers_order_fk!inner(customer_id)").eq("orders.customer_id", cid).neq("status", "pending"),
   ]);
-  type T = TicketView & { orders: { areas: { name: string; accent: string } } };
+  type T = TicketView & { orders: { id: string; access_token: string; areas: { name: string; accent: string } } };
   const all = ((tickets ?? []) as T[]).sort((a, b) => a.events.starts_at.localeCompare(b.events.starts_at) || a.ticket_no.localeCompare(b.ticket_no));
   const now = Date.now() - 6 * 3600e3;
   const upcoming = all.filter((t) => new Date(t.events.starts_at).getTime() >= now);
@@ -95,7 +97,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
             const canTransfer = !t.checked_in_at && new Date(t.events.doors_at ?? t.events.starts_at).getTime() > Date.now();
             return TicketCard({
               t, areaName: t.orders.areas.name, accent: t.orders.areas.accent,
-              actions: canTransfer ? (
+              actions: <>{t.status === "valid" && <WalletButtons ticketNo={t.ticket_no} orderId={t.orders.id} token={t.orders.access_token} />}{canTransfer ? (
                 <details className="noprint" style={{ width: "100%" }}>
                   <summary className="btn sm ghost" style={{ listStyle: "none" }}>Auf andere Person umschreiben</summary>
                   <form action={transfer} className="stack" style={{ marginTop: 10 }}>
@@ -105,7 +107,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
                     <button className="btn sm pri">Umschreiben</button>
                   </form>
                 </details>
-              ) : null,
+              ) : null}</>,
             });
           }))}
         </div>

@@ -87,7 +87,8 @@ Checks: `npm run lint` (TypeScript), `npm test`, `npm run build`. Die SQL-Funkti
 - Tickets laufen zunächst auf den Namen der bestellenden Person, Umschreiben ist bis Einlassbeginn möglich. Der QR-Code bleibt dabei gleich.
 - Reservierung im Warenkorb: 20 Minuten.
 - Gutscheine gültig 3 Jahre zum Jahresende (gesetzliche Regelverjährung).
-- Newsletter-Einwilligung gilt für „Bremer Tor Tickets" insgesamt, nicht je Bereich.
+- Newsletter: eine Anmeldung für „Bremer Tor Tickets“ mit Auswahl der Häuser (leer = alle). Aussendung je Haus geht an alle, die das Haus oder alle Häuser gewählt haben. Double-Opt-in Pflicht, Häkchen beim Kauf meldet für das Haus der Bestellung an.
+- Erinnerungsmail standardmäßig 24 Std. vor Beginn (je Veranstaltung einstellbar, 0 = aus), Versand täglich 9 Uhr.
 - Ticket-Präfixe: BTE, BT, HE, WB (Waldbühne), SB, B3. Farben wie in der Demo.
 - Startseite = zentrale Anlaufstelle: Häuser (Bremer Tor Event, Bremer Tor, Hudson Eventloft, Waldbühne Bremen) mit Link zur eigenen Website und Seite je Haus unter `/haus/<slug>`. Diese Adresse kommt als Ticket-Link auf die Websites der Häuser. Seebühne und Brinkumer 3Days gehören nicht dazu (Entscheidung 02.12.2026).
 
@@ -97,7 +98,8 @@ Checks: `npm run lint` (TypeScript), `npm test`, `npm run build`. Die SQL-Funkti
 - **Domain** (z. B. tickets.bremer-tor.de) und Absenderadresse für E-Mails.
 - **Rechnungen** mit MwSt.-Ausweis je Firma (7 % / 19 % je Leistung) und Rechnungsnummernkreis.
 - **Impressum** steht (Bremer Tor Gefken GmbH, aus bremer-tor.de). Zu bestätigen: verantwortliche Person nach MStV und der Satz zur Verbraucherschlichtung. **Datenschutz und AGB** fehlen noch.
-- **Apple Wallet / Google Wallet**-Tickets (braucht Apple-Developer-Konto).
+- **Apple Wallet / Google Wallet**: fertig eingebaut (`src/lib/wallet.ts`), ohne Zugänge zeigt der Shop eine Vorschau. Für echte Wallet-Tickets setzen: `APPLE_WALLET_PASS_TYPE_ID`, `APPLE_WALLET_TEAM_ID`, `APPLE_WALLET_CERT`, `APPLE_WALLET_KEY` (+ `APPLE_WALLET_KEY_PASSPHRASE`), `APPLE_WALLET_WWDR` (PEM, Base64) aus dem Apple Developer Program; `GOOGLE_WALLET_ISSUER_ID` und `GOOGLE_WALLET_SERVICE_ACCOUNT` (JSON-Schlüssel) aus der Google Pay & Wallet Console.
+- **E-Mail-Versand**: Anbieter per Schlüssel wählbar: `BREVO_API_KEY`, `POSTMARK_TOKEN` oder `RESEND_API_KEY`, dazu `MAIL_FROM` und die Domain beim Anbieter bestätigen (SPF, DKIM, DMARC). Ohne Schlüssel landen Mails nur im Versandprotokoll (Verwaltung > Newsletter & Mails) mit Vorschau. `CRON_SECRET` für die täglichen Cron-Jobs.
 - **Abendkasse und Kassengesetz (KassenSichV)**: Barverkäufe über ein elektronisches Kassensystem brauchen in Deutschland eine **zertifizierte TSE** (z. B. Cloud-TSE von fiskaly), Belegausgabe und Meldung beim Finanzamt. Vor dem echten Einsatz mit Bargeld anbinden (mit Steuerberatung klären); bis dahin nur Karte/online oder die bisherige Kasse für Bargeld.
 - **Kartenterminal** direkt anbinden (SumUp oder Stripe Terminal), damit der Betrag automatisch aufs Terminal geht.
 - **Offline-Scanner** (Einlass bei schlechtem Netz): aktuell online-Prüfung.

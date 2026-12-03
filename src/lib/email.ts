@@ -1,42 +1,114 @@
 import { siteUrl } from "@/lib/mode";
 import "server-only";
+import { adminDb } from "./supabase/admin";
 import { eur, dateTime } from "./format";
 
-/** Versand über Resend (https://resend.com). Ohne RESEND_API_KEY nur Ausgabe im Server-Log. */
-export async function sendMail(to: string, subject: string, html: string) {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) {
-    console.info(`[mail:dry-run] an ${to}: ${subject}`);
-    return { ok: true, dryRun: true };
+/**
+ * E-Mail-Versand. Anbieter nach gesetztem Schlüssel (der erste gewinnt):
+ *  BREVO_API_KEY (Brevo, Server in der EU), POSTMARK_TOKEN (Postmark), RESEND_API_KEY (Resend).
+ * Ohne Schlüssel: kein Versand, nur Eintrag im Versandprotokoll (Verwaltung > Newsletter & Mails) mit Vorschau.
+ * Absender: MAIL_FROM, z. B. "Bremer Tor Tickets <tickets@bremer-tor-tickets.de>" (Domain beim Anbieter bestätigen: SPF, DKIM, DMARC).
+ */
+export type MailKind = "order" | "reminder" | "newsletter" | "optin" | "other";
+export type MailOpts = { kind?: MailKind; areaId?: string | null; refId?: string | null; unsubscribeUrl?: string; replyTo?: string | null };
+
+export const mailProvider = () =>
+  process.env.BREVO_API_KEY ? "brevo" : process.env.POSTMARK_TOKEN ? "postmark" : process.env.RESEND_API_KEY ? "resend" : null;
+
+function sender() {
+  const raw = process.env.MAIL_FROM || "Bremer Tor Tickets <tickets@example.com>";
+  const m = raw.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  return m ? { name: m[1] || "Bremer Tor Tickets", email: m[2] } : { name: "Bremer Tor Tickets", email: raw.trim() };
+}
+
+export async function sendMail(to: string, subject: string, html: string, opts: MailOpts = {}) {
+  const provider = mailProvider();
+  const from = sender();
+  const bulk = opts.kind === "newsletter";
+  const headers: Record<string, string> = {};
+  if (opts.unsubscribeUrl) {
+    headers["List-Unsubscribe"] = `<${opts.unsubscribeUrl}>`;
+    headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click";
   }
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: process.env.MAIL_FROM || "Bremer Tor Tickets <tickets@example.com>", to, subject, html }),
-  });
-  if (!res.ok) console.error("[mail] Versand fehlgeschlagen", res.status, await res.text());
-  return { ok: res.ok, dryRun: false };
+  let ok = true;
+  try {
+    if (provider === "brevo") {
+      const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": process.env.BREVO_API_KEY!, "Content-Type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ sender: from, to: [{ email: to }], subject, htmlContent: html, headers: Object.keys(headers).length ? headers : undefined, replyTo: opts.replyTo ? { email: opts.replyTo } : undefined }),
+      });
+      ok = res.ok; if (!ok) console.error("[mail] Brevo", res.status, await res.text());
+    } else if (provider === "postmark") {
+      const res = await fetch("https://api.postmarkapp.com/email", {
+        method: "POST",
+        headers: { "X-Postmark-Server-Token": process.env.POSTMARK_TOKEN!, "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          From: `${from.name} <${from.email}>`, To: to, Subject: subject, HtmlBody: html, ReplyTo: opts.replyTo ?? undefined,
+          MessageStream: bulk ? process.env.POSTMARK_BROADCAST_STREAM || "broadcast" : "outbound",
+          Headers: Object.entries(headers).map(([Name, Value]) => ({ Name, Value })),
+        }),
+      });
+      ok = res.ok; if (!ok) console.error("[mail] Postmark", res.status, await res.text());
+    } else if (provider === "resend") {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: `${from.name} <${from.email}>`, to, subject, html, headers, reply_to: opts.replyTo ?? undefined }),
+      });
+      ok = res.ok; if (!ok) console.error("[mail] Resend", res.status, await res.text());
+    } else {
+      console.info(`[mail:dry-run] an ${to}: ${subject}`);
+    }
+  } catch (e) {
+    ok = false;
+    console.error("[mail] Versand fehlgeschlagen", (e as Error).message);
+  }
+  await adminDb().from("mail_log").insert({
+    kind: opts.kind ?? "other", area_id: opts.areaId ?? null, to_email: to, subject, ref_id: opts.refId ?? null,
+    ok, dry_run: !provider, html: provider ? null : html,
+  }).then(() => undefined, () => undefined);
+  return { ok, dryRun: !provider };
 }
 
 const site = siteUrl;
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+
+/** Gemeinsamer Rahmen aller Mails: schlicht, schwarz/anthrazit, funktioniert in allen Mailprogrammen (Tabellen, Inline-Styles). */
+export function mailLayout(inner: string, opts: { preheader?: string; footer?: string; accent?: string } = {}) {
+  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
+<body style="margin:0;background:#f2f2f3;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#141518">
+${opts.preheader ? `<div style="display:none;max-height:0;overflow:hidden">${esc(opts.preheader)}</div>` : ""}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f3"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden">
+<tr><td style="background:#141518;color:#fff;padding:18px 24px;font-weight:700;letter-spacing:.02em;border-bottom:3px solid ${opts.accent ?? "#3a3c42"}">Bremer Tor Tickets</td></tr>
+<tr><td style="padding:24px;line-height:1.5;font-size:15px">${inner}</td></tr>
+<tr><td style="padding:16px 24px;background:#f7f7f8;color:#6b6e75;font-size:12px;line-height:1.5">${opts.footer ?? ""}${opts.footer ? "<br>" : ""}Bremer Tor Gefken GmbH · Luxemburger Weg 2a · 28816 Stuhr · <a href="${site()}/impressum" style="color:#6b6e75">Impressum</a> · <a href="${site()}/datenschutz" style="color:#6b6e75">Datenschutz</a></td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+export const mailButton = (href: string, label: string, dark = true) =>
+  `<a href="${href}" style="display:inline-block;background:${dark ? "#141518" : "#ffffff"};color:${dark ? "#ffffff" : "#141518"};border:1px solid #141518;padding:11px 16px;border-radius:9px;text-decoration:none;font-weight:600;font-size:14px;margin:0 6px 8px 0">${label}</a>`;
 
 export function orderConfirmationMail(o: {
   id: string; order_no: string; access_token: string; area_name: string; first_name: string | null; total_cents: number;
-  tickets: { ticket_no: string; event: string; starts_at: string; category: string }[]; vouchers: { code: string; amount_cents: number }[];
+  tickets: { ticket_no: string; event: string; event_slug: string; starts_at: string; category: string }[]; vouchers: { code: string; amount_cents: number }[];
 }) {
   const link = `${site()}/bestellung/${o.id}?t=${o.access_token}`;
   const rows = o.tickets.map((t) => `<tr><td style="padding:6px 0">${esc(t.event)}<br><small style="color:#666">${esc(dateTime(t.starts_at))} · ${esc(t.category)}</small></td><td style="padding:6px 0;text-align:right;font-family:monospace">${t.ticket_no}</td></tr>`).join("");
   const vs = o.vouchers.map((v) => `<p>Gutschein über ${eur(v.amount_cents)}: <b style="font-family:monospace">${v.code}</b></p>`).join("");
+  const events = [...new Map(o.tickets.map((t) => [t.event_slug, t])).values()];
+  const cal = events.map((t) => `<a href="${site()}/api/kalender/${t.event_slug}" style="color:#141518">${esc(t.event)} in den Kalender</a>`).join("<br>");
   return {
     subject: `Deine Bestellung ${o.order_no} bei ${o.area_name}`,
-    html: `<div style="font-family:system-ui,sans-serif;max-width:560px;margin:auto;color:#141518">
-      <h2>Danke${o.first_name ? `, ${esc(o.first_name)}` : ""}!</h2>
+    html: mailLayout(`
+      <h2 style="margin:0 0 8px">Danke${o.first_name ? `, ${esc(o.first_name)}` : ""}!</h2>
       <p>Deine Bestellung <b>${o.order_no}</b> bei ${esc(o.area_name)} ist bezahlt (${eur(o.total_cents)}).</p>
       ${o.tickets.length ? `<table style="width:100%;border-collapse:collapse">${rows}</table>` : ""}
       ${vs}
-      <p><a href="${link}" style="display:inline-block;background:#141518;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none">Tickets anzeigen & ausdrucken</a></p>
-      <p style="color:#666;font-size:13px">Am Einlass einfach den QR-Code auf dem Handy oder ausgedruckt vorzeigen. Tickets kannst du in „Mein Konto“ auf andere Personen umschreiben.</p>
-      <p style="color:#666;font-size:13px">Bremer Tor Tickets</p></div>`,
+      <p style="margin-top:18px">${mailButton(link, o.tickets.length ? "Tickets anzeigen" : "Bestellung anzeigen")}</p>
+      ${o.tickets.length ? `<p style="color:#444;font-size:14px">Auf der Ticketseite kannst du jedes Ticket in <b>Apple Wallet</b> oder <b>Google Wallet</b> speichern.</p><p style="font-size:14px">${cal}</p>` : ""}
+      <p style="color:#666;font-size:13px">Am Einlass einfach den QR-Code auf dem Handy oder ausgedruckt vorzeigen. Tickets kannst du in „Mein Konto“ auf andere Personen umschreiben.</p>`,
+      { preheader: `Bestellung ${o.order_no}: deine Tickets sind da.` }),
   };
 }

@@ -8,6 +8,9 @@ import { Tracking } from "@/components/Tracking";
 import { SetupNotice } from "@/components/Setup";
 import { galleryTeaser } from "@/lib/gallery";
 import "@/app/gallery.css";
+import "@/app/engage.css";
+import { AddToCalendar } from "@/components/AddToCalendar";
+import { icsUrlFor, toCal } from "@/lib/calendar-data";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +64,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <div className="card pad"><div className="label">Beginn</div><b>{time(e.starts_at)} Uhr</b>{e.doors_at && <div className="muted" style={{ fontSize: ".85rem" }}>Einlass {time(e.doors_at)} Uhr</div>}</div>
             <div className="card pad"><div className="label">Ort</div><b>{e.venue}</b><div className="muted" style={{ fontSize: ".85rem" }}>{e.city}</div></div>
           </div>
+          {!over && <div className="row" style={{ gap: 8 }}><AddToCalendar event={toCal({ ...e, areas: { name: area.name, legal_entity: area.legal_entity ?? null, address: (area as { address?: string | null }).address ?? null } } as Parameters<typeof toCal>[0])} icsUrl={icsUrlFor(e.slug)} /></div>}
           {e.description && <div className="stack" style={{ maxWidth: "68ch" }}>{e.description.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}</div>}
           <p className="dim" style={{ fontSize: ".82rem" }}>Veranstalter: {area.legal_entity ?? area.name}{area.contact_email ? ` · ${area.contact_email}` : ""}</p>
         </div>

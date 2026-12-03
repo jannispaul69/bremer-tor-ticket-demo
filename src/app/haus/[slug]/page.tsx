@@ -12,6 +12,10 @@ import { getPublishedGalleries } from "@/lib/gallery";
 import { MapEmbed } from "@/components/MapEmbed";
 import { dateLong } from "@/lib/format";
 import { Reveal } from "@/components/Reveal";
+import { NewsletterForm } from "@/components/NewsletterForm";
+import { CalendarSubscribe } from "@/components/AddToCalendar";
+import { feedUrlFor } from "@/lib/calendar-data";
+import "@/app/engage.css";
 
 export const dynamic = "force-dynamic";
 
@@ -73,6 +77,10 @@ export default async function House({ params }: { params: Promise<{ slug: string
         {events.length ? <div className="events">{events.map((e) => <EventCard key={e.id} e={e} />)}</div> : (
           <div className="card pad row between"><span className="muted">Gerade keine Veranstaltungen im Vorverkauf. Für private Feiern und Gruppen einfach anfragen.</span><Link href={`/feiern?haus=${a.slug}`} className="btn sm pri">Anfragen</Link></div>
         )}
+        <div className="nl-strip">
+          <NewsletterForm areas={[]} fixedArea={{ id: a.id, name: a.name, accent: a.accent }} source={`haus:${a.slug}`} back={`/haus/${a.slug}`} compact />
+          <div className="nl-cal"><span className="muted" style={{ fontSize: ".88rem" }}>Alle Termine vom {a.name} automatisch im Kalender:</span><CalendarSubscribe feedUrl={feedUrlFor(a.slug)} name={a.name} /></div>
+        </div>
       </section>
 
       <Reveal>
