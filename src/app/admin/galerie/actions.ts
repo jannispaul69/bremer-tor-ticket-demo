@@ -1,12 +1,12 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { adminDb } from "@/lib/supabase/admin";
-import { canArea, requireStaff } from "@/lib/staff";
+import { canArea, requirePerm } from "@/lib/staff";
 import { removeFiles } from "@/lib/gallery";
 import { fromLocalInput } from "@/lib/format";
 
 async function eventGuard(eventId: string) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("gallery");
   const { data } = await adminDb().from("events").select("id, area_id, slug, starts_at").eq("id", eventId).single();
   if (!data || !canArea(staff, data.area_id)) throw new Error("Keine Berechtigung.");
   return { staff, ev: data };

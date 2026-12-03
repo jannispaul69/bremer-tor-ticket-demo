@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireStaff, scopeFor } from "@/lib/staff";
+import { requirePerm, scopeFor } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import { AreaFilter } from "@/components/admin/AreaFilter";
 import { dateLong, eur, time } from "@/lib/format";
@@ -7,7 +7,7 @@ import { dateLong, eur, time } from "@/lib/format";
 const ST: Record<string, [string, string]> = { paid: ["bezahlt", "ok"], pending: ["offen", "warn"], cancelled: ["abgebrochen", ""], expired: ["abgelaufen", ""], refunded: ["storniert", "bad"] };
 
 export default async function Orders({ searchParams }: { searchParams: Promise<{ bereich?: string; q?: string; status?: string; seite?: string }> }) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("orders");
   const sp = await searchParams;
   const scope = scopeFor(staff, sp.bereich);
   const page = Math.max(1, Number(sp.seite) || 1);

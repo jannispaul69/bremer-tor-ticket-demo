@@ -1,11 +1,11 @@
-import { requireStaff, scopeFor } from "@/lib/staff";
+import { requirePerm, scopeFor } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import { AreaFilter } from "@/components/admin/AreaFilter";
 import { dateLong, eur, eur0, int } from "@/lib/format";
 import { createDiscount, toggleDiscount } from "../actions";
 
 export default async function VouchersAdmin({ searchParams }: { searchParams: Promise<{ bereich?: string; q?: string }> }) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("vouchers");
   const sp = await searchParams;
   const scope = scopeFor(staff, sp.bereich);
   const db = adminDb();

@@ -29,13 +29,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
       {!bereich && !kategorie && hero.length > 0 && (
         <div className="hs-wrap">
           <HeroStories houses={areas.length} events={hero} />
-          <div className="marquee" aria-hidden>
-            <div className="marquee-track">
-              {[0, 1].map((k) => (
-                <span key={k}>{areas.map((a) => <span key={a.id} className="mq-item"><i className="dot" style={{ background: a.accent }} />{a.name}</span>)}<span className="mq-item">Ohne Vorverkaufsgebühr</span><span className="mq-item">Tickets sofort aufs Handy</span></span>
-              ))}
-            </div>
-          </div>
         </div>
       )}
 

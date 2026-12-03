@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { canArea, requireStaff } from "@/lib/staff";
+import { canArea, requirePerm } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import { dateLong, toLocalInput } from "@/lib/format";
 import type { EventRow, GalleryAccess, Photo } from "@/lib/types";
@@ -14,7 +14,7 @@ const TABS: { key: Photo["status"]; label: string }[] = [
 ];
 
 export default async function AdminGallery({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ status?: string; bereich?: string }> }) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("gallery");
   const { id } = await params; const sp = await searchParams;
   const db = adminDb();
   const { data: ev } = await db.from("events").select("*, areas(name, slug, accent)").eq("id", id).maybeSingle();

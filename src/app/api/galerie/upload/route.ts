@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminDb } from "@/lib/supabase/admin";
-import { canArea, getStaff } from "@/lib/staff";
+import { can, canArea, getStaff } from "@/lib/staff";
 import { accessByToken, MAX_FULL_BYTES, MAX_THUMB_BYTES, photoUrl, putFile, sniffImage } from "@/lib/gallery";
 
 export const runtime = "nodejs";
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     await db.from("gallery_access").update({ last_used_at: new Date().toISOString() }).eq("id", a.id);
   } else {
     const staff = await getStaff();
-    if (!staff || staff.role === "scanner") return fail(401, "Bitte anmelden.");
+    if (!staff || !can(staff, "gallery")) return fail(401, "Bitte anmelden.");
     const { data: ev } = await db.from("events").select("id, area_id").eq("id", String(form.get("event_id") ?? "")).maybeSingle();
     if (!ev || !canArea(staff, ev.area_id)) return fail(403, "Keine Berechtigung für diese Veranstaltung.");
     eventId = ev.id; areaId = ev.area_id; photographer = String(form.get("photographer") ?? "").trim().slice(0, 80) || null; status = "approved"; reviewer = staff.userId;

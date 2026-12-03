@@ -1,5 +1,5 @@
 import { siteUrl } from "@/lib/mode";
-import { requireStaff, scopeFor } from "@/lib/staff";
+import { requirePerm, scopeFor } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import { AreaFilter } from "@/components/admin/AreaFilter";
 import { dateLong } from "@/lib/format";
@@ -8,7 +8,7 @@ import { saveTracking } from "../actions";
 const SOURCES = [["instagram", "social", "Instagram"], ["facebook", "social", "Facebook"], ["tiktok", "social", "TikTok"], ["google", "cpc", "Google Ads"], ["newsletter", "email", "Newsletter"], ["plakat", "offline", "Plakat / Flyer (QR)"]];
 
 export default async function TrackingAdmin({ searchParams }: { searchParams: Promise<{ bereich?: string; event?: string; quelle?: string; kampagne?: string }> }) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("tracking");
   const sp = await searchParams;
   const scope = scopeFor(staff, sp.bereich);
   const { data: evs } = await adminDb().from("events").select("id, slug, title, starts_at").in("area_id", scope.ids).eq("status", "published").gte("starts_at", new Date().toISOString()).order("starts_at");
