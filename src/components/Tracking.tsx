@@ -84,13 +84,23 @@ export function trackNow(config: TrackingConfig | null | undefined, ev: Ev) {
   load(config); fire(config, ev);
 }
 
+/** Link im Fußbereich: öffnet die Cookie-Auswahl erneut (Widerruf der Einwilligung). */
+export function CookieSettingsLink() {
+  return <button type="button" className="linklike" onClick={() => window.dispatchEvent(new Event("btt-consent-open"))}>Cookie-Einstellungen</button>;
+}
+
 export function ConsentBanner() {
   const [open, setOpen] = useState(false);
   const path = usePathname();
-  useEffect(() => { setOpen(getConsent() === null); }, []);
+  useEffect(() => {
+    setOpen(getConsent() === null);
+    const f = () => setOpen(true);
+    window.addEventListener("btt-consent-open", f);
+    return () => window.removeEventListener("btt-consent-open", f);
+  }, []);
   // Kasse und Scanner sind Arbeitsgeräte des Personals, dort kein Cookie-Hinweis
   if (!open || path.startsWith("/kasse") || path.startsWith("/einlass")) return null;
-  const set = (v: "all" | "necessary") => { try { localStorage.setItem(CONSENT_KEY, v); } catch {} setOpen(false); if (v === "all") location.reload(); };
+  const set = (v: "all" | "necessary") => { const prev = getConsent(); try { localStorage.setItem(CONSENT_KEY, v); } catch {} setOpen(false); if (v === "all" || prev === "all") location.reload(); };
   return (
     <div className="consent stack" role="dialog" aria-label="Cookie-Einstellungen">
       <b>Cookies & Messung</b>

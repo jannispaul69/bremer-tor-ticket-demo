@@ -114,3 +114,14 @@ update public.areas set address = 'Bürgerpark, Bremen',
   opening_hours = E'1. April bis 3. Oktober: Di bis Sa ab 12 Uhr, So ab 11 Uhr, Mo Ruhetag\n4. Oktober bis 31. März: Di, Do, Fr, Sa 12 bis 19 Uhr, So 11 bis 19 Uhr\nGruppen auch außerhalb der Zeiten nach Absprache',
   highlights = E'Open Air im Bürgerpark\nFrühschoppen mit Konzerten im Sommer\nJazz-Abende\nPrivat- und Firmenfeiern'
   where slug = 'waldbuehne-bremen';
+
+-- Ergänzt 03.12.2026: Kontakt, Firma und Anfahrt (Websites, Impressum, OpenStreetMap, Deutsche Bahn). In der Verwaltung änderbar.
+update public.areas set legal_entity = 'Bremer Tor Gefken GmbH',
+  arrival = E'Mit der Bahn: Regio-S-Bahn RS3 (Bremen–Oldenburg) bis Bahnhof Heidkrug.\nMit dem Auto: Bremer Straße 327, 27751 Delmenhorst ins Navi eingeben.'
+  where slug in ('bremer-tor', 'bremer-tor-event');
+update public.areas set legal_entity = 'Bremer Tor Hudson UG (haftungsbeschränkt)', phone = '0421 8067871', contact_email = 'info@hudson-bremen.de',
+  arrival = E'Im Speicher 1, oberstes Geschoss, mit Blick auf den Europahafen.\nMit dem Bus: Linien 20 und 28 bis Haltestelle „Konsul-Smidt-Straße“, dann wenige Schritte.\nMit dem Auto: Parkplätze an der Straße in der Überseestadt (Parkscheinautomat).'
+  where slug = 'hudson-eventloft';
+update public.areas set address = 'Parkallee, 28209 Bremen (im Bürgerpark)', phone = '0421 217415',
+  arrival = E'Die Waldbühne liegt mitten im Bürgerpark, der Park ist autofrei. Das letzte Stück geht zu Fuß durch den Park (etwa 10 bis 15 Minuten).\nMit Bus und Bahn bis zum Parkrand an der Parkallee.\nParken in den Straßen rund um den Bürgerpark.'
+  where slug = 'waldbuehne-bremen';

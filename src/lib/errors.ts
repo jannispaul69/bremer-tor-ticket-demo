@@ -16,6 +16,8 @@ const MAP: Record<string, string> = {
   INVALID_DISCOUNT_CODE: "Der Rabattcode ist ungültig oder abgelaufen.",
   INVALID_VOUCHER: "Der Gutschein ist ungültig, abgelaufen oder bereits eingelöst.",
   VOUCHER_OTHER_AREA: "Dieser Gutschein gilt nur für Veranstaltungen eines anderen Veranstalters.",
+  INVALID_VOUCHER_DELIVERY: "Bitte wähle aus, wie der Gutschein ankommen soll.",
+  SHIPPING_ADDRESS_MISSING: "Für den Versand per Post fehlt die Adresse.",
   INVALID_VOUCHER_AMOUNT: "Gutscheine gibt es von 5 € bis 1.000 €.",
   INVALID_NAME: "Bitte Vor- und Nachnamen angeben.",
   TICKET_NOT_FOUND: "Ticket nicht gefunden.",

@@ -71,6 +71,17 @@ export async function toggleDiscount(f: FormData) {
   revalidatePath("/admin/gutscheine");
 }
 
+/** Gutscheinkarte per Post als verschickt markieren (oder zurücksetzen). */
+export async function markVoucherShipped(f: FormData) {
+  const staff = await requirePerm("vouchers");
+  const db = adminDb();
+  const code = String(f.get("code"));
+  const { data } = await db.from("vouchers").select("area_id, shipped_at").eq("code", code).single();
+  if (!data || !canArea(staff, data.area_id)) return;
+  await db.from("vouchers").update({ shipped_at: data.shipped_at ? null : new Date().toISOString() }).eq("code", code);
+  revalidatePath("/admin/gutscheine");
+}
+
 export async function updateLead(f: FormData) {
   const staff = await requireStaff();
   const db = adminDb();

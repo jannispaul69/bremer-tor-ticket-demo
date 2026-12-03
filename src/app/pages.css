@@ -134,3 +134,57 @@ a.bento-tile:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--l
   .steps, .venues, .rooms { scroll-padding-inline: 16px; }
   .fx-tile { font-size: .76rem; min-width: 0; padding: 14px 4px; overflow-wrap: anywhere; hyphens: auto; }
 }
+
+/* Gutschein-Designs */
+.vx-mid { position: relative; }
+.vd-deco { position: absolute; inset: 0; pointer-events: none; }
+.vx-card.vd-classic, .vx-swatch.vd-classic { background: radial-gradient(120% 120% at 0% 0%, #3a3122 0%, #17181c 55%, #0b0b0d 100%); }
+.vd-classic .vd-deco { inset: 9px; border: 1px solid rgba(200,169,106,.5); border-radius: 15px; }
+.vx-card.vd-festlich, .vx-swatch.vd-festlich { background: radial-gradient(110% 110% at 100% 0%, #8e1f1a 0%, #1d3b2a 55%, #0f1f17 100%); }
+.vd-festlich .vd-deco { background-image: radial-gradient(circle, rgba(255,255,255,.55) 1.2px, transparent 1.6px), radial-gradient(circle, rgba(255,255,255,.3) 1px, transparent 1.4px); background-size: 46px 46px, 27px 27px; background-position: 0 0, 13px 17px; }
+.vx-card.vd-geburtstag, .vx-swatch.vd-geburtstag { background: linear-gradient(135deg, #2b1d3d 0%, #3d2316 100%); }
+.vd-geburtstag .vd-deco { background-image: radial-gradient(circle at 12% 20%, #f5a623 0 4px, transparent 5px), radial-gradient(circle at 62% 22%, #4ecdc4 0 5px, transparent 6px), radial-gradient(circle at 70% 78%, #ff6b9d 0 4px, transparent 5px), radial-gradient(circle at 30% 70%, #ffe66d 0 3px, transparent 4px), radial-gradient(circle at 92% 55%, #f5a623 0 3px, transparent 4px), radial-gradient(circle at 48% 12%, #ff6b9d 0 3px, transparent 4px), radial-gradient(circle at 58% 60%, #4ecdc4 0 4px, transparent 5px); }
+.vx-card.vd-party, .vx-swatch.vd-party { background: radial-gradient(90% 120% at 100% 100%, #ff2fa0 0%, transparent 55%), radial-gradient(90% 120% at 0% 0%, #6a2cff 0%, transparent 60%), #0d0a18; }
+.vd-party .vd-deco { background: repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 1px, transparent 1px 16px); }
+.vx-card.vd-liebe, .vx-swatch.vd-liebe { background: radial-gradient(120% 120% at 0% 100%, #b4536d 0%, #3a1a25 60%, #1c0e13 100%); }
+.vd-liebe .vd-deco { background: radial-gradient(circle at 85% 25%, rgba(255,200,215,.35) 0 38px, transparent 39px), radial-gradient(circle at 75% 32%, rgba(255,200,215,.2) 0 30px, transparent 31px); }
+.vx-card.vd-danke, .vx-swatch.vd-danke { background: linear-gradient(160deg, #f4efe6 0%, #e3dccd 100%); color: #1e1c18; }
+.vx-card.vd-danke { box-shadow: 0 30px 80px -30px rgba(0,0,0,.6), inset 0 0 0 1px rgba(0,0,0,.08); }
+.vd-danke .vd-deco { background: radial-gradient(circle at 90% 85%, rgba(127,179,138,.45) 0 60px, transparent 61px); }
+.vx-designs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.vx-design { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface2); text-align: left; font-size: .84rem; transition: border-color .15s, transform .15s; }
+.vx-design:hover { border-color: var(--muted); }
+.vx-design.on { border-color: var(--fg); transform: translateY(-2px); }
+.vx-design .vx-check { position: absolute; top: 12px; right: 12px; color: #fff; }
+.vx-swatch { position: relative; display: block; aspect-ratio: 1.6 / 1; border-radius: 9px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.vx-deliv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.vx-del { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface2); text-align: left; transition: border-color .15s, background .15s; }
+.vx-del svg { color: var(--muted); margin-bottom: 4px; }
+.vx-del small { color: var(--muted); font-size: .76rem; line-height: 1.35; }
+.vx-del em { font-style: normal; font-size: .78rem; font-weight: 600; margin-top: auto; padding-top: 6px; }
+.vx-del.on { border-color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, var(--surface2)); }
+.vx-del.on svg { color: var(--fg); }
+@media (max-width: 720px) {
+  .vx-deliv { grid-template-columns: minmax(0, 1fr); }
+  .vx-del { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 12px; padding: 12px 14px; }
+  .vx-del svg { grid-row: span 2; margin: 0; }
+  .vx-del small { grid-column: 2; }
+  .vx-del em { grid-column: 3; grid-row: 1 / span 2; padding: 0; }
+}
+
+/* Druckansicht Gutschein */
+.vp { max-width: 760px; margin: 0 auto; }
+.vp .vx-card { transform: none; }
+.vp-info { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-size: .88rem; }
+@media print {
+  @page { size: A5 landscape; margin: 10mm; }
+  body { background: #fff !important; }
+  header, footer, nav, .tabbar, .demo-banner, .noprint { display: none !important; }
+  .vp { max-width: none; }
+  .vp .vx-card { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .vp-info { color: #000; }
+}
+.vlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 18px; }
+.sib-link { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); }
+.sib-link:hover { border-color: var(--muted); }
+.sib-link { text-decoration: none; color: var(--fg); }
