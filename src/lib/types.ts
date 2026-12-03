@@ -20,13 +20,17 @@ export type Category = { id: string; event_id: string; name: string; description
 export type Addon = { id: string; area_id: string; event_id: string | null; name: string; description: string | null; price_cents: number; per_ticket: boolean; sort: number; active: boolean; capacity: number | null };
 export type Package = { id: string; event_id: string; category_id: string; name: string; description: string | null; price_cents: number; ticket_count: number; included_addon_ids: string[]; active: boolean };
 
+/** Anzeige-Infos: zu welchem Haus der Artikel gehört (der Warenkorb darf mehrere Häuser enthalten). */
+type CartMeta = { quantity: number; label: string; unit_cents: number; house_id?: string; house_name?: string };
+export type VoucherDelivery = "email" | "print" | "post";
+export type ShipTo = { name: string; street: string; zip: string; city: string };
 export type CartItem =
-  | { type: "ticket"; category_id: string; event_id: string; quantity: number; label: string; unit_cents: number }
-  | { type: "package"; package_id: string; event_id: string; quantity: number; label: string; unit_cents: number }
-  | { type: "addon"; addon_id: string; event_id: string; quantity: number; label: string; unit_cents: number }
-  | { type: "voucher"; area_id: string; amount_cents: number; quantity: number; label: string; unit_cents: number; recipient_name?: string; message?: string };
+  | ({ type: "ticket"; category_id: string; event_id: string } & CartMeta)
+  | ({ type: "package"; package_id: string; event_id: string } & CartMeta)
+  | ({ type: "addon"; addon_id: string; event_id: string } & CartMeta)
+  | ({ type: "voucher"; area_id: string; amount_cents: number; recipient_name?: string; message?: string; design?: string; delivery?: VoucherDelivery; ship_to?: ShipTo } & CartMeta);
 
-export type Cart = { area_id: string | null; area_name: string | null; items: CartItem[] };
+export type Cart = { items: CartItem[] };
 
 // Bildergalerie
 export type GalleryAccess = {

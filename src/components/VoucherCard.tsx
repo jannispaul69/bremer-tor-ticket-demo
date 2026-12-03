@@ -1,0 +1,23 @@
+import { designOf } from "@/lib/voucherDesigns";
+import { eur } from "@/lib/format";
+
+/** Gutscheinkarte im gewählten Design. Wird in der Vorschau, auf der Bestellseite und in der Druckansicht genutzt. */
+export function VoucherCard({ design, cents, name, message, code, expires, cardRef, shine }: {
+  design: string; cents: number | null; name?: string | null; message?: string | null; code?: string; expires?: string;
+  cardRef?: React.Ref<HTMLDivElement>; shine?: boolean;
+}) {
+  const d = designOf(design);
+  return (
+    <div className={`vx-card vd-${d.id}`} ref={cardRef} style={{ ["--accent" as string]: d.accent }}>
+      {shine && <div className="vx-shine" />}
+      <div className="vd-deco" aria-hidden />
+      <div className="vx-top"><span className="vx-brand">Bremer Tor Tickets</span><span className="vx-label">Gutschein</span></div>
+      <div className="vx-mid">
+        <div className="vx-val num">{cents ? eur(cents) : "–"}</div>
+        <div className="vx-for">{name ? `für ${name}` : "Wertgutschein"}</div>
+        {message && <div className="vx-msg">„{message}“</div>}
+      </div>
+      <div className="vx-bottom"><span className="mono">{code ?? "GS-••••-••••"}</span><span>{expires ?? "Gültig in allen 4 Häusern"}</span></div>
+    </div>
+  );
+}

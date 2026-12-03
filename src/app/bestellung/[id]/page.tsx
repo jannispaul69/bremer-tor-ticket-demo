@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Fragment } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadOrderForToken } from "@/lib/orders";
 import { adminDb } from "@/lib/supabase/admin";
 import { TicketCard } from "@/components/TicketCard";
+import { VoucherCard } from "@/components/VoucherCard";
+import { ArrowRight, Printer, Truck } from "lucide-react";
 import { AutoRefresh, PrintButton } from "@/components/PrintButton";
 import { Tracking } from "@/components/Tracking";
 import { dateLong, eur } from "@/lib/format";
@@ -24,6 +26,10 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   if (!o) notFound();
   const { data: area } = await adminDb().from("areas").select("tracking").eq("id", o.area_id).single();
   const tickets = [...o.tickets].sort((a, b) => a.ticket_no.localeCompare(b.ticket_no));
+  const { data: sibData } = o.checkout_id
+    ? await adminDb().from("orders").select("id, order_no, access_token, status, areas(name)").eq("checkout_id", o.checkout_id).neq("id", o.id)
+    : { data: [] };
+  const siblings = (sibData ?? []) as unknown as { id: string; order_no: string; access_token: string; status: string; areas: { name: string } }[];
 
   if (o.status === "pending") {
     return (
@@ -63,17 +69,32 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         </div>
       )}
 
-      {tickets.length > 0 && <div className="tickets">{await Promise.all(tickets.map(async (tk) => <Fragment key={tk.ticket_no}>{await TicketCard({ t: tk, areaName: o.areas.name, accent: o.areas.accent, actions: tk.status === "valid" ? <WalletButtons ticketNo={tk.ticket_no} orderId={o.id} token={o.access_token} /> : null })}</Fragment>))}</div>}
+      {siblings.length > 0 && (
+        <div className="card pad stack noprint">
+          <b>Aus demselben Einkauf</b>
+          <p className="dim" style={{ fontSize: ".85rem" }}>Jedes Haus rechnet getrennt ab, deshalb gibt es je Haus eine eigene Bestellung mit eigenen Tickets.</p>
+          {siblings.map((x) => (
+            <Link key={x.id} href={`/bestellung/${x.id}?t=${x.access_token}`} className="row between sib-link">
+              <span>Bestellung {x.order_no} · {x.areas.name}</span><span className="row" style={{ gap: 6 }}>Ansehen <ArrowRight size={16} /></span>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      {tickets.length > 0 && <div className="tickets">{(await Promise.all(tickets.map((tk) => TicketCard({ t: tk, areaName: o.areas.name, accent: o.areas.accent, actions: tk.status === "valid" ? <WalletButtons ticketNo={tk.ticket_no} orderId={o.id} token={o.access_token} /> : null })))).map((el, i) => <Fragment key={tickets[i].id}>{el}</Fragment>)}</div>}
 
       {o.vouchers.length > 0 && (
         <div className="stack">
           <h2>Deine Gutscheine</h2>
-          <div className="tickets">
+          <p className="muted">Gilt in allen Häusern von Bremer Tor Tickets. Den Code an der Kasse nennen oder online beim Bestellen eingeben.</p>
+          <div className="vlist">
             {o.vouchers.map((v) => (
-              <div className="vcard" key={v.code}>
-                <div className="row between"><b style={{ fontFamily: "var(--f-display)" }}>{o.areas.name}</b><span className="label" style={{ color: "#fff" }}>Gutschein</span></div>
-                <div><div className="vval num">{eur(v.initial_cents)}</div>{v.recipient_name && <div style={{ marginTop: 4 }}>für {v.recipient_name}</div>}{v.message && <div className="muted" style={{ fontSize: ".85rem" }}>{v.message}</div>}</div>
-                <div className="row between"><span className="mono" style={{ letterSpacing: ".04em" }}>{v.code}</span>{v.expires_at && <small>gültig bis {dateLong(v.expires_at)}</small>}</div>
+              <div className="stack" key={v.code} style={{ gap: 10 }}>
+                <VoucherCard design={v.design} cents={v.initial_cents} name={v.recipient_name} message={v.message} code={v.code} expires={v.expires_at ? `gültig bis ${dateLong(v.expires_at)}` : undefined} />
+                <div className="row noprint" style={{ gap: 8 }}>
+                  <Link className="btn sm" href={`/gutschein/${v.code}?o=${o.id}&t=${o.access_token}`} target="_blank"><Printer size={15} />Ansehen und drucken</Link>
+                  {v.delivery === "post" && <span className="chip"><Truck size={13} />{v.shipped_at ? `verschickt am ${dateLong(v.shipped_at)}` : `Karte geht per Post an ${v.ship_to?.name ?? ""}`}</span>}
+                </div>
               </div>
             ))}
           </div>

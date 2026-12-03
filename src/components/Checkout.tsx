@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { cartTotal, clearCart, itemKey, useCart, writeCart } from "@/lib/cart";
+import { cartGroups, cartShipping, cartTotal, clearCart, itemKey, useCart, writeCart, VOUCHER_SHIPPING_CENTS } from "@/lib/cart";
 import { eur } from "@/lib/format";
 
 export function Checkout() {
@@ -9,10 +9,12 @@ export function Checkout() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const total = cartTotal(cart);
+  const shipping = cartShipping(cart);
+  const groups = cartGroups(cart);
 
   const setQty = (key: string, n: number) => {
     const items = cart.items.map((i) => (itemKey(i) === key ? { ...i, quantity: n } : i)).filter((i) => i.quantity > 0);
-    writeCart({ ...cart, items, area_id: items.length ? cart.area_id : null, area_name: items.length ? cart.area_name : null });
+    writeCart({ items });
   };
 
   async function submit(ev: React.FormEvent<HTMLFormElement>) {
@@ -25,7 +27,7 @@ export function Checkout() {
       body: JSON.stringify({
         customer: { email: g("email"), first_name: g("first_name"), last_name: g("last_name"), phone: g("phone") || undefined, zip: g("zip") || undefined, city: g("city") || undefined, marketing_optin: f.get("optin") === "on" },
         items: cart.items.map((i) => {
-          const { label: _l, unit_cents: _u, ...rest } = i; // eslint-disable-line @typescript-eslint/no-unused-vars
+          const { label: _l, unit_cents: _u, house_id: _h, house_name: _n, ...rest } = i; // eslint-disable-line @typescript-eslint/no-unused-vars
           if (rest.type === "ticket" || rest.type === "package") { const { event_id: _e, ...r } = rest; return r; } // eslint-disable-line @typescript-eslint/no-unused-vars
           return rest;
         }),
@@ -54,15 +56,20 @@ export function Checkout() {
       <div className="stack lg">
         <h1>Kasse</h1>
         <div className="card pad stack">
-          <div className="row between"><h3>Deine Auswahl</h3><span className="chip">{cart.area_name}</span></div>
-          {cart.items.map((i) => (
-            <div className="prod" key={itemKey(i)}>
-              <div className="grow"><b>{i.label}</b><div className="muted num">{eur(i.unit_cents)}{i.type === "voucher" && i.recipient_name ? ` · für ${i.recipient_name}` : ""}</div></div>
-              <div className="stepper">
-                <button type="button" aria-label="weniger" onClick={() => setQty(itemKey(i), i.quantity - 1)}>−</button>
-                <span>{i.quantity}</span>
-                <button type="button" aria-label="mehr" onClick={() => setQty(itemKey(i), i.quantity + 1)}>+</button>
-              </div>
+          <div className="row between"><h3>Deine Auswahl</h3>{groups.length > 1 && <span className="chip">{groups.length} Häuser, eine Zahlung</span>}</div>
+          {groups.map((g) => (
+            <div key={g.id} className="stack" style={{ gap: 0 }}>
+              {groups.length > 1 && g.name && <div className="label" style={{ marginTop: 6 }}>{g.name}</div>}
+              {g.items.map((i) => (
+                <div className="prod" key={itemKey(i)}>
+                  <div className="grow"><b>{i.label}</b><div className="muted num">{eur(i.unit_cents)}{i.type === "voucher" && i.recipient_name ? ` · für ${i.recipient_name}` : ""}{i.type === "voucher" && i.ship_to ? ` · an ${i.ship_to.name}, ${i.ship_to.zip} ${i.ship_to.city}` : ""}</div></div>
+                  <div className="stepper">
+                    <button type="button" aria-label="weniger" onClick={() => setQty(itemKey(i), i.quantity - 1)}>−</button>
+                    <span>{i.quantity}</span>
+                    <button type="button" aria-label="mehr" onClick={() => setQty(itemKey(i), i.quantity + 1)}>+</button>
+                  </div>
+                </div>
+              ))}
             </div>
           ))}
         </div>
@@ -82,7 +89,8 @@ export function Checkout() {
       <div className="sticky stack">
         <div className="card pad stack">
           <h3>Zusammenfassung</h3>
-          <div className="sumline"><span>Zwischensumme</span><span className="num">{eur(total)}</span></div>
+          <div className="sumline"><span>Zwischensumme</span><span className="num">{eur(total - shipping)}</span></div>
+          {shipping > 0 && <div className="sumline"><span>Versand Gutscheinkarte{shipping > VOUCHER_SHIPPING_CENTS ? "n" : ""}</span><span className="num">{eur(shipping)}</span></div>}
           <div className="sumline"><span>Vorverkaufsgebühr</span><span style={{ color: "var(--ok)", fontWeight: 600 }}>0,00 €</span></div>
           <div className="grid2">
             <label className="field"><span>Rabattcode</span><input name="discount_code" autoCapitalize="characters" /></label>

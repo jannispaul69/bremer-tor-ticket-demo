@@ -7,7 +7,7 @@ import { TabBar } from "@/components/TabBar";
 import { TableLabels } from "@/components/TableLabels";
 import { Spotlight } from "@/components/Spotlight";
 import "./pages.css";
-import { ConsentBanner } from "@/components/Tracking";
+import { ConsentBanner, CookieSettingsLink } from "@/components/Tracking";
 import { isTestMode } from "@/lib/payments";
 
 export const metadata: Metadata = {
@@ -51,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/newsletter">Newsletter</Link>
               <Link href="/impressum">Impressum</Link>
               <Link href="/datenschutz">Datenschutz</Link>
+              <CookieSettingsLink />
               <Link href="/agb">AGB</Link>
             </span>
           </div>
