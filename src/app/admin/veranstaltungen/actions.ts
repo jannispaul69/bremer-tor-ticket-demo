@@ -94,7 +94,7 @@ export async function duplicateEvent(f: FormData) {
   const db = adminDb();
   const { data: e } = await db.from("events").select("*").eq("id", id).single();
   const { data: cats } = await db.from("ticket_categories").select("*").eq("event_id", id);
-  const { id: _i, created_at: _c, updated_at: _u, ticket_seq: _s, ...rest } = e; // eslint-disable-line @typescript-eslint/no-unused-vars
+  const { id: _i, created_at: _c, updated_at: _u, ticket_seq: _s, gallery_published: _g, gallery_published_at: _ga, gallery_cover_id: _gc, ...rest } = e; // eslint-disable-line @typescript-eslint/no-unused-vars
   const { data: n, error } = await db.from("events").insert({ ...rest, slug: `${e.slug}-kopie-${Date.now().toString(36)}`, title: `${e.title} (Kopie)`, status: "draft" }).select("id").single();
   if (error) throw error;
   if (cats?.length) await db.from("ticket_categories").insert(cats.map(({ id: _x, ...c }) => ({ ...c, event_id: n.id }))); // eslint-disable-line @typescript-eslint/no-unused-vars

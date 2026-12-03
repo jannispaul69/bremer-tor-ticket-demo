@@ -6,6 +6,8 @@ import { dateLong, time } from "@/lib/format";
 import { BuyBox } from "@/components/BuyBox";
 import { Tracking } from "@/components/Tracking";
 import { SetupNotice } from "@/components/Setup";
+import { galleryTeaser } from "@/lib/gallery";
+import "@/app/gallery.css";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +23,15 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const d = await getEventPage((await params).slug);
   if (!d) notFound();
   const { event: e, area } = d;
+  const gal = e.gallery_published ? await galleryTeaser(e.id) : null;
+  const over = new Date(e.ends_at ?? new Date(new Date(e.starts_at).getTime() + 6 * 3600e3)).getTime() < Date.now();
+  const galLink = gal && gal.count > 0 && (
+    <Link href={`/galerie/${e.slug}`} className="gal-teaser">
+      <span className="gal-teaser-imgs">{gal.ids.map((id) => <span key={id} style={{ backgroundImage: `url('/api/galerie/bild/${id}?g=thumb')` }} />)}</span>
+      <span className="grow stack" style={{ gap: 0 }}><b>Fotos ansehen</b><span className="muted" style={{ fontSize: ".85rem" }}>{gal.count} Bilder von diesem Abend</span></span>
+      <span aria-hidden>→</span>
+    </Link>
+  );
   return (
     <div className="stack lg" style={{ ["--accent" as string]: area.accent }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
@@ -44,6 +55,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <h1>{e.title}</h1>
             {e.subtitle && <p className="muted" style={{ fontSize: "1.05rem" }}>{e.subtitle}</p>}
           </div>
+          {galLink}
           <div className="grid3 facts">
             <div className="card pad"><div className="label">Datum</div><b>{dateLong(e.starts_at)}</b></div>
             <div className="card pad"><div className="label">Beginn</div><b>{time(e.starts_at)} Uhr</b>{e.doors_at && <div className="muted" style={{ fontSize: ".85rem" }}>Einlass {time(e.doors_at)} Uhr</div>}</div>
@@ -56,7 +68,11 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           {d.salesOpen && e.status === "published" ? (
             <BuyBox eventId={e.id} eventTitle={e.title} area={area} categories={d.categories} addons={d.addons} packages={d.packages} availability={d.availability} maxPerOrder={e.max_per_order} />
           ) : (
-            <div className="card pad"><b>{e.status === "cancelled" ? "Diese Veranstaltung ist abgesagt." : "Aktuell kein Vorverkauf."}</b></div>
+            <div className="card pad stack">
+              <b>{e.status === "cancelled" ? "Diese Veranstaltung ist abgesagt." : over ? "Diese Veranstaltung ist vorbei. Danke fürs Kommen!" : "Aktuell kein Vorverkauf."}</b>
+              {over && e.status !== "cancelled" && (galLink ? <span className="muted" style={{ fontSize: ".88rem" }}>Die Fotos findet ihr in der Galerie.</span> : <span className="muted" style={{ fontSize: ".88rem" }}>Fotos folgen, sobald sie freigegeben sind.</span>)}
+              <Link href={`/haus/${area.slug}`} className="btn">Nächste Events im {area.name}</Link>
+            </div>
           )}
         </div>
       </div>

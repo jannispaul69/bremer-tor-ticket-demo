@@ -34,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/">Veranstaltungen</Link>
               <Link href="/gutscheine">Gutscheine</Link>
               <Link href="/feiern">Feiern & Gruppen</Link>
+              <Link href="/galerie">Fotos</Link>
               <Link href="/konto">Mein Konto</Link>
             </nav>
             <CartLink />
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="wrap row between">
             <span>Bremer Tor Tickets · Tickets direkt beim Veranstalter</span>
             <span className="row" style={{ gap: 16 }}>
+              <Link href="/galerie">Fotos</Link>
               <Link href="/impressum">Impressum</Link>
               <Link href="/datenschutz">Datenschutz</Link>
               <Link href="/agb">AGB</Link>
