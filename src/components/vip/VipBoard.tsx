@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeftRight, BellRing, Check, ChevronDown, Receipt, RotateCcw, ShoppingBag, Volume2, VolumeX, X } from "lucide-react";
 import { eur } from "@/lib/format";
+import { PushSetup } from "./PushSetup";
 
 type Kind = "order" | "call" | "bill";
 type Status = "new" | "accepted" | "done" | "cancelled";
@@ -32,9 +33,9 @@ function beep(ctx: AudioContext | null) {
   });
 }
 
-export function VipBoard({ event, zones, tables, me, canSwitch, barOnly }: {
+export function VipBoard({ event, zones, tables, me, canSwitch, barOnly, vapidKey }: {
   event: { id: string; title: string; when: string; live: boolean; area: string; accent: string };
-  zones: Zone[]; tables: Table[]; me: string; canSwitch: boolean; barOnly?: boolean;
+  zones: Zone[]; tables: Table[]; me: string; canSwitch: boolean; barOnly?: boolean; vapidKey: string | null;
 }) {
   const [reqs, setReqs] = useState<Req[]>([]);
   const [now, setNow] = useState(() => Date.now());
@@ -82,6 +83,14 @@ export function VipBoard({ event, zones, tables, me, canSwitch, barOnly }: {
     const t = setInterval(load, 4000);
     const c = setInterval(() => setNow(Date.now()), 20000);
     return () => { clearInterval(t); clearInterval(c); };
+  }, [load]);
+
+  // Push kam an, während die App offen ist: sofort neu laden statt auf das nächste Intervall zu warten
+  useEffect(() => {
+    if (!("serviceWorker" in navigator)) return;
+    const on = (e: MessageEvent) => { if (e.data?.type === "vip-push") load(); };
+    navigator.serviceWorker.addEventListener("message", on);
+    return () => navigator.serviceWorker.removeEventListener("message", on);
   }, [load]);
 
   // Bildschirm anlassen, solange die App offen ist
@@ -198,6 +207,7 @@ export function VipBoard({ event, zones, tables, me, canSwitch, barOnly }: {
           <button key={k} role="tab" aria-selected={kind === k} className={kind === k ? "on" : ""} onClick={() => setKind(k)}>{l}</button>
         ))}
       </div>
+      <PushSetup vapidKey={vapidKey} zoneIds={mine} kinds={barOnly ? ["order"] : ["order", "call", "bill"]} />
       {!sound && <div className="notice vb-hint"><Volume2 size={16} /> Tipp: Ton oben rechts einschalten, dann klingelt es bei neuen Aufträgen.</div>}
       {err && <div className="notice bad" onClick={() => setErr(null)}>{err}</div>}
 

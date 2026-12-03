@@ -5,10 +5,17 @@ import { can } from "@/lib/staff";
 import { requireVipServe, vipOpenNow, MODE_LABEL, type VipMode, type VipTable, type VipZone } from "@/lib/vip";
 import { dateLong, time } from "@/lib/format";
 import { VipBoard } from "@/components/vip/VipBoard";
+import { PushSetup } from "@/components/vip/PushSetup";
+import { vapidKeys } from "@/lib/push";
 import "@/app/vip.css";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "VIP-App", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "VIP-App", robots: { index: false, follow: false },
+  manifest: "/vip.webmanifest",
+  appleWebApp: { capable: true, title: "VIP-App", statusBarStyle: "black-translucent" },
+  icons: { apple: "/vip-apple-touch.png" },
+};
 export const viewport: Viewport = { themeColor: "#0e0f11" };
 
 type Ev = { id: string; title: string; starts_at: string; doors_at: string | null; ends_at: string | null; status: "published"; area_id: string; vip_mode: VipMode };
@@ -31,6 +38,7 @@ export default async function VipApp({ searchParams }: { searchParams: Promise<{
     return (
       <div className="vb-pick stack">
         <div><div className="label">VIP-App</div><h1>Veranstaltung wählen</h1></div>
+        <PushSetup vapidKey={vapidKeys()?.publicKey ?? null} kinds={staff.roles.includes("bar") && !staff.roles.some((r) => r !== "bar") ? ["order"] : ["order", "call", "bill"]} />
         {events.length === 0 && (
           <div className="card pad stack">
             <p className="muted">Bei keiner Veranstaltung in deinen Bereichen ist der VIP-Service eingeschaltet.</p>
@@ -65,6 +73,7 @@ export default async function VipApp({ searchParams }: { searchParams: Promise<{
       me={staff.name || staff.email}
       barOnly={staff.roles.includes("bar") && !staff.roles.some((r) => r !== "bar")}
       canSwitch={events.length > 1}
+      vapidKey={vapidKeys()?.publicKey ?? null}
     />
   );
 }
