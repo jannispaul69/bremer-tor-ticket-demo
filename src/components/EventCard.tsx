@@ -7,7 +7,7 @@ export function EventCard({ e }: {
   return (
     <Link href={`/veranstaltung/${e.slug}`} className="ev" style={{ ["--accent" as string]: e.areas.accent }}>
       <div className="ev-img" style={(e.image_url ?? e.areas.hero_image_url) ? { backgroundImage: `url('${e.image_url ?? e.areas.hero_image_url}')` } : undefined}>
-        <span className="chip"><i className="dot" style={{ background: e.areas.accent }} />{e.areas.name}</span>
+        <span className="chip ev-chip"><i className="dot" style={{ background: e.areas.accent }} />{e.areas.name}</span>
       </div>
       <div className="ev-body">
         <div className="datebox"><b>{dayNum(e.starts_at)}</b><span>{monShort(e.starts_at)}</span></div>
@@ -19,6 +19,7 @@ export function EventCard({ e }: {
       </div>
       <div className="ev-foot">
         <span className="muted ev-cat" style={{ fontSize: ".85rem" }}>{e.category}</span>
+        <span className="ev-area"><i className="dot" style={{ background: e.areas.accent }} />{e.areas.name}</span>
         {Number.isFinite(e.from_cents) ? <b>ab {eur(e.from_cents)}</b> : <span className="chip warn">ausverkauft</span>}
       </div>
     </Link>

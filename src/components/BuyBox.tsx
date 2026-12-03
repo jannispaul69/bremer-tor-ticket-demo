@@ -102,6 +102,12 @@ export function BuyBox({ eventId, eventTitle, area, categories, addons, packages
       ) : (
         <button className="btn pri block" type="button" disabled={ticketCount === 0} onClick={() => add()}>In den Warenkorb</button>
       )}
+      {ticketCount > 0 && !conflict && (
+        <div className="buybar" role="region" aria-label="Auswahl">
+          <div className="grow"><b className="num">{eur(total)}</b><span className="dim">{ticketCount} Ticket{ticketCount === 1 ? "" : "s"}</span></div>
+          <button className="btn pri" type="button" onClick={() => add()}>In den Warenkorb</button>
+        </div>
+      )}
       <p className="dim" style={{ fontSize: ".8rem" }}>Keine Vorverkaufsgebühr. Tickets kommen sofort per E-Mail und liegen in „Mein Konto“.</p>
     </div>
   );
