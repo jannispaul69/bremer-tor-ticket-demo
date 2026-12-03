@@ -4,7 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Drawer } from "vaul";
 import {
-  CalendarDays, ChartNoAxesColumn, DoorOpen, Gift, Link2, LogOut, Menu, PartyPopper, Receipt, ScanLine, Sparkles, UsersRound, UserRoundCog, X,
+  CalendarDays, ChartNoAxesColumn, DoorOpen, Gift, Images, Link2, LogOut, Menu, PartyPopper, Receipt, ScanLine, Sparkles, UsersRound, UserRoundCog, X,
   type LucideIcon,
 } from "lucide-react";
 
@@ -17,6 +17,7 @@ const LINKS: { href: string; label: string; short?: string; Icon: LucideIcon; ro
   { href: "/admin/einlass", label: "Einlass-Auswertung", short: "Einlass", Icon: DoorOpen, roles: ["admin", "manager"] },
   { href: "/admin/gutscheine", label: "Gutscheine & Rabatte", Icon: Gift, roles: ["admin", "manager"] },
   { href: "/admin/extras", label: "Extras (Upsells)", Icon: Sparkles, roles: ["admin", "manager"] },
+  { href: "/admin/galerie", label: "Bildergalerie", Icon: Images, roles: ["admin", "manager"] },
   { href: "/admin/anfragen", label: "Anfragen Feiern", Icon: PartyPopper, roles: ["admin", "manager"] },
   { href: "/admin/tracking", label: "Tracking & Links", Icon: Link2, roles: ["admin", "manager"] },
   { href: "/admin/team", label: "Team & Bereiche", Icon: UserRoundCog, roles: ["admin"] },

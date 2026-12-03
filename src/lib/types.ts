@@ -12,6 +12,7 @@ export type EventRow = {
   category: string | null; image_url: string | null; venue: string | null; city: string | null;
   starts_at: string; doors_at: string | null; ends_at: string | null; sales_start_at: string | null; sales_end_at: string | null;
   status: "draft" | "published" | "cancelled"; min_age: number | null; max_per_order: number;
+  gallery_published?: boolean; gallery_cover_id?: string | null;
 };
 export type Category = { id: string; event_id: string; name: string; description: string | null; price_cents: number; capacity: number; sort: number; active: boolean };
 export type Addon = { id: string; area_id: string; event_id: string | null; name: string; description: string | null; price_cents: number; per_ticket: boolean; sort: number; active: boolean; capacity: number | null };
@@ -24,3 +25,14 @@ export type CartItem =
   | { type: "voucher"; area_id: string; amount_cents: number; quantity: number; label: string; unit_cents: number; recipient_name?: string; message?: string };
 
 export type Cart = { area_id: string | null; area_name: string | null; items: CartItem[] };
+
+// Bildergalerie
+export type GalleryAccess = {
+  id: string; event_id: string; area_id: string; name: string; email: string | null; token: string; active: boolean;
+  expires_at: string | null; last_used_at: string | null; created_at: string;
+};
+export type Photo = {
+  id: string; event_id: string; area_id: string; access_id: string | null; photographer: string | null; path: string; thumb_path: string | null;
+  width: number | null; height: number | null; bytes: number | null; original_name: string | null; status: "pending" | "approved" | "rejected";
+  sort: number; uploaded_at: string; reviewed_at: string | null;
+};
