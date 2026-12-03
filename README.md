@@ -39,6 +39,16 @@ Bilder werden am Handy verkleinert, hochgeladen und warten unter `/admin/galerie
 Nach „Galerie veröffentlichen“ sehen Besucher sie unter `/galerie/<veranstaltung>` (Vollbild, Wischen, Download, Teilen), verlinkt auf Veranstaltungs- und Hausseite und unter `/galerie`.
 Dateien liegen im privaten Supabase-Bucket `galerie` und werden nur ausgeliefert, wenn freigegeben (Testmodus: im Arbeitsspeicher).
 
+**Abendkasse** (`/kasse`, Tablet oder Handy): Kasse öffnen mit Wechselgeld, Veranstaltung wählen, Tickets und Extras antippen,
+kassieren **bar** (Rückgeld-Rechner), mit **Karte** am Terminal oder **online** (QR-Code: Gast zahlt per Stripe auf dem eigenen Handy und bekommt die Tickets dort).
+Optional Name/E-Mail (Tickets per Mail), Rabattcode, **Gast gleich einlassen**. Danach Tickets drucken (`/kasse/beleg/<id>`) oder per QR aufs Handy geben.
+Verkauft auch nach Ende des Online-Vorverkaufs bis Veranstaltungsende; Kontingente sind dieselben wie online. Stornos (Kassenleitung), **Kassensturz** mit Soll/Ist-Differenz
+und **Kassenbericht** (`/kasse/bericht/<id>`). Verwaltung: `/admin/kasse` (Kassenschichten je Haus, Bar/Karte/Online, Differenzen).
+Kartenterminal: `POS_TERMINAL=manuell` (Standard: beliebiges EC-/Kartenterminal, Kasse bestätigt „Zahlung erfolgreich“). Direkte Anbindung (SumUp oder Stripe Terminal) ist vorbereitet, aber offen.
+
+**Rollen & Rechte** (`src/lib/roles.ts`, Verwaltung unter `/admin/team`): Admin, Bereichsleitung, Kassenleitung, Abendkasse, Einlass. Eine Person kann mehrere Rollen haben,
+Bereiche begrenzen sie auf einzelne Häuser. Neue Rolle = ein Eintrag in `ROLES`. Testmodus-Zugänge: `kasse@bremer-tor.de` (Hudson), `kassenleitung@bremer-tor.de`, `einlass@bremer-tor.de`.
+
 **Einlass** (`/einlass`): Scanner im Handy-Browser (Kamera, BarcodeDetector bzw. jsQR), Ampel grün/gelb/rot, Name, Kategorie und Extras
 des Gastes, Zähler „drin / verkauft", manuelle Eingabe der Ticketnummer, letzten Scan rückgängig machen. Funktioniert auch mit
 Handscannern, die als Tastatur arbeiten (in das Eingabefeld scannen).
@@ -83,6 +93,8 @@ Checks: `npm run lint` (TypeScript), `npm test`, `npm run build`. Die SQL-Funkti
 - **Rechnungen** mit MwSt.-Ausweis je Firma (7 % / 19 % je Leistung) und Rechnungsnummernkreis.
 - **Impressum** steht (Bremer Tor Gefken GmbH, aus bremer-tor.de). Zu bestätigen: verantwortliche Person nach MStV und der Satz zur Verbraucherschlichtung. **Datenschutz und AGB** fehlen noch.
 - **Apple Wallet / Google Wallet**-Tickets (braucht Apple-Developer-Konto).
+- **Abendkasse und Kassengesetz (KassenSichV)**: Barverkäufe über ein elektronisches Kassensystem brauchen in Deutschland eine **zertifizierte TSE** (z. B. Cloud-TSE von fiskaly), Belegausgabe und Meldung beim Finanzamt. Vor dem echten Einsatz mit Bargeld anbinden (mit Steuerberatung klären); bis dahin nur Karte/online oder die bisherige Kasse für Bargeld.
+- **Kartenterminal** direkt anbinden (SumUp oder Stripe Terminal), damit der Betrag automatisch aufs Terminal geht.
 - **Offline-Scanner** (Einlass bei schlechtem Netz): aktuell online-Prüfung.
 - **Server-seitiges Tracking** (Meta Conversions API, TikTok Events API).
 - Bilder-Upload in der Verwaltung (aktuell Bild-URL), Schriften lokal ausliefern statt Google Fonts.

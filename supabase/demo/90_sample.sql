@@ -13,6 +13,19 @@ values ('e0000000-0000-4000-8000-000000000008','a0000000-0000-4000-8000-00000000
  'https://images.pexels.com/photos/1190298/pexels-photo-1190298.jpeg?auto=compress&cs=tinysrgb&w=1600','Waldbühne Bremen','Bremen','2027-06-26 19:00+02','2027-06-26 18:00+02','published');
 insert into ticket_categories (event_id,name,price_cents,capacity,sort) values ('e0000000-0000-4000-8000-000000000008','Stehplatz',3500,1200,1),('e0000000-0000-4000-8000-000000000008','Sitzplatz',4900,400,2);
 insert into ticket_categories (event_id,name,price_cents,capacity,sort) values ('e0000000-0000-4000-8000-000000000005','VIP-Lounge',5900,40,3);
+-- Für die Abendkasse: je eine Veranstaltung heute Abend (Datum wird beim Start der Testdatenbank berechnet)
+insert into events (id, area_id, slug, title, subtitle, description, category, image_url, venue, city, starts_at, doors_at, ends_at, status)
+select v.id::uuid, a.id, v.slug, v.title, v.sub, 'Beispielveranstaltung für die Abendkasse.', v.cat, v.img, a.name, a.city,
+       (date_trunc('day', now() at time zone 'Europe/Berlin') + interval '20 hours') at time zone 'Europe/Berlin',
+       (date_trunc('day', now() at time zone 'Europe/Berlin') + interval '19 hours') at time zone 'Europe/Berlin',
+       (date_trunc('day', now() at time zone 'Europe/Berlin') + interval '28 hours') at time zone 'Europe/Berlin', 'published'
+from (values
+  ('e0000000-0000-4000-8000-0000000000a1','hudson-eventloft','heute-abend-hudson','Hudson Night (heute)','Abendkasse-Beispiel','Party','https://images.pexels.com/photos/1190298/pexels-photo-1190298.jpeg?auto=compress&cs=tinysrgb&w=1600'),
+  ('e0000000-0000-4000-8000-0000000000a2','bremer-tor-event','heute-abend-bte','Comedy Abend (heute)','Abendkasse-Beispiel','Comedy','https://images.pexels.com/photos/2774556/pexels-photo-2774556.jpeg?auto=compress&cs=tinysrgb&w=1600')
+) as v(id, area_slug, slug, title, sub, cat, img) join areas a on a.slug = v.area_slug;
+insert into ticket_categories (event_id,name,price_cents,capacity,sort) values
+ ('e0000000-0000-4000-8000-0000000000a1','Abendkasse',2000,300,1),('e0000000-0000-4000-8000-0000000000a1','Ermäßigt',1500,100,2),('e0000000-0000-4000-8000-0000000000a1','VIP-Lounge',4900,20,3),
+ ('e0000000-0000-4000-8000-0000000000a2','Normal',2900,180,1),('e0000000-0000-4000-8000-0000000000a2','Ermäßigt',2400,40,2);
 -- Beispielverkäufe
 do $$
 declare i int; r jsonb; cats uuid[]; c uuid; src text; fn text[] := array['Lena','Jonas','Mia','Finn','Lea','Paul','Hannah','Luca','Emma','Ben','Sophie','Elias','Marie','Noah'];
