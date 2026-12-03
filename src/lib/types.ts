@@ -3,6 +3,8 @@ export type Area = {
   accent: string; logo_url: string | null; contact_email: string | null; ticket_prefix: string; active: boolean; sort: number;
   tracking: TrackingConfig;
   website_url: string | null; hero_image_url: string | null; about: string | null; address: string | null;
+  phone?: string | null; opening_hours?: string | null; spaces?: string | null; highlights?: string | null; arrival?: string | null;
+  instagram_url?: string | null; facebook_url?: string | null;
 };
 export type TrackingConfig = {
   meta_pixel_id?: string; tiktok_pixel_id?: string; ga4_id?: string; gads_id?: string; gads_label?: string; gtm_id?: string;

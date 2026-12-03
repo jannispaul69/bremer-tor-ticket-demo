@@ -110,6 +110,24 @@ export default async function Team() {
             <label className="field"><span>Akzentfarbe</span><input name="accent" defaultValue={a.accent} /></label>
           </div>
           <label className="field"><span>Logo-URL</span><input name="logo_url" defaultValue={a.logo_url ?? ""} /></label>
+          <details className="stack">
+            <summary className="label" style={{ cursor: "pointer" }}>Hausseite: Texte, Kontakt, Anfahrt</summary>
+            <div className="grid3" style={{ marginTop: 10 }}>
+              <label className="field"><span>Telefon</span><input name="phone" defaultValue={a.phone ?? ""} /></label>
+              <label className="field"><span>Adresse (für Karte und Route)</span><input name="address" defaultValue={a.address ?? ""} /></label>
+              <label className="field"><span>Website</span><input name="website_url" defaultValue={a.website_url ?? ""} /></label>
+              <label className="field"><span>Instagram-Link</span><input name="instagram_url" defaultValue={a.instagram_url ?? ""} /></label>
+              <label className="field"><span>Facebook-Link</span><input name="facebook_url" defaultValue={a.facebook_url ?? ""} /></label>
+              <label className="field"><span>Titelbild-URL</span><input name="hero_image_url" defaultValue={a.hero_image_url ?? ""} /></label>
+            </div>
+            <label className="field"><span>Über das Haus</span><textarea name="about" rows={3} defaultValue={a.about ?? ""} /></label>
+            <div className="grid2">
+              <label className="field"><span>Highlights (eine je Zeile)</span><textarea name="highlights" rows={5} defaultValue={a.highlights ?? ""} /></label>
+              <label className="field"><span>Räume (je Zeile „Name: Beschreibung“)</span><textarea name="spaces" rows={5} defaultValue={a.spaces ?? ""} /></label>
+              <label className="field"><span>Öffnungszeiten (je Zeile „Tage: Zeiten“)</span><textarea name="opening_hours" rows={4} defaultValue={a.opening_hours ?? ""} /></label>
+              <label className="field"><span>Anfahrt und Parken</span><textarea name="arrival" rows={4} defaultValue={a.arrival ?? ""} placeholder="z. B. Parkplätze direkt am Haus, Bus 201 bis Haltestelle …" /></label>
+            </div>
+          </details>
           <div className="row"><label className="check"><input type="checkbox" name="active" defaultChecked={a.active} /> im Shop sichtbar</label><button className="btn sm pri">Speichern</button></div>
         </form>
       ))}
