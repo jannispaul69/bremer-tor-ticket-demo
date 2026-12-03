@@ -1,28 +1,41 @@
 "use client";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, ShoppingBag } from "lucide-react";
-import { addToCart } from "@/lib/cart";
+import { Check, Mail, Printer, ShoppingBag, Truck } from "lucide-react";
+import { addToCart, VOUCHER_SHIPPING_CENTS } from "@/lib/cart";
 import { eur } from "@/lib/format";
+import type { VoucherDelivery } from "@/lib/types";
+import { HOUSE_NAMES, VOUCHER_DELIVERY, VOUCHER_DESIGNS, designOf } from "@/lib/voucherDesigns";
+import { VoucherCard } from "./VoucherCard";
 
 const AMOUNTS = [1000, 2500, 5000, 10000];
+const DEL_ICON = { email: Mail, print: Printer, post: Truck };
 
+/** Gutscheine gelten in allen Häusern. Verkauft (und abgerechnet) wird er über das Haus, von dessen Seite man kommt, sonst über Bremer Tor. */
 export function VoucherForm({ areas, initialSlug }: { areas: { id: string; name: string; slug: string; accent: string }[]; initialSlug?: string }) {
   const router = useRouter();
-  const [areaId, setAreaId] = useState(areas.find((a) => a.slug === initialSlug)?.id ?? areas[0]?.id);
+  const issuer = areas.find((a) => a.slug === initialSlug) ?? areas.find((a) => a.slug === "bremer-tor") ?? areas[0];
+  const [design, setDesign] = useState<string>("classic");
   const [amount, setAmount] = useState(5000);
   const [custom, setCustom] = useState("");
   const [name, setName] = useState("");
   const [msg, setMsg] = useState("");
-  const [conflict, setConflict] = useState(false);
+  const [delivery, setDelivery] = useState<VoucherDelivery>("email");
+  const [ship, setShip] = useState({ name: "", street: "", zip: "", city: "" });
   const card = useRef<HTMLDivElement>(null);
-  const area = areas.find((a) => a.id === areaId)!;
   const cents = custom ? Math.round(Number(custom.replace(",", ".")) * 100) : amount;
-  const valid = Number.isFinite(cents) && cents >= 500 && cents <= 100000;
+  const validAmount = Number.isFinite(cents) && cents >= 500 && cents <= 100000;
+  const validShip = delivery !== "post" || (ship.name.trim() && ship.street.trim() && /^\d{5}$/.test(ship.zip.trim()) && ship.city.trim());
+  const valid = validAmount && !!validShip;
+  const d = designOf(design);
 
-  const add = (replace = false) => {
-    const ok = addToCart(area.id, area.name, [{ type: "voucher", area_id: area.id, amount_cents: cents, quantity: 1, label: `Gutschein ${area.name} über ${eur(cents)}`, unit_cents: cents, recipient_name: name || undefined, message: msg || undefined }], replace);
-    if (!ok) { setConflict(true); return; }
+  const add = () => {
+    addToCart(issuer.id, "Gutscheine", [{
+      type: "voucher", area_id: issuer.id, amount_cents: cents, quantity: 1, unit_cents: cents,
+      label: `Gutschein „${d.name}“ über ${eur(cents)} · ${VOUCHER_DELIVERY[delivery].name}`,
+      recipient_name: name || undefined, message: msg || undefined, design, delivery,
+      ship_to: delivery === "post" ? { name: ship.name.trim(), street: ship.street.trim(), zip: ship.zip.trim(), city: ship.city.trim() } : undefined,
+    }]);
     router.push("/warenkorb");
   };
   // 3D-Neigung der Vorschaukarte
@@ -36,27 +49,19 @@ export function VoucherForm({ areas, initialSlug }: { areas: { id: string; name:
   const reset = () => { const el = card.current; if (!el) return; el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg"); };
 
   return (
-    <div className="vx" style={{ ["--accent" as string]: area.accent }}>
+    <div className="vx" style={{ ["--accent" as string]: d.accent }}>
       <div className="vx-preview" onPointerMove={tilt} onPointerLeave={reset}>
-        <div className="vx-card" ref={card}>
-          <div className="vx-shine" />
-          <div className="vx-top"><span className="vx-brand">{area.name}</span><span className="vx-label">Gutschein</span></div>
-          <div>
-            <div className="vx-val num">{valid ? eur(cents) : "–"}</div>
-            <div className="vx-for">{name ? `für ${name}` : "Wertgutschein"}</div>
-            {msg && <div className="vx-msg">„{msg}“</div>}
-          </div>
-          <div className="vx-bottom"><span className="mono">BTT-••••-••••</span><span>3 Jahre gültig</span></div>
-        </div>
-        <p className="dim vx-hint">Vorschau: So sieht der Gutschein aus, den ihr per E-Mail bekommt.</p>
+        <VoucherCard design={design} cents={validAmount ? cents : null} name={name} message={msg} cardRef={card} shine />
+        <p className="dim vx-hint">Gilt in allen Häusern: {HOUSE_NAMES.join(", ")}. 3 Jahre gültig, Restguthaben bleibt erhalten.</p>
       </div>
 
       <div className="vx-form card pad stack">
-        <div className="vx-step"><span>1</span>Für welches Haus?</div>
-        <div className="vx-areas" role="radiogroup" aria-label="Haus">
-          {areas.map((a) => (
-            <button key={a.id} type="button" role="radio" aria-checked={a.id === areaId} className={`vx-opt ${a.id === areaId ? "on" : ""}`} style={{ ["--c" as string]: a.accent }} onClick={() => setAreaId(a.id)}>
-              <i className="dot" style={{ background: a.accent }} />{a.name}{a.id === areaId && <Check size={16} className="vx-check" />}
+        <div className="vx-step"><span>1</span>Design wählen</div>
+        <div className="vx-designs" role="radiogroup" aria-label="Design">
+          {VOUCHER_DESIGNS.map((x) => (
+            <button key={x.id} type="button" role="radio" aria-checked={x.id === design} className={`vx-design ${x.id === design ? "on" : ""}`} onClick={() => setDesign(x.id)}>
+              <span className={`vx-swatch vd-${x.id}`} style={{ ["--accent" as string]: x.accent }}><span className="vd-deco" /></span>
+              <b>{x.name}</b>{x.id === design && <Check size={14} className="vx-check" />}
             </button>
           ))}
         </div>
@@ -67,18 +72,38 @@ export function VoucherForm({ areas, initialSlug }: { areas: { id: string; name:
           ))}
           <label className={`vx-amt vx-custom ${custom ? "on" : ""}`}><input inputMode="decimal" value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="Eigener" aria-label="Eigener Betrag in Euro" /><span>€</span></label>
         </div>
-        {custom && !valid && <p className="dim" style={{ fontSize: ".8rem" }}>Zwischen 5 und 1.000 €.</p>}
+        {custom && !validAmount && <p className="dim" style={{ fontSize: ".8rem" }}>Zwischen 5 und 1.000 €.</p>}
         <div className="vx-step"><span>3</span>Persönlich machen (optional)</div>
         <div className="grid2">
           <label className="field"><span>Für</span><input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="z. B. Anna" /></label>
           <label className="field"><span>Grußtext</span><input value={msg} maxLength={300} onChange={(e) => setMsg(e.target.value)} placeholder="Alles Gute!" /></label>
         </div>
-        {conflict ? (
-          <div className="notice stack"><span>Im Warenkorb liegt schon etwas von einem anderen Haus.</span>
-            <div className="row"><a className="btn sm" href="/warenkorb">Erst das bezahlen</a><button className="btn sm pri" type="button" onClick={() => add(true)}>Warenkorb leeren und Gutschein nehmen</button></div></div>
-        ) : (
-          <button className="btn pri vx-buy" type="button" disabled={!valid} onClick={() => add()}><ShoppingBag size={18} />{valid ? `Gutschein über ${eur(cents)} in den Warenkorb` : "Betrag wählen"}</button>
+        <div className="vx-step"><span>4</span>Wie soll er ankommen?</div>
+        <div className="vx-deliv" role="radiogroup" aria-label="Versand">
+          {(Object.keys(VOUCHER_DELIVERY) as VoucherDelivery[]).map((k) => {
+            const I = DEL_ICON[k];
+            return (
+              <button key={k} type="button" role="radio" aria-checked={k === delivery} className={`vx-del ${k === delivery ? "on" : ""}`} onClick={() => setDelivery(k)}>
+                <I size={20} /><b>{VOUCHER_DELIVERY[k].name}</b><small>{VOUCHER_DELIVERY[k].note}</small>
+                <em>{k === "post" ? `+ ${eur(VOUCHER_SHIPPING_CENTS)}` : "kostenlos"}</em>
+              </button>
+            );
+          })}
+        </div>
+        {delivery === "post" && (
+          <div className="stack" style={{ gap: 10 }}>
+            <p className="dim" style={{ fontSize: ".84rem" }}>Wohin schicken wir die Karte? Gern direkt an die beschenkte Person.</p>
+            <div className="grid2">
+              <label className="field"><span>Name *</span><input value={ship.name} maxLength={80} autoComplete="name" onChange={(e) => setShip({ ...ship, name: e.target.value })} /></label>
+              <label className="field"><span>Straße und Hausnummer *</span><input value={ship.street} maxLength={120} autoComplete="street-address" onChange={(e) => setShip({ ...ship, street: e.target.value })} /></label>
+              <label className="field"><span>PLZ *</span><input value={ship.zip} maxLength={5} inputMode="numeric" autoComplete="postal-code" onChange={(e) => setShip({ ...ship, zip: e.target.value })} /></label>
+              <label className="field"><span>Ort *</span><input value={ship.city} maxLength={80} autoComplete="address-level2" onChange={(e) => setShip({ ...ship, city: e.target.value })} /></label>
+            </div>
+          </div>
         )}
+        <button className="btn pri vx-buy" type="button" disabled={!valid} onClick={add}>
+          <ShoppingBag size={18} />{!validAmount ? "Betrag wählen" : !validShip ? "Adresse ergänzen" : `Gutschein über ${eur(cents)} in den Warenkorb`}
+        </button>
       </div>
     </div>
   );

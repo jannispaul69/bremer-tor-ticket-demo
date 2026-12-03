@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyStripeSignature } from "@/lib/payments";
-import { finalizeAndNotify } from "@/lib/orders";
-import { adminDb } from "@/lib/supabase/admin";
+import { finalizeAndNotify, releaseCheckout } from "@/lib/orders";
 
 // In Stripe als Webhook-Endpunkt eintragen: https://<domain>/api/payment/webhook/stripe
 // Ereignisse: checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.expired, checkout.session.async_payment_failed
@@ -18,7 +17,7 @@ export async function POST(req: Request) {
   if ((event.type === "checkout.session.completed" && s.payment_status === "paid") || event.type === "checkout.session.async_payment_succeeded") {
     await finalizeAndNotify(orderId, "stripe", s.payment_method_types?.[0] ?? null, s.payment_intent ?? s.id);
   } else if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
-    await adminDb().rpc("release_order", { p_order_id: orderId, p_status: "expired" });
+    await releaseCheckout(orderId, "expired");
   }
   return NextResponse.json({ ok: true });
 }

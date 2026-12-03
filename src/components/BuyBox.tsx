@@ -26,7 +26,6 @@ export function BuyBox({ eventId, eventTitle, area, categories: allCategories, a
   const regularOf = Object.fromEntries(shown.filter((x) => x.regular).map((x) => [x.cat.id, x.regular!]));
   const router = useRouter();
   const [q, setQ] = useState<Record<string, number>>({});
-  const [conflict, setConflict] = useState<string | null>(null);
   const ticketCount = categories.reduce((s, c) => s + (q[c.id] || 0), 0) + packages.reduce((s, p) => s + (q[p.id] || 0) * p.ticket_count, 0);
   const total = [...categories, ...packages, ...addons].reduce((s, x) => s + (q[x.id] || 0) * x.price_cents, 0);
   const left = maxPerOrder - ticketCount;
@@ -36,8 +35,8 @@ export function BuyBox({ eventId, eventTitle, area, categories: allCategories, a
     ...packages.filter((p) => q[p.id]).map((p) => ({ type: "package" as const, package_id: p.id, event_id: eventId, quantity: q[p.id], label: `${eventTitle} · ${p.name}`, unit_cents: p.price_cents })),
     ...addons.filter((a) => q[a.id]).map((a) => ({ type: "addon" as const, addon_id: a.id, event_id: eventId, quantity: q[a.id], label: `${a.name} · ${eventTitle}`, unit_cents: a.price_cents })),
   ];
-  const add = (replace = false) => {
-    if (!addToCart(area.id, area.name, items(), replace)) { setConflict("other"); return; }
+  const add = () => {
+    addToCart(area.id, area.name, items());
     trackNow(area.tracking, { name: "AddToCart", value_cents: total, id: eventId, items: ticketCount });
     router.push("/warenkorb");
   };
@@ -106,18 +105,8 @@ export function BuyBox({ eventId, eventTitle, area, categories: allCategories, a
       )}
 
       <div className="sumline total"><span>Summe</span><span className="num">{eur(total)}</span></div>
-      {conflict ? (
-        <div className="notice stack">
-          <span>Im Warenkorb liegen schon Tickets eines anderen Veranstalters. Jeder Veranstalter wird getrennt bezahlt.</span>
-          <div className="row">
-            <a className="btn sm" href="/warenkorb">Erst diese bezahlen</a>
-            <button className="btn sm pri" type="button" onClick={() => add(true)}>Warenkorb leeren und diese nehmen</button>
-          </div>
-        </div>
-      ) : (
-        <button className="btn pri block" type="button" disabled={ticketCount === 0} onClick={() => add()}>In den Warenkorb</button>
-      )}
-      {ticketCount > 0 && !conflict && (
+      <button className="btn pri block" type="button" disabled={ticketCount === 0} onClick={() => add()}>In den Warenkorb</button>
+      {ticketCount > 0 && (
         <div className="buybar" role="region" aria-label="Auswahl">
           <div className="grow"><b className="num">{eur(total)}</b><span className="dim">{ticketCount} Ticket{ticketCount === 1 ? "" : "s"}</span></div>
           <button className="btn pri" type="button" onClick={() => add()}>In den Warenkorb</button>

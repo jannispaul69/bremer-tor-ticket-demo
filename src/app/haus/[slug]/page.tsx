@@ -143,7 +143,7 @@ export default async function House({ params }: { params: Promise<{ slug: string
           </div>
           <div className="hh-teasers">
             <Link href={`/feiern?haus=${a.slug}`} className="hh-cta-card spot"><PartyPopper size={22} /><span><b>Feier oder Firmenevent planen</b><small>Unverbindlich anfragen, Angebot in 24 Stunden</small></span><ArrowRight size={18} /></Link>
-            <Link href={`/gutscheine?bereich=${a.slug}`} className="hh-cta-card spot"><Gift size={22} /><span><b>Gutschein verschenken</b><small>Wertgutscheine für {a.name}, sofort per E-Mail</small></span><ArrowRight size={18} /></Link>
+            <Link href={`/gutscheine?bereich=${a.slug}`} className="hh-cta-card spot"><Gift size={22} /><span><b>Gutschein verschenken</b><small>Gilt in allen vier Häusern, digital oder per Post</small></span><ArrowRight size={18} /></Link>
           </div>
         </section>
       </Reveal>
