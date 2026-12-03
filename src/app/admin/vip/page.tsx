@@ -92,7 +92,7 @@ export default async function AdminVip({ searchParams }: { searchParams: Promise
                       <Link className="btn sm" href={`/admin/vip/qr?ecke=${z.id}`}><QrCode size={15} />QR-Codes</Link>
                     </form>
                     <div className="tbl-wrap"><table>
-                      <thead><tr><th>Tisch</th><th>Plätze</th><th>Status</th><th>Code</th><th></th></tr></thead>
+                      <thead><tr><th colSpan={3}>Tisch · Plätze · aktiv</th><th>Code</th><th></th></tr></thead>
                       <tbody>
                         {zt.length === 0 && <tr><td colSpan={5} className="muted">Noch keine Tische.</td></tr>}
                         {zt.map((t) => (

@@ -2,11 +2,13 @@
 insert into auth.users(id,email) values ('22222222-2222-4222-8222-222222222222','jannis@bremer-tor.de');
 insert into staff(user_id,name,roles) values ('22222222-2222-4222-8222-222222222222','Jannis','{admin}');
 -- Beispielzugänge für die Rollen (Testmodus: Anmeldung ohne E-Mail)
-insert into auth.users(id,email) values ('22222222-2222-4222-8222-222222222223','kasse@bremer-tor.de'),('22222222-2222-4222-8222-222222222224','einlass@bremer-tor.de'),('22222222-2222-4222-8222-222222222225','kassenleitung@bremer-tor.de');
+insert into auth.users(id,email) values ('22222222-2222-4222-8222-222222222223','kasse@bremer-tor.de'),('22222222-2222-4222-8222-222222222224','einlass@bremer-tor.de'),('22222222-2222-4222-8222-222222222225','kassenleitung@bremer-tor.de'),('22222222-2222-4222-8222-222222222226','vip@bremer-tor.de'),('22222222-2222-4222-8222-222222222227','tresen@bremer-tor.de');
 insert into staff(user_id,name,roles,area_ids) values
  ('22222222-2222-4222-8222-222222222223','Kasse Hudson','{box_office}', array(select id from areas where slug='hudson-eventloft')),
  ('22222222-2222-4222-8222-222222222224','Einlass Team','{scanner}','{}'),
- ('22222222-2222-4222-8222-222222222225','Kassenleitung','{box_office_lead,scanner}','{}');
+ ('22222222-2222-4222-8222-222222222225','Kassenleitung','{box_office_lead,scanner}','{}'),
+ ('22222222-2222-4222-8222-222222222226','Sarah (VIP)','{vip_host}', array(select id from areas where slug='hudson-eventloft')),
+ ('22222222-2222-4222-8222-222222222227','Tresen Hudson','{bar}', array(select id from areas where slug='hudson-eventloft'));
 -- Waldbühne Beispiel
 insert into events (id, area_id, slug, title, subtitle, description, category, image_url, venue, city, starts_at, doors_at, status)
 values ('e0000000-0000-4000-8000-000000000008','a0000000-0000-4000-8000-000000000006','sommerkonzert-waldbuehne-2027','Sommerkonzert im Bürgerpark','Open Air unter Bäumen','Beispielveranstaltung.','Konzert',

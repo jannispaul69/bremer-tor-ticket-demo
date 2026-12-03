@@ -32,14 +32,14 @@ function beep(ctx: AudioContext | null) {
   });
 }
 
-export function VipBoard({ event, zones, tables, me, canSwitch }: {
+export function VipBoard({ event, zones, tables, me, canSwitch, barOnly }: {
   event: { id: string; title: string; when: string; live: boolean; area: string; accent: string };
-  zones: Zone[]; tables: Table[]; me: string; canSwitch: boolean;
+  zones: Zone[]; tables: Table[]; me: string; canSwitch: boolean; barOnly?: boolean;
 }) {
   const [reqs, setReqs] = useState<Req[]>([]);
   const [now, setNow] = useState(() => Date.now());
   const [mine, setMine] = useState<string[]>([]);
-  const [kind, setKind] = useState<"all" | "order" | "call">("all");
+  const [kind, setKind] = useState<"all" | "order" | "call">(barOnly ? "order" : "all");
   const [sound, setSound] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);

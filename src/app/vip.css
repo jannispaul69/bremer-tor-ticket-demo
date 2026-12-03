@@ -2,7 +2,7 @@
 
 /* Gast und Personal brauchen die Shop-Navigation nicht: volle Fläche wie eine App */
 body:has(.vg) .top, body:has(.vg) .foot, body:has(.vg) .tabbar, body:has(.vg) .consent,
-body:has(.vb) .top, body:has(.vb) .foot, body:has(.vb) .tabbar,
+body:has(.vb) .top, body:has(.vb) .foot, body:has(.vb) .tabbar, body:has(.vb) .consent, body:has(.vb-pick) .consent,
 body:has(.vb-pick) .top, body:has(.vb-pick) .foot, body:has(.vb-pick) .tabbar { display: none !important; }
 body:has(.vg) main, body:has(.vb) main, body:has(.vb-pick) main { padding: 18px 0 calc(110px + env(safe-area-inset-bottom)); }
 

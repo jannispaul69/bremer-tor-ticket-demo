@@ -1,6 +1,6 @@
 import "server-only";
 import { adminDb } from "./supabase/admin";
-import { requireStaff, type StaffCtx } from "./staff";
+import { requirePerm, type StaffCtx } from "./staff";
 import type { Area, EventRow } from "./types";
 
 // VIP-Service: Tisch-QR-Codes, Karte je Veranstaltung, Aufträge an Betreuung und Tresen.
@@ -23,10 +23,10 @@ export type VipMode = "off" | "auto" | "open";
 export const KIND_LABEL: Record<VipKind, string> = { order: "Bestellung", call: "Betreuer gerufen", bill: "Rechnung" };
 export const MODE_LABEL: Record<VipMode, string> = { off: "aus", auto: "automatisch", open: "jetzt offen" };
 
-/** Wer die VIP-App bedienen darf (Aufträge annehmen). Wird auf das neue Rechtemodell (vip.serve) umgestellt. */
-export const requireVipServe = (): Promise<StaffCtx> => requireStaff(["admin", "manager"]);
-/** Wer Ecken, Tische und Karte pflegen darf (vip.manage). */
-export const requireVipManage = (): Promise<StaffCtx> => requireStaff(["admin", "manager"]);
+/** VIP-App bedienen (Aufträge annehmen): Rollen VIP-Betreuung, Tresen, Bereichsleitung, Admin. */
+export const requireVipServe = (): Promise<StaffCtx> => requirePerm("vip.serve");
+/** Ecken, Tische, QR-Codes und Karte pflegen. */
+export const requireVipManage = (): Promise<StaffCtx> => requirePerm("vip.manage");
 
 const H = 3600e3;
 /** Läuft der VIP-Service dieser Veranstaltung gerade? auto = ab 2 Std. vor Einlass bis 3 Std. nach Ende (ohne Ende: 8 Std. nach Beginn). */

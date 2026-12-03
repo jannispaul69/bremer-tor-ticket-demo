@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { adminDb } from "@/lib/supabase/admin";
+import { can } from "@/lib/staff";
 import { requireVipServe, vipOpenNow, MODE_LABEL, type VipMode, type VipTable, type VipZone } from "@/lib/vip";
 import { dateLong, time } from "@/lib/format";
 import { VipBoard } from "@/components/vip/VipBoard";
@@ -33,7 +34,7 @@ export default async function VipApp({ searchParams }: { searchParams: Promise<{
         {events.length === 0 && (
           <div className="card pad stack">
             <p className="muted">Bei keiner Veranstaltung in deinen Bereichen ist der VIP-Service eingeschaltet.</p>
-            {staff.role !== "scanner" && <Link className="btn" href="/admin/vip" style={{ alignSelf: "flex-start" }}>VIP-Service einrichten</Link>}
+            {can(staff, "vip.manage") && <Link className="btn" href="/admin/vip" style={{ alignSelf: "flex-start" }}>VIP-Service einrichten</Link>}
           </div>
         )}
         {events.map((e) => {
@@ -62,6 +63,7 @@ export default async function VipApp({ searchParams }: { searchParams: Promise<{
       zones={((zones ?? []) as VipZone[]).map((z) => ({ id: z.id, name: z.name, note: z.note }))}
       tables={((tables ?? []) as Pick<VipTable, "id" | "zone_id" | "label">[]).map((t) => ({ id: t.id, zone_id: t.zone_id, label: t.label }))}
       me={staff.name || staff.email}
+      barOnly={staff.roles.includes("bar") && !staff.roles.some((r) => r !== "bar")}
       canSwitch={events.length > 1}
     />
   );

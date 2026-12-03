@@ -1,17 +1,15 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getStaff } from "@/lib/staff";
+import { can, getStaff } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import { staffEvent, type VipRequest } from "@/lib/vip";
 
 // VIP-App für Betreuung und Tresen: offene Aufträge einer Veranstaltung (GET) und Status ändern (POST).
-// OFFEN: Beim Umstieg auf das Rechtemodell hier "vip.serve" prüfen.
-const SERVE = ["admin", "manager"];
 
 async function guard(eventId: string) {
   const staff = await getStaff();
   if (!staff) return { error: NextResponse.json({ error: "Bitte neu anmelden." }, { status: 401 }) };
-  if (!SERVE.includes(staff.role)) return { error: NextResponse.json({ error: "Keine Berechtigung für den VIP-Service." }, { status: 403 }) };
+  if (!can(staff, "vip.serve")) return { error: NextResponse.json({ error: "Keine Berechtigung für den VIP-Service." }, { status: 403 }) };
   const ev = await staffEvent(staff, eventId);
   if (!ev) return { error: NextResponse.json({ error: "Keine Berechtigung für diese Veranstaltung." }, { status: 403 }) };
   return { staff, ev };
