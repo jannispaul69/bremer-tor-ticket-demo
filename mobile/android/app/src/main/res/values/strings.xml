@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Bremer Tor Tickets</string>
+    <string name="title_activity_main">Bremer Tor Tickets</string>
+    <string name="package_name">de.bremertor.tickets</string>
+    <string name="custom_url_scheme">de.bremertor.tickets</string>
+</resources>

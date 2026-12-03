@@ -1,0 +1,23 @@
+{
+  "name": "bremer-tor-tickets-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "iOS- und Android-App (Capacitor) für Bremer Tor Tickets – lädt den Live-Shop",
+  "scripts": {
+    "sync": "cap sync",
+    "assets": "capacitor-assets generate --iconBackgroundColor '#0e0f11' --iconBackgroundColorDark '#0e0f11' --splashBackgroundColor '#0e0f11' --splashBackgroundColorDark '#0e0f11'",
+    "android": "cap open android",
+    "ios": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.0.0"
+  }
+}
