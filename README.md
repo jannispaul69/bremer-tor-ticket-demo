@@ -34,6 +34,11 @@ Einlass-Auswertung (Quote, Kurve je 15 Minuten, No-Shows, Scan-Protokoll, Gäste
 Gutscheine & Rabattcodes · Extras je Bereich · Anfragen Feiern (Status, Zuordnung, Notiz) ·
 Tracking je Bereich (Meta, TikTok, GA4, Google Ads) und **Link-Generator mit UTM** · Team & Rollen (Admin, Bereichsleitung, nur Einlass).
 
+**Bildergalerie**: Verwaltung legt je Veranstaltung einen **Upload-Link für Fotografen** an (`/fotograf/<token>`, kein Konto nötig, gültig bis Datum, deaktivierbar).
+Bilder werden am Handy verkleinert, hochgeladen und warten unter `/admin/galerie` auf **Freigabe** (Auswahl antippen: freigeben, ablehnen, löschen, Titelbild).
+Nach „Galerie veröffentlichen“ sehen Besucher sie unter `/galerie/<veranstaltung>` (Vollbild, Wischen, Download, Teilen), verlinkt auf Veranstaltungs- und Hausseite und unter `/galerie`.
+Dateien liegen im privaten Supabase-Bucket `galerie` und werden nur ausgeliefert, wenn freigegeben (Testmodus: im Arbeitsspeicher).
+
 **Einlass** (`/einlass`): Scanner im Handy-Browser (Kamera, BarcodeDetector bzw. jsQR), Ampel grün/gelb/rot, Name, Kategorie und Extras
 des Gastes, Zähler „drin / verkauft", manuelle Eingabe der Ticketnummer, letzten Scan rückgängig machen. Funktioniert auch mit
 Handscannern, die als Tastatur arbeiten (in das Eingabefeld scannen).
