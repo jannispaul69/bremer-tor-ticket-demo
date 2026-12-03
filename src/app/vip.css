@@ -49,6 +49,8 @@ body:has(.vg) main, body:has(.vb) main, body:has(.vb-pick) main { padding: 18px 
 .vb-seg button { border: 0; background: transparent; padding: 8px 6px; border-radius: 8px; font-weight: 600; font-size: .85rem; color: var(--muted); }
 .vb-seg button.on { background: var(--surface3); color: var(--fg); }
 .vb-hint { display: flex; gap: 8px; align-items: center; }
+.vb-push { display: flex; gap: 8px 10px; align-items: center; flex-wrap: wrap; }
+.vb-push > svg { flex: none; }
 .vb-h { font-size: 1rem; display: flex; align-items: center; gap: 8px; }
 .vb-toggle { background: none; border: 0; padding: 0; font-family: var(--f-display); font-weight: 700; color: var(--muted); }
 .vb-count { font-family: var(--f-mono); font-size: .8rem; background: var(--surface3); border-radius: 999px; padding: 1px 8px; }
