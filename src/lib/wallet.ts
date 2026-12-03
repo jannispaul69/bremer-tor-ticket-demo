@@ -6,6 +6,19 @@ import { siteUrl } from "./mode";
 import { qrPayload } from "./qr";
 import { APPLE_PASS_IMAGES } from "./wallet-assets";
 import { placeText } from "./calendar";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { designAsset, ticketDesign, walletColors } from "./ticketDesigns";
+
+/** Bildstreifen des Ticket-Designs (strip.png, @2x, @3x) aus public/designs/<key>/wallet/. */
+async function designStrip(key: string | null | undefined) {
+  const dir = path.join(process.cwd(), "public", "designs", ticketDesign(key).key, "wallet");
+  const out: Record<string, Buffer> = {};
+  for (const f of ["strip.png", "strip@2x.png", "strip@3x.png"]) {
+    try { out[f] = await readFile(path.join(dir, f)); } catch { /* ohne Streifen geht es auch */ }
+  }
+  return out;
+}
 
 /**
  * Tickets für Apple Wallet (.pkpass) und Google Wallet („Speichern“-Link mit signiertem JWT).
@@ -42,7 +55,7 @@ export const googleReady = () => !!googleAccount();
 export type WalletTicket = {
   ticket_no: string; holder_name: string; status: string; category: string; price_cents: number; addon_names: string[];
   order_id: string; order_no: string; access_token: string;
-  event: { id: string; title: string; slug: string; starts_at: string; doors_at: string | null; ends_at: string | null; venue: string | null; city: string | null };
+  event: { id: string; title: string; slug: string; starts_at: string; doors_at: string | null; ends_at: string | null; venue: string | null; city: string | null; ticket_design?: string | null };
   area: { name: string; accent: string; legal_entity: string | null; address: string | null; contact_email: string | null };
 };
 
@@ -50,7 +63,7 @@ export type WalletTicket = {
 export async function loadWalletTicket(ticketNo: string, orderId: string | null, token: string | null): Promise<WalletTicket | null> {
   if (!orderId || !token || !/^[0-9a-f-]{36}$/.test(orderId) || !/^[A-Z0-9-]{4,40}$/.test(ticketNo)) return null;
   const { data } = await adminDb().from("tickets")
-    .select("ticket_no, holder_name, status, price_cents, addon_names, events(id, title, slug, starts_at, doors_at, ends_at, venue, city), ticket_categories(name), orders!inner(id, order_no, access_token, status, areas(name, accent, legal_entity, address, contact_email))")
+    .select("ticket_no, holder_name, status, price_cents, addon_names, events(id, title, slug, starts_at, doors_at, ends_at, venue, city, ticket_design), ticket_categories(name), orders!inner(id, order_no, access_token, status, areas(name, accent, legal_entity, address, contact_email))")
     .eq("ticket_no", ticketNo).eq("orders.id", orderId).maybeSingle();
   const r = data as unknown as {
     ticket_no: string; holder_name: string; status: string; price_cents: number; addon_names: string[] | null;
@@ -73,6 +86,7 @@ const ticketUrl = (t: WalletTicket) => `${siteUrl()}/bestellung/${t.order_id}?t=
 
 // ---------------------------------------------------------------- Apple Wallet
 export async function applePass(t: WalletTicket): Promise<Buffer> {
+  const colors = walletColors(t.event.ticket_design);
   const passJson = {
     formatVersion: 1,
     passTypeIdentifier: process.env.APPLE_WALLET_PASS_TYPE_ID,
@@ -80,9 +94,9 @@ export async function applePass(t: WalletTicket): Promise<Buffer> {
     organizationName: t.area.legal_entity ?? t.area.name,
     description: `Ticket ${t.event.title}`,
     serialNumber: t.ticket_no,
-    foregroundColor: "rgb(236, 237, 239)",
-    backgroundColor: "rgb(20, 21, 24)",
-    labelColor: "rgb(155, 161, 168)",
+    foregroundColor: colors.foregroundColor,
+    backgroundColor: colors.backgroundColor,
+    labelColor: colors.labelColor,
     relevantDate: t.event.doors_at ?? t.event.starts_at,
     expirationDate: new Date(new Date(t.event.ends_at ?? t.event.starts_at).getTime() + 12 * 3600e3).toISOString(),
     voided: t.status !== "valid",
@@ -112,6 +126,7 @@ export async function applePass(t: WalletTicket): Promise<Buffer> {
   };
   const files: Record<string, Buffer> = { "pass.json": Buffer.from(JSON.stringify(passJson)) };
   for (const [name, b64] of Object.entries(APPLE_PASS_IMAGES)) files[name] = Buffer.from(b64, "base64");
+  Object.assign(files, await designStrip(t.event.ticket_design));
   const pass = new PKPass(files, {
     wwdr: pem(process.env.APPLE_WALLET_WWDR),
     signerCert: pem(process.env.APPLE_WALLET_CERT),
@@ -135,7 +150,8 @@ export function googleObjects(t: WalletTicket, issuer: string) {
     venue: { name: loc(t.event.venue ?? t.area.name), address: loc(place(t) || t.area.name) },
     dateTime: { start: t.event.starts_at, ...(t.event.doors_at ? { doorsOpen: t.event.doors_at } : {}), ...(t.event.ends_at ? { end: t.event.ends_at } : {}) },
     logo: { sourceUri: { uri: `${siteUrl()}/wallet/logo-google.png` }, contentDescription: loc("Bremer Tor Tickets") },
-    hexBackgroundColor: "#141518",
+    hexBackgroundColor: walletColors(t.event.ticket_design).hex,
+    heroImage: { sourceUri: { uri: `${siteUrl()}${designAsset(t.event.ticket_design, "wallet/hero.png")}` }, contentDescription: loc(t.event.title) },
     homepageUri: { uri: `${siteUrl()}/veranstaltung/${t.event.slug}`, description: "Infos zur Veranstaltung" },
   };
   const obj = {
@@ -146,7 +162,7 @@ export function googleObjects(t: WalletTicket, issuer: string) {
     ticketNumber: t.ticket_no,
     ticketType: loc(t.category),
     barcode: { type: "QR_CODE", value: qrPayload(t.ticket_no), alternateText: t.ticket_no },
-    hexBackgroundColor: "#141518",
+    hexBackgroundColor: walletColors(t.event.ticket_design).hex,
     linksModuleData: { uris: [{ uri: ticketUrl(t), description: "Ticket im Browser öffnen" }] },
     textModulesData: [
       { header: "Bestellung", body: t.order_no },

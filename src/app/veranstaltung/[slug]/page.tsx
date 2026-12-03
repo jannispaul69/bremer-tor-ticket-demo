@@ -1,3 +1,4 @@
+import { designAsset, eventImage } from "@/lib/ticketDesigns";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!isConfigured()) return {};
   const d = await getEventPage((await params).slug);
   if (!d) return {};
-  return { title: d.event.title, description: d.event.subtitle ?? d.event.description ?? undefined, openGraph: { images: d.event.image_url ? [d.event.image_url] : [] } };
+  return { title: d.event.title, description: d.event.subtitle ?? d.event.description ?? undefined, openGraph: { images: [d.event.image_url ?? designAsset(d.event.ticket_design, "social.jpg")] } };
 }
 
 export default async function EventPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ warteliste?: string }> }) {
@@ -61,7 +62,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
         offers: d.categories.map((c) => ({ "@type": "Offer", name: c.name, price: (c.price_cents / 100).toFixed(2), priceCurrency: "EUR", availability: (d.availability[c.id] ?? 0) > 0 ? "https://schema.org/InStock" : "https://schema.org/SoldOut" })),
       }).replace(/</g, "\\u003c") }} />
       <Tracking config={area.tracking} events={[{ name: "PageView" }, { name: "ViewContent", id: e.id }]} />
-      {(e.image_url ?? area.hero_image_url) && <div className="ev-hero" style={{ backgroundImage: `url('${e.image_url ?? area.hero_image_url}')` }} />}
+      <div className="ev-hero" style={{ backgroundImage: `url('${eventImage(e)}')` }} />
       <div className="detail">
         <div className="stack lg">
           <div className="stack" style={{ gap: 6 }}>

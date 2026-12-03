@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { qrPayload } from "@/lib/qr";
 import { appleReady, googleReady, loadWalletTicket, passDate, passTime, walletHref } from "@/lib/wallet";
 import "@/app/engage.css";
+import { designAsset, ticketDesign } from "@/lib/ticketDesigns";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Wallet-Ticket", robots: { index: false } };
@@ -23,13 +24,15 @@ export default async function WalletPreview({ params, searchParams }: { params: 
     <div className="stack lg wl-page">
       <Link href={back} className="row dim" style={{ gap: 6, textDecoration: "none" }}><ArrowLeft size={16} />Zurück zu den Tickets</Link>
       <div className="wl-grid">
-        <div className={`wl-pass ${kind}`} style={{ ["--accent" as string]: t.area.accent }}>
+        <div className={`wl-pass ${kind}`} style={{ ["--accent" as string]: ticketDesign(t.event.ticket_design).accent, background: ticketDesign(t.event.ticket_design).background }}>
           <div className="wl-top">
             <span className="wl-logo">BTT</span>
             <span className="grow">{kind === "google" ? t.area.name : "Bremer Tor Tickets"}</span>
             <span className="wl-date"><small>Datum</small>{passDate(t.event.starts_at)}</span>
           </div>
-          <div className="wl-primary"><small>{t.area.name}</small><b>{t.event.title}</b></div>
+          {kind === "apple"
+            ? <div className="wl-strip" style={{ backgroundImage: `url('${designAsset(t.event.ticket_design, "wallet/strip@3x.png")}')` }}><div className="wl-primary"><small>{t.area.name}</small><b>{t.event.title}</b></div></div>
+            : <div className="wl-primary"><small>{t.area.name}</small><b>{t.event.title}</b></div>}
           <div className="wl-fields">
             <div><small>Beginn</small>{passTime(t.event.starts_at)} Uhr</div>
             {t.event.doors_at && <div><small>Einlass</small>{passTime(t.event.doors_at)} Uhr</div>}
@@ -43,6 +46,7 @@ export default async function WalletPreview({ params, searchParams }: { params: 
             {t.status === "valid" ? <div className="qrbox" dangerouslySetInnerHTML={{ __html: svg }} /> : <span className="chip bad">storniert</span>}
             <span className="mono">{t.ticket_no}</span>
           </div>
+          {kind === "google" && <img className="wl-hero" src={designAsset(t.event.ticket_design, "wallet/hero.webp")} alt="" />}
         </div>
         <div className="stack">
           <span className="chip warn" style={{ alignSelf: "flex-start" }}>{ready ? "Wallet bereit" : "Vorschau (Testversion)"}</span>

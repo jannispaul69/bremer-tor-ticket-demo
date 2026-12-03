@@ -16,7 +16,7 @@ export default async function Beleg({ params }: { params: Promise<{ id: string }
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const { data } = await adminDb().from("orders")
-    .select("*, areas(name, accent, logo_url, contact_email, legal_entity), customers(email, first_name, last_name), order_items(*), tickets(*, events(title, slug, starts_at, doors_at, venue, city), ticket_categories(name)), vouchers!vouchers_order_fk(code, initial_cents, balance_cents, status, recipient_name, message, expires_at)")
+    .select("*, areas(name, accent, logo_url, contact_email, legal_entity), customers(email, first_name, last_name), order_items(*), tickets(*, events(title, slug, starts_at, doors_at, venue, city, ticket_design), ticket_categories(name)), vouchers!vouchers_order_fk(code, initial_cents, balance_cents, status, recipient_name, message, expires_at)")
     .eq("id", id).maybeSingle();
   const o = data as (OrderView & { shift_id: string | null; cash_given_cents: number | null }) | null;
   if (!o || !o.shift_id || !canArea(staff, o.area_id)) notFound();

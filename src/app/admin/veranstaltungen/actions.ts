@@ -6,6 +6,7 @@ import { canArea, requirePerm } from "@/lib/staff";
 import { centsFromInput, fromLocalInput, slugify } from "@/lib/format";
 import { processWaitlist, waitlistMail } from "@/lib/waitlist";
 import { sendMail } from "@/lib/email";
+import { ticketDesign } from "@/lib/ticketDesigns";
 
 async function eventGuard(eventId: string) {
   const staff = await requirePerm("events");
@@ -22,6 +23,7 @@ function eventFields(f: FormData) {
     ends_at: fromLocalInput(s("ends_at")), sales_start_at: fromLocalInput(s("sales_start_at")), sales_end_at: fromLocalInput(s("sales_end_at")),
     min_age: Number(s("min_age")) || null, max_per_order: Number(s("max_per_order")) || 10,
     remind_hours: Math.min(168, Math.max(0, Number(s("remind_hours") ?? 24) || 0)),
+    ticket_design: ticketDesign(s("ticket_design")).key,
   };
 }
 

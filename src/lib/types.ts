@@ -15,6 +15,7 @@ export type EventRow = {
   starts_at: string; doors_at: string | null; ends_at: string | null; sales_start_at: string | null; sales_end_at: string | null;
   status: "draft" | "published" | "cancelled"; min_age: number | null; max_per_order: number;
   table_booking?: boolean;
+  ticket_design?: string;
   gallery_published?: boolean; gallery_cover_id?: string | null;
 };
 export type Category = {

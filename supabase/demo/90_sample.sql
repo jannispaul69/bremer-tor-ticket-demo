@@ -209,3 +209,11 @@ end $$;
 insert into table_reservations (event_id, area_id, table_id, name, phone, guests, min_spend_cents, deposit_cents, status, source, internal_note, confirmed_at)
 select 'e0000000-0000-4000-8000-000000000005', area_id, id, 'Firma Nordlicht GmbH', '+49 421 555123', 5, 30000, 0, 'confirmed', 'manual', 'telefonisch, zahlt vor Ort', now()
   from vip_tables where token = 'demo-hudson-04';
+
+-- Ticket-Designs der Beispiel-Events (wie in 20261203001000_ticket_design.sql)
+update public.events e set ticket_design = case
+    when a.slug = 'waldbuehne-bremen' then 'openair'
+    when e.category = 'Party' then 'party'
+    when e.category in ('Essen & Genuss', 'Feiertage') then 'premium'
+    else 'live' end
+  from public.areas a where a.id = e.area_id;

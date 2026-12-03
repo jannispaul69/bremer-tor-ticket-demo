@@ -68,7 +68,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
   const cid = me.customer?.id ?? "00000000-0000-0000-0000-000000000000";
   const [{ data: orders }, { data: tickets }, { data: vouchers }] = await Promise.all([
     db.from("orders").select("id, order_no, status, total_cents, paid_at, created_at, access_token, areas(name)").eq("customer_id", cid).order("created_at", { ascending: false }),
-    db.from("tickets").select("*, events(title, slug, starts_at, doors_at, venue, city), ticket_categories(name), orders!inner(id, access_token, customer_id, areas(name, accent))").eq("orders.customer_id", cid).eq("status", "valid"),
+    db.from("tickets").select("*, events(title, slug, starts_at, doors_at, venue, city, ticket_design), ticket_categories(name), orders!inner(id, access_token, customer_id, areas(name, accent))").eq("orders.customer_id", cid).eq("status", "valid"),
     db.from("vouchers").select("code, initial_cents, balance_cents, status, expires_at, areas(name), orders!vouchers_order_fk!inner(customer_id)").eq("orders.customer_id", cid).neq("status", "pending"),
   ]);
   type T = TicketView & { orders: { id: string; access_token: string; areas: { name: string; accent: string } } };
