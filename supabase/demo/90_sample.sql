@@ -28,6 +28,16 @@ from (values
 insert into ticket_categories (event_id,name,price_cents,capacity,sort) values
  ('e0000000-0000-4000-8000-0000000000a1','Abendkasse',2000,300,1),('e0000000-0000-4000-8000-0000000000a1','Ermäßigt',1500,100,2),('e0000000-0000-4000-8000-0000000000a1','VIP-Lounge',4900,20,3),
  ('e0000000-0000-4000-8000-0000000000a2','Normal',2900,180,1),('e0000000-0000-4000-8000-0000000000a2','Ermäßigt',2400,40,2);
+-- Early Bird: X-Mas Loft Party, die ersten 110 Tickets oder bis 12 Tage nach Start der Testdatenbank (zählt ins reguläre Kontingent)
+update ticket_categories set capacity = 400 where event_id = 'e0000000-0000-4000-8000-000000000005' and name = 'Regulär';
+update ticket_categories set name = 'Early Bird', sale_ends_at = date_trunc('hour', now()) + interval '12 days',
+       early_bird_for = (select id from ticket_categories where event_id = 'e0000000-0000-4000-8000-000000000005' and name = 'Regulär'),
+       description = 'Die ersten 110 Tickets zum Vorteilspreis'
+ where event_id = 'e0000000-0000-4000-8000-000000000005' and name = 'Early Bird';
+-- Silvester: Early Bird nur zeitbasiert (bis 7 Tage nach Start der Testdatenbank) für „Ab 22 Uhr“
+insert into ticket_categories (event_id, name, description, price_cents, capacity, sort, sale_ends_at, early_bird_for)
+select event_id, 'Early Bird · ' || name, 'Vorteilspreis für Schnellentschlossene', 5490, capacity, sort, date_trunc('hour', now()) + interval '7 days', id
+  from ticket_categories where event_id = 'e0000000-0000-4000-8000-000000000001' and name = 'Ab 22 Uhr inkl. Getränke';
 -- Beispielverkäufe
 do $$
 declare i int; r jsonb; cats uuid[]; c uuid; src text; fn text[] := array['Lena','Jonas','Mia','Finn','Lea','Paul','Hannah','Luca','Emma','Ben','Sophie','Elias','Marie','Noah'];
@@ -165,3 +175,37 @@ from generate_series(1, 64) g;
 insert into newsletter_campaigns (area_id, subject, body, recipients, created_by_name, created_at, sent_at)
 select id, 'Die nächsten Partys im Hudson', 'Beispiel-Aussendung aus der Testversion.', 18, 'Jannis', now() - interval '6 days', now() - interval '6 days'
 from areas where slug = 'hudson-eventloft';
+
+-- Warteliste: Kohlfahrt ist ausverkauft, fünf Personen warten
+update ticket_categories set capacity = greatest(category_taken(id), 1) where event_id = 'e0000000-0000-4000-8000-000000000004';
+insert into waitlist (event_id, area_id, email, name, quantity, created_at) values
+ ('e0000000-0000-4000-8000-000000000004','a0000000-0000-4000-8000-000000000001','warte1@beispiel-mail.de','Lena Kruse',2, now() - interval '3 days'),
+ ('e0000000-0000-4000-8000-000000000004','a0000000-0000-4000-8000-000000000001','warte2@beispiel-mail.de','Jonas Timm',4, now() - interval '2 days'),
+ ('e0000000-0000-4000-8000-000000000004','a0000000-0000-4000-8000-000000000001','warte3@beispiel-mail.de','Mia Becker',1, now() - interval '30 hours'),
+ ('e0000000-0000-4000-8000-000000000004','a0000000-0000-4000-8000-000000000001','warte4@beispiel-mail.de','Finn Lange',2, now() - interval '5 hours'),
+ ('e0000000-0000-4000-8000-000000000004','a0000000-0000-4000-8000-000000000001','warte5@beispiel-mail.de','Hannah Rohde',3, now() - interval '1 hour');
+
+-- Tischreservierung: Hudson (X-Mas Loft Party) und Bremer Tor Event (X-Mas Party)
+update vip_tables set min_spend_cents = 30000, deposit_cents = 10000, description = 'Lounge-Sofa mit Blick auf die Tanzfläche'
+ where zone_id = 'd1000000-0000-4000-8000-000000000001';
+update vip_tables set min_spend_cents = 50000, deposit_cents = 15000, description = 'Großer Tisch an der Fensterfront, Blick auf den Hafen'
+ where zone_id = 'd1000000-0000-4000-8000-000000000002';
+update vip_tables set min_spend_cents = 25000, deposit_cents = 5000 where zone_id = 'd1000000-0000-4000-8000-000000000003';
+update events set table_booking = true where id in ('e0000000-0000-4000-8000-000000000005','e0000000-0000-4000-8000-000000000003');
+-- Tisch 1 bei der X-Mas Party nur auf Anfrage (nicht online buchbar)
+insert into event_table_offers (event_id, table_id, min_spend_cents, deposit_cents, active)
+select 'e0000000-0000-4000-8000-000000000003', id, 25000, 5000, false from vip_tables where token = 'demo-bte-01';
+do $$
+declare r jsonb;
+begin
+  r := create_table_order(jsonb_build_object('event_id','e0000000-0000-4000-8000-000000000005','table_id',(select id from vip_tables where token='demo-hudson-02'),
+        'guests',6,'note','Geburtstag, bitte Wunderkerze um Mitternacht',
+        'customer',jsonb_build_object('email','tisch1@beispiel-mail.de','first_name','Paul','last_name','Ehlers','phone','+49 160 1112233')));
+  perform finalize_order((r->>'order_id')::uuid,'test','PayPal','x');
+  r := create_table_order(jsonb_build_object('event_id','e0000000-0000-4000-8000-000000000005','table_id',(select id from vip_tables where token='demo-hudson-07'),
+        'guests',8,'customer',jsonb_build_object('email','tisch2@beispiel-mail.de','first_name','Marie','last_name','Wagner')));
+  perform finalize_order((r->>'order_id')::uuid,'test','Kreditkarte','x');
+end $$;
+insert into table_reservations (event_id, area_id, table_id, name, phone, guests, min_spend_cents, deposit_cents, status, source, internal_note, confirmed_at)
+select 'e0000000-0000-4000-8000-000000000005', area_id, id, 'Firma Nordlicht GmbH', '+49 421 555123', 5, 30000, 0, 'confirmed', 'manual', 'telefonisch, zahlt vor Ort', now()
+  from vip_tables where token = 'demo-hudson-04';

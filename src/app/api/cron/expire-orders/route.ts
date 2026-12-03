@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminDb } from "@/lib/supabase/admin";
+import { processWaitlist } from "@/lib/waitlist";
 
 // Gibt nicht bezahlte Reservierungen frei (Gutscheinguthaben zurück). Vercel Cron ruft das mit CRON_SECRET auf.
 export async function GET(req: Request) {
@@ -8,5 +9,7 @@ export async function GET(req: Request) {
   }
   const { data, error } = await adminDb().rpc("expire_orders");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ released: data });
+  // Freigewordene Plätze an die Warteliste geben
+  const waitlist = await processWaitlist(null);
+  return NextResponse.json({ released: data, waitlist });
 }

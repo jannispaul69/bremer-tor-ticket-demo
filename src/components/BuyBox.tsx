@@ -2,9 +2,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { addToCart } from "@/lib/cart";
-import { eur } from "@/lib/format";
-import type { Addon, Area, Category, CartItem, Package } from "@/lib/types";
+import { dateLong, eur, time } from "@/lib/format";
+import type { Addon, Area, Category, CartItem, CategoryOffer, Package } from "@/lib/types";
 import { trackNow } from "./Tracking";
+import { visibleCategories } from "@/lib/earlybird";
 
 function Stepper({ value, max, onChange, label }: { value: number; max: number; onChange: (n: number) => void; label: string }) {
   return (
@@ -16,10 +17,13 @@ function Stepper({ value, max, onChange, label }: { value: number; max: number; 
   );
 }
 
-export function BuyBox({ eventId, eventTitle, area, categories, addons, packages, availability, maxPerOrder }: {
+export function BuyBox({ eventId, eventTitle, area, categories: allCategories, addons, packages, availability, offers, maxPerOrder }: {
   eventId: string; eventTitle: string; area: Area; categories: Category[]; addons: Addon[]; packages: Package[];
-  availability: Record<string, number>; maxPerOrder: number;
+  availability: Record<string, number>; offers?: Record<string, CategoryOffer>; maxPerOrder: number;
 }) {
+  const shown = visibleCategories(allCategories, offers);
+  const categories = shown.map((x) => x.cat);
+  const regularOf = Object.fromEntries(shown.filter((x) => x.regular).map((x) => [x.cat.id, x.regular!]));
   const router = useRouter();
   const [q, setQ] = useState<Record<string, number>>({});
   const ticketCount = categories.reduce((s, c) => s + (q[c.id] || 0), 0) + packages.reduce((s, p) => s + (q[p.id] || 0) * p.ticket_count, 0);
@@ -27,7 +31,7 @@ export function BuyBox({ eventId, eventTitle, area, categories, addons, packages
   const left = maxPerOrder - ticketCount;
 
   const items = (): CartItem[] => [
-    ...categories.filter((c) => q[c.id]).map((c) => ({ type: "ticket" as const, category_id: c.id, event_id: eventId, quantity: q[c.id], label: `${eventTitle} · ${c.name}`, unit_cents: c.price_cents })),
+    ...categories.filter((c) => q[c.id]).map((c) => ({ type: "ticket" as const, category_id: c.id, event_id: eventId, quantity: q[c.id], label: `${eventTitle} · ${regularOf[c.id] ? `${regularOf[c.id].name} (Early Bird)` : c.name}`, unit_cents: c.price_cents })),
     ...packages.filter((p) => q[p.id]).map((p) => ({ type: "package" as const, package_id: p.id, event_id: eventId, quantity: q[p.id], label: `${eventTitle} · ${p.name}`, unit_cents: p.price_cents })),
     ...addons.filter((a) => q[a.id]).map((a) => ({ type: "addon" as const, addon_id: a.id, event_id: eventId, quantity: q[a.id], label: `${a.name} · ${eventTitle}`, unit_cents: a.price_cents })),
   ];
@@ -47,12 +51,23 @@ export function BuyBox({ eventId, eventTitle, area, categories, addons, packages
           return (
             <div className="prod" key={c.id}>
               <div className="grow">
-                <b>{c.name}</b>
+                <b>{regularOf[c.id] ? regularOf[c.id].name : c.name}</b>
                 {c.description && <div className="muted" style={{ fontSize: ".85rem" }}>{c.description}</div>}
                 <div className="row" style={{ gap: 8, marginTop: 2 }}>
                   <span>{eur(c.price_cents)}</span>
-                  {avail === 0 ? <span className="chip bad">ausverkauft</span> : avail <= 20 ? <span className="chip warn">nur noch {avail}</span> : null}
+                  {regularOf[c.id] && regularOf[c.id].price_cents > c.price_cents && <s className="dim">{eur(regularOf[c.id].price_cents)}</s>}
+                  {regularOf[c.id] && <span className="chip eb">Early Bird</span>}
+                  {offers?.[c.id]?.state === "soon" && c.sale_starts_at ? <span className="chip">ab {dateLong(c.sale_starts_at)}, {time(c.sale_starts_at)} Uhr</span>
+                    : offers?.[c.id]?.state === "ended" ? <span className="chip">Verkauf beendet</span>
+                    : avail === 0 ? <span className="chip bad">ausverkauft</span> : avail <= 20 ? <span className="chip warn">nur noch {avail}</span> : null}
                 </div>
+                {regularOf[c.id] && (
+                  <div className="dim" style={{ fontSize: ".8rem", marginTop: 2 }}>
+                    {[c.sale_ends_at ? `bis ${dateLong(c.sale_ends_at)}, ${time(c.sale_ends_at)} Uhr` : null,
+                      avail <= 50 && c.capacity < regularOf[c.id].capacity ? `nur noch ${avail} zum Early-Bird-Preis` : !c.sale_ends_at ? "solange der Vorrat reicht" : null,
+                      `danach ${eur(regularOf[c.id].price_cents)}`].filter(Boolean).join(" · ")}
+                  </div>
+                )}
               </div>
               <Stepper label={c.name} value={q[c.id] || 0} max={max} onChange={(n) => setQ({ ...q, [c.id]: n })} />
             </div>
