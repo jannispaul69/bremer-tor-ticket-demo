@@ -53,6 +53,7 @@ Bereiche begrenzen sie auf einzelne Häuser. Neue Rolle = ein Eintrag in `ROLES`
 Je Veranstaltung: Service aus / automatisch (2 Std. vor Einlass bis 3 Std. nach Ende) / jetzt offen, eigene Karte (Kategorie, Preis, optional nur für bestimmte Ecken; Beispielkarte oder Karte einer anderen Veranstaltung übernehmen) und Auswertung (Bestellwert, Rufe, Reaktionszeit, Renner).
 Gäste scannen den Code ohne App und Konto: bestellen, Betreuer rufen, Rechnung anfordern, Status live sehen. Bezahlt wird vor Ort beim Betreuer.
 Die **VIP-App** (`/vip`, Rollen *VIP-Betreuung* und *Tresen*) zeigt Aufträge live mit Ecke, Tisch, Inhalt und Wartezeit: übernehmen, servieren, zurückgeben, stornieren; Filter nach Ecke und Art, Ton und Vibration bei neuen Aufträgen, Bildschirm bleibt an.
+**Push-Nachrichten** (Web Push): In der VIP-App „Push einschalten“, dann kommen neue Aufträge auch bei gesperrtem Handy (Android: Chrome; iPhone ab iOS 16.4: VIP-App über Teilen > Zum Home-Bildschirm installieren und von dort öffnen). Gefiltert nach gewählten Ecken, Tresen nur Bestellungen. Produktiv `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY` setzen (`npx web-push generate-vapid-keys`), sonst gilt ein Testschlüssel nur im Testmodus.
 
 **Einlass** (`/einlass`): Scanner im Handy-Browser (Kamera, BarcodeDetector bzw. jsQR), Ampel grün/gelb/rot, Name, Kategorie und Extras
 des Gastes, Zähler „drin / verkauft", manuelle Eingabe der Ticketnummer, letzten Scan rückgängig machen. Funktioniert auch mit
