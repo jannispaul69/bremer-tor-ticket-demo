@@ -2,13 +2,34 @@ import "server-only";
 import { adminDb } from "./supabase/admin";
 import { orderConfirmationMail, sendMail } from "./email";
 
-/** Zahlung verbuchen, Tickets ausstellen und Bestätigung senden. Mehrfacher Aufruf ist unschädlich. */
+/** Weitere offene Bestellungen desselben Einkaufs (Warenkorb mit mehreren Häusern, eine Zahlung). */
+export async function checkoutSiblings(orderId: string) {
+  const db = adminDb();
+  const { data: o } = await db.from("orders").select("checkout_id").eq("id", orderId).maybeSingle();
+  if (!o?.checkout_id) return [] as { id: string; status: string; total_cents: number }[];
+  const { data } = await db.from("orders").select("id, status, total_cents").eq("checkout_id", o.checkout_id).neq("id", orderId);
+  return (data ?? []) as { id: string; status: string; total_cents: number }[];
+}
+
+/** Zahlung verbuchen, Tickets ausstellen und Bestätigung senden, für alle Bestellungen des Einkaufs. Mehrfacher Aufruf ist unschädlich. */
 export async function finalizeAndNotify(orderId: string, provider: string, method: string | null, ref: string | null) {
   const db = adminDb();
-  const { data, error } = await db.rpc("finalize_order", { p_order_id: orderId, p_provider: provider, p_method: method, p_ref: ref });
-  if (error) throw error;
-  if (!(data as { already?: boolean })?.already) await sendConfirmation(orderId);
-  return data;
+  const ids = [orderId, ...(await checkoutSiblings(orderId)).filter((s) => s.status === "pending" || s.status === "expired").map((s) => s.id)];
+  let first: unknown = null;
+  for (const id of ids) {
+    const { data, error } = await db.rpc("finalize_order", { p_order_id: id, p_provider: provider, p_method: method, p_ref: ref });
+    if (error) throw error;
+    if (id === orderId) first = data;
+    if (!(data as { already?: boolean })?.already) await sendConfirmation(id);
+  }
+  return first;
+}
+
+/** Offene Bestellungen eines Einkaufs freigeben (Abbruch oder Ablauf der Zahlung). */
+export async function releaseCheckout(orderId: string, status: "cancelled" | "expired") {
+  const db = adminDb();
+  const ids = [orderId, ...(await checkoutSiblings(orderId)).filter((s) => s.status === "pending").map((s) => s.id)];
+  for (const id of ids) await db.rpc("release_order", { p_order_id: id, p_status: status });
 }
 
 /** Bestätigung mit Ticket-Link senden. `to` überschreibt die Empfängeradresse (z. B. neue Adresse aus der Verwaltung). */
@@ -40,7 +61,7 @@ export async function loadOrderForToken(orderId: string, token: string | undefin
   if (!token || !/^[0-9a-f-]{36}$/.test(orderId)) return null;
   const db = adminDb();
   const { data } = await db.from("orders")
-    .select("*, areas(name, accent, logo_url, contact_email, legal_entity), customers(email, first_name, last_name), order_items(*), tickets(*, events(title, slug, starts_at, doors_at, venue, city), ticket_categories(name)), vouchers!vouchers_order_fk(code, initial_cents, balance_cents, status, recipient_name, message, expires_at)")
+    .select("*, areas(name, accent, logo_url, contact_email, legal_entity), customers(email, first_name, last_name), order_items(*), tickets(*, events(title, slug, starts_at, doors_at, venue, city), ticket_categories(name)), vouchers!vouchers_order_fk(code, initial_cents, balance_cents, status, recipient_name, message, expires_at, design, delivery, ship_to, shipped_at)")
     .eq("id", orderId).maybeSingle();
   if (!data || data.access_token !== token) return null;
   return data as OrderView;
@@ -58,5 +79,7 @@ export type OrderView = {
   customers: { email: string; first_name: string | null; last_name: string | null };
   order_items: { id: string; kind: string; name: string; quantity: number; unit_price_cents: number; total_cents: number }[];
   tickets: TicketView[];
-  vouchers: { code: string; initial_cents: number; balance_cents: number; status: string; recipient_name: string | null; message: string | null; expires_at: string | null }[];
+  vouchers: { code: string; initial_cents: number; balance_cents: number; status: string; recipient_name: string | null; message: string | null; expires_at: string | null;
+    design: string; delivery: "email" | "print" | "post"; ship_to: { name: string; street: string; zip: string; city: string } | null; shipped_at: string | null }[];
+  checkout_id: string | null;
 };

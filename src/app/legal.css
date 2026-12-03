@@ -1,0 +1,10 @@
+.legal { max-width: 74ch; }
+.legal h1 { margin-bottom: 4px; }
+.legal h2 { font-size: 1.2rem; margin-top: 28px; }
+.legal h3 { font-size: 1rem; margin-top: 16px; }
+.legal p, .legal li { color: var(--muted); line-height: 1.65; }
+.legal ul, .legal ol { padding-left: 1.2em; display: grid; gap: 4px; }
+.legal strong { color: var(--fg); }
+.legal .box { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: var(--surface2); }
+.legal .toc { display: flex; flex-wrap: wrap; gap: 6px; }
+.legal .toc a { font-size: .82rem; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }

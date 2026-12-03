@@ -97,6 +97,7 @@ td.wrap-cell { white-space: normal; min-width: 200px; }
 main { flex: 1; padding: 24px 0 56px; }
 .foot { border-top: 1px solid var(--line); padding: 28px 0; font-size: .85rem; color: var(--muted); }
 .foot a { color: var(--muted); }
+.linklike { background: none; border: 0; padding: 0; font: inherit; color: var(--muted); text-decoration: underline; cursor: pointer; }
 
 /* Shop */
 .hero { border-radius: 14px; padding: 34px 26px; background-size: cover; background-position: center; border: 1px solid var(--line);
