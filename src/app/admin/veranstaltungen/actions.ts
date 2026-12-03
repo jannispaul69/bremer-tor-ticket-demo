@@ -21,6 +21,7 @@ function eventFields(f: FormData) {
     venue: s("venue"), city: s("city"), starts_at: fromLocalInput(s("starts_at"))!, doors_at: fromLocalInput(s("doors_at")),
     ends_at: fromLocalInput(s("ends_at")), sales_start_at: fromLocalInput(s("sales_start_at")), sales_end_at: fromLocalInput(s("sales_end_at")),
     min_age: Number(s("min_age")) || null, max_per_order: Number(s("max_per_order")) || 10,
+    remind_hours: Math.min(168, Math.max(0, Number(s("remind_hours") ?? 24) || 0)),
   };
 }
 

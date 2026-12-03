@@ -7,6 +7,8 @@ import { HeroStories, type HeroEvent } from "@/components/HeroStories";
 import { Reveal } from "@/components/Reveal";
 import { GalleryStrip } from "@/components/GalleryCard";
 import { getPublishedGalleries } from "@/lib/gallery";
+import { NewsletterForm } from "@/components/NewsletterForm";
+import "@/app/engage.css";
 
 export const dynamic = "force-dynamic";
 
@@ -63,6 +65,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
           <p className="muted">Gerade keine Veranstaltungen im Vorverkauf.</p>
         )}
       </section>
+
+      <Reveal><div className="card pad nl-home"><NewsletterForm areas={areas.map((a) => ({ id: a.id, name: a.name, accent: a.accent }))} source="startseite" back="/" /></div></Reveal>
 
       <Reveal className="teasers">
         <Link href="/gutscheine" className="teaser" style={{ backgroundImage: "linear-gradient(90deg,rgba(14,15,17,.92) 35%,rgba(14,15,17,.45)),url('https://images.pexels.com/photos/5872351/pexels-photo-5872351.jpeg?auto=compress&cs=tinysrgb&w=900')" }}>

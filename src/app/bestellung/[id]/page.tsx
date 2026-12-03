@@ -11,6 +11,11 @@ import { AutoRefresh, PrintButton } from "@/components/PrintButton";
 import { Tracking } from "@/components/Tracking";
 import { dateLong, eur } from "@/lib/format";
 import type { TrackingConfig } from "@/lib/types";
+import { WalletButtons } from "@/components/WalletButtons";
+import { AddToCalendar } from "@/components/AddToCalendar";
+import { icsUrlFor } from "@/lib/calendar-data";
+import { siteUrl } from "@/lib/mode";
+import "@/app/engage.css";
 import { reservationForOrder } from "@/lib/tables";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +61,16 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         </div>
       </div>
 
+      {tickets.length > 0 && (
+        <div className="row noprint" style={{ gap: 8 }}>
+          {[...new Map(tickets.map((tk) => [tk.events.slug, tk.events])).values()].map((ev, _i, arr) => (
+            <AddToCalendar key={ev.slug} small label={arr.length > 1 ? `${ev.title} in den Kalender` : "In den Kalender"}
+              event={{ uid: `${ev.slug}@bremer-tor-tickets`, title: ev.title, starts_at: ev.starts_at, doors_at: ev.doors_at, venue: ev.venue, city: ev.city, url: `${siteUrl()}/veranstaltung/${ev.slug}` }}
+              icsUrl={icsUrlFor(ev.slug)} />
+          ))}
+        </div>
+      )}
+
       {siblings.length > 0 && (
         <div className="card pad stack noprint">
           <b>Aus demselben Einkauf</b>
@@ -68,7 +83,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         </div>
       )}
 
-      {tickets.length > 0 && <div className="tickets">{(await Promise.all(tickets.map((tk) => TicketCard({ t: tk, areaName: o.areas.name, accent: o.areas.accent })))).map((el, i) => <Fragment key={tickets[i].id}>{el}</Fragment>)}</div>}
+      {tickets.length > 0 && <div className="tickets">{(await Promise.all(tickets.map((tk) => TicketCard({ t: tk, areaName: o.areas.name, accent: o.areas.accent, actions: tk.status === "valid" ? <WalletButtons ticketNo={tk.ticket_no} orderId={o.id} token={o.access_token} /> : null })))).map((el, i) => <Fragment key={tickets[i].id}>{el}</Fragment>)}</div>}
 
       {res && (
         <div className="card pad stack" style={{ maxWidth: 520 }}>

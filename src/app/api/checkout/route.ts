@@ -6,6 +6,7 @@ import { currentUser } from "@/lib/supabase/server";
 import { friendlyError } from "@/lib/errors";
 import { paymentProvider, startPayment } from "@/lib/payments";
 import { releaseCheckout, sendConfirmation } from "@/lib/orders";
+import { subscribe } from "@/lib/newsletter";
 
 const uuid = z.string().uuid();
 const Item = z.discriminatedUnion("type", [
@@ -62,6 +63,13 @@ export async function POST(req: Request) {
   const rs = (data as { orders: R[] }).orders;
   const lead = rs[0];
   const open = rs.filter((r) => r.status !== "paid");
+
+  // Newsletter-Häkchen: Anmeldung für die Häuser der Bestellung, erst nach Klick in der Bestätigungsmail aktiv (Double-Opt-in)
+  if (b.customer.marketing_optin) {
+    const { data: oa } = await db.from("orders").select("area_id").in("id", rs.map((r) => r.order_id));
+    await subscribe({ email: b.customer.email, first_name: b.customer.first_name, area_ids: (oa ?? []).map((x) => x.area_id as string), source: "checkout" })
+      .catch((e) => console.error("[newsletter] Anmeldung beim Kauf fehlgeschlagen", (e as Error).message));
+  }
 
   if (!open.length) {
     for (const r of rs) await sendConfirmation(r.order_id);

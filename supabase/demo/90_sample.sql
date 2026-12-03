@@ -163,6 +163,18 @@ insert into vip_requests (event_id, area_id, zone_id, table_id, kind, items, tot
      ('demo-hudson-01','order','[{"name":"Aperol Spritz","qty":4,"price_cents":1000}]',4000,null,'done',25)
    ) as x(token, kind, items, total, note, status, ago)
    join vip_tables t on t.token = x.token;
+-- Newsletter: Beispiel-Empfänger (ausgedachte Adressen) und eine Aussendung
+insert into newsletter_subscribers (email, first_name, area_ids, status, source, created_at, requested_at, confirmed_at)
+select 'gast' || g || '@beispiel.invalid', (array['Lena','Tim','Mara','Jonas','Svenja','Ole','Kira','Finn'])[1 + g % 8],
+       case g % 5 when 0 then '{}'::uuid[] else array(select id from areas where active order by sort offset (g % 4) limit 1) end,
+       case when g % 11 = 0 then 'pending' when g % 13 = 0 then 'unsubscribed' else 'confirmed' end,
+       (array['formular','checkout','haus'])[1 + g % 3],
+       now() - (g || ' days')::interval, now() - (g || ' days')::interval,
+       case when g % 11 <> 0 then now() - (g || ' days')::interval + interval '5 minutes' end
+from generate_series(1, 64) g;
+insert into newsletter_campaigns (area_id, subject, body, recipients, created_by_name, created_at, sent_at)
+select id, 'Die nächsten Partys im Hudson', 'Beispiel-Aussendung aus der Testversion.', 18, 'Jannis', now() - interval '6 days', now() - interval '6 days'
+from areas where slug = 'hudson-eventloft';
 
 -- Warteliste: Kohlfahrt ist ausverkauft, fünf Personen warten
 update ticket_categories set capacity = greatest(category_taken(id), 1) where event_id = 'e0000000-0000-4000-8000-000000000004';

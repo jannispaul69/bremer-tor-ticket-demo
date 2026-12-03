@@ -15,6 +15,7 @@ export const PERMS = {
   gallery: "Bildergalerie",
   leads: "Anfragen Feiern",
   tracking: "Tracking und Links",
+  newsletter: "Newsletter, Erinnerungsmails und Versandprotokoll",
   "entry.report": "Einlass-Auswertung",
   scan: "Einlass scannen",
   pos: "Abendkasse: Tickets verkaufen",

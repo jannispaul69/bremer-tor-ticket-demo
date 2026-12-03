@@ -99,7 +99,7 @@ export function Checkout() {
           <div className="sumline total"><span>Gesamt</span><span className="num">{eur(total)}</span></div>
           <p className="dim" style={{ fontSize: ".78rem" }}>Rabatt und Gutschein werden im nächsten Schritt verrechnet. Alle Preise inkl. MwSt.</p>
           <label className="check"><input type="checkbox" name="terms" required /> <span>Ich akzeptiere die <a href="/agb" target="_blank">AGB</a> und habe die <a href="/datenschutz" target="_blank">Datenschutzerklärung</a> gelesen. *</span></label>
-          <label className="check"><input type="checkbox" name="optin" /> <span>Ja, ich möchte über neue Veranstaltungen per E-Mail informiert werden (jederzeit abbestellbar).</span></label>
+          <label className="check"><input type="checkbox" name="optin" /> <span>Ja, ich möchte über neue Veranstaltungen dieses Hauses per E-Mail informiert werden (Newsletter, Bestätigung per Mail, jederzeit abbestellbar).</span></label>
           {err && <div className="notice bad">{err}</div>}
           <button className="btn pri block" disabled={busy}>{busy ? "Einen Moment …" : "Zahlungspflichtig bestellen"}</button>
         </div>
