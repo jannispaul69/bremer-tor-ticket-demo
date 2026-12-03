@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { adminDb } from "@/lib/supabase/admin";
 import { canArea, requirePerm } from "@/lib/staff";
 import { centsFromInput, fromLocalInput, slugify } from "@/lib/format";
+import { processWaitlist, waitlistMail } from "@/lib/waitlist";
+import { sendMail } from "@/lib/email";
 
 async function eventGuard(eventId: string) {
   const staff = await requirePerm("events");
@@ -68,6 +70,7 @@ export async function upsertCategory(f: FormData) {
   const db = adminDb();
   if (id) await db.from("ticket_categories").update(row).eq("id", id).eq("event_id", eventId);
   else await db.from("ticket_categories").insert({ ...row, active: true });
+  await processWaitlist(eventId); // mehr Kontingent = Wartende informieren
   revalidatePath(`/admin/veranstaltungen/${eventId}`);
 }
 
@@ -97,6 +100,84 @@ export async function duplicateEvent(f: FormData) {
   const { id: _i, created_at: _c, updated_at: _u, ticket_seq: _s, gallery_published: _g, gallery_published_at: _ga, gallery_cover_id: _gc, ...rest } = e; // eslint-disable-line @typescript-eslint/no-unused-vars
   const { data: n, error } = await db.from("events").insert({ ...rest, slug: `${e.slug}-kopie-${Date.now().toString(36)}`, title: `${e.title} (Kopie)`, status: "draft" }).select("id").single();
   if (error) throw error;
-  if (cats?.length) await db.from("ticket_categories").insert(cats.map(({ id: _x, ...c }) => ({ ...c, event_id: n.id }))); // eslint-disable-line @typescript-eslint/no-unused-vars
+  if (cats?.length) {
+    // Early Bird zeigt auf die reguläre Kategorie: erst reguläre kopieren, dann Early Bird mit neuer Zuordnung
+    const map = new Map<string, string>();
+    for (const c of cats.filter((x) => !x.early_bird_for)) {
+      const { id: oldId, ...rest } = c;
+      const { data: nc } = await db.from("ticket_categories").insert({ ...rest, event_id: n.id }).select("id").single();
+      if (nc) map.set(oldId, nc.id);
+    }
+    const ebs = cats.filter((x) => x.early_bird_for && map.has(x.early_bird_for));
+    if (ebs.length) await db.from("ticket_categories").insert(ebs.map(({ id: _x, ...c }) => ({ ...c, event_id: n.id, early_bird_for: map.get(c.early_bird_for)! }))); // eslint-disable-line @typescript-eslint/no-unused-vars
+  }
   redirect(`/admin/veranstaltungen/${n.id}`);
+}
+
+// ---------------------------------------------------------------------------
+// Early Bird: eigene Kategorie mit Vorteilspreis, zählt ins Kontingent der regulären Kategorie.
+// Zeitbasiert (bis Datum), mengenbasiert (die ersten n Tickets) oder beides – was zuerst eintritt.
+// ---------------------------------------------------------------------------
+export async function saveEarlyBird(f: FormData) {
+  const eventId = String(f.get("event_id"));
+  await eventGuard(eventId);
+  const db = adminDb();
+  const { data: reg } = await db.from("ticket_categories").select("*").eq("id", String(f.get("regular_id"))).eq("event_id", eventId).single();
+  if (!reg) return;
+  const price = centsFromInput(f.get("price"));
+  const until = fromLocalInput(String(f.get("until") ?? "").trim() || null);
+  const quota = Number(String(f.get("quota") ?? "").trim()) || null;
+  if (!Number.isFinite(price) || (!until && !quota)) redirect(`/admin/veranstaltungen/${eventId}?eb=fehlt#early-bird`);
+  const row = {
+    event_id: eventId, early_bird_for: reg.id, name: "Early Bird", description: String(f.get("description") ?? "").trim() || null,
+    price_cents: price, capacity: quota ?? reg.capacity, sale_ends_at: until, sort: reg.sort, active: f.get("active") === "on",
+  };
+  const id = String(f.get("id") ?? "");
+  if (id) await db.from("ticket_categories").update(row).eq("id", id).eq("event_id", eventId);
+  else await db.from("ticket_categories").insert({ ...row, active: true });
+  revalidatePath(`/admin/veranstaltungen/${eventId}`);
+  redirect(`/admin/veranstaltungen/${eventId}?gespeichert=1#early-bird`);
+}
+
+export async function deleteEarlyBird(f: FormData) {
+  const eventId = String(f.get("event_id"));
+  await eventGuard(eventId);
+  const db = adminDb();
+  const id = String(f.get("id"));
+  const { count } = await db.from("order_items").select("id", { count: "exact", head: true }).eq("category_id", id);
+  // Mit Verkäufen nur beenden (Tickets und Auswertung bleiben), sonst löschen
+  if (count) await db.from("ticket_categories").update({ active: false, sale_ends_at: new Date().toISOString() }).eq("id", id).eq("event_id", eventId);
+  else await db.from("ticket_categories").delete().eq("id", id).eq("event_id", eventId).not("early_bird_for", "is", null);
+  revalidatePath(`/admin/veranstaltungen/${eventId}`);
+}
+
+// ---------------------------------------------------------------------------
+// Warteliste
+// ---------------------------------------------------------------------------
+export async function waitlistRun(f: FormData) {
+  const eventId = String(f.get("event_id"));
+  await eventGuard(eventId);
+  const n = await processWaitlist(eventId);
+  revalidatePath(`/admin/veranstaltungen/${eventId}`);
+  redirect(`/admin/veranstaltungen/${eventId}?warteliste=${n}#warteliste`);
+}
+
+export async function waitlistSet(f: FormData) {
+  const eventId = String(f.get("event_id"));
+  await eventGuard(eventId);
+  const id = String(f.get("id"));
+  const action = String(f.get("do"));
+  const db = adminDb();
+  if (action === "remove") await db.from("waitlist").update({ status: "cancelled" }).eq("id", id).eq("event_id", eventId);
+  if (action === "notify") {
+    // Von Hand benachrichtigen (z. B. Kontingent bewusst für diese Person freigegeben)
+    const { data: w } = await db.from("waitlist").select("*, events(title, slug, starts_at)").eq("id", id).eq("event_id", eventId).single();
+    if (w) {
+      const cat = w.category_id ? (await db.from("ticket_categories").select("name").eq("id", w.category_id).single()).data?.name ?? null : null;
+      const m = waitlistMail({ id: w.id, email: w.email, name: w.name, quantity: w.quantity, token: w.token, event_title: w.events.title, event_slug: w.events.slug, starts_at: w.events.starts_at, category: cat });
+      await sendMail(w.email, m.subject, m.html);
+      await db.from("waitlist").update({ status: "notified", notified_at: new Date().toISOString(), notify_count: (w.notify_count ?? 0) + 1 }).eq("id", id);
+    }
+  }
+  revalidatePath(`/admin/veranstaltungen/${eventId}`);
 }

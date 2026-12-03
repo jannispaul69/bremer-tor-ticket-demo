@@ -26,6 +26,10 @@ const MAP: Record<string, string> = {
   TOO_LATE: "Umschreiben ist nur bis zum Einlassbeginn möglich.",
   SHIFT_CLOSED: "Diese Kassenschicht ist geschlossen. Bitte die Kasse neu öffnen.",
   INVALID_METHOD: "Bitte eine Zahlart wählen.",
+  TABLES_NOT_BOOKABLE: "Für diese Veranstaltung können gerade keine Tische reserviert werden.",
+  TABLE_NOT_FOUND: "Dieser Tisch ist nicht buchbar.",
+  TABLE_TAKEN: "Dieser Tisch ist leider gerade vergeben worden. Bitte einen anderen wählen.",
+  INVALID_GUESTS: "Bitte eine passende Personenzahl für den Tisch angeben.",
   WRONG_AREA: "Diese Veranstaltung gehört zu einem anderen Haus als die geöffnete Kasse.",
 };
 
@@ -33,5 +37,7 @@ export function friendlyError(message: string | undefined | null): string {
   if (!message) return "Unbekannter Fehler.";
   const [code, detail] = message.split(":");
   if (code === "SOLD_OUT") return `Leider nicht mehr genug verfügbar: ${detail ?? ""}`.trim();
+  if (code === "CATEGORY_ENDED") return `${detail ?? "Dieser Preis"} ist leider abgelaufen. Bitte den Warenkorb prüfen.`;
+  if (code === "CATEGORY_NOT_STARTED") return `${detail ?? "Diese Kategorie"} ist noch nicht im Verkauf.`;
   return MAP[code] ?? "Da ist etwas schiefgelaufen. Bitte versuche es noch einmal.";
 }

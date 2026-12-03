@@ -14,9 +14,18 @@ export type EventRow = {
   category: string | null; image_url: string | null; venue: string | null; city: string | null;
   starts_at: string; doors_at: string | null; ends_at: string | null; sales_start_at: string | null; sales_end_at: string | null;
   status: "draft" | "published" | "cancelled"; min_age: number | null; max_per_order: number;
+  table_booking?: boolean;
   gallery_published?: boolean; gallery_cover_id?: string | null;
 };
-export type Category = { id: string; event_id: string; name: string; description: string | null; price_cents: number; capacity: number; sort: number; active: boolean };
+export type Category = {
+  id: string; event_id: string; name: string; description: string | null; price_cents: number; capacity: number; sort: number; active: boolean;
+  /** Verkaufszeitraum der Kategorie (leer = immer) */
+  sale_starts_at?: string | null; sale_ends_at?: string | null;
+  /** Early-Bird-Preis für diese reguläre Kategorie */
+  early_bird_for?: string | null;
+};
+export type CategoryState = "on_sale" | "soon" | "ended" | "sold_out" | "inactive";
+export type CategoryOffer = { category_id: string; available: number; state: CategoryState; early_bird_for: string | null; sale_starts_at: string | null; sale_ends_at: string | null };
 export type Addon = { id: string; area_id: string; event_id: string | null; name: string; description: string | null; price_cents: number; per_ticket: boolean; sort: number; active: boolean; capacity: number | null };
 export type Package = { id: string; event_id: string; category_id: string; name: string; description: string | null; price_cents: number; ticket_count: number; included_addon_ids: string[]; active: boolean };
 

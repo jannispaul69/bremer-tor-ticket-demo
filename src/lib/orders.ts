@@ -1,6 +1,7 @@
 import "server-only";
 import { adminDb } from "./supabase/admin";
 import { orderConfirmationMail, sendMail } from "./email";
+import { reservationForOrder, reservationMail } from "./tables";
 
 /** Weitere offene Bestellungen desselben Einkaufs (Warenkorb mit mehreren Häusern, eine Zahlung). */
 export async function checkoutSiblings(orderId: string) {
@@ -45,7 +46,9 @@ export async function sendConfirmation(orderId: string, to?: string) {
     tickets: { ticket_no: string; events: { title: string; starts_at: string }; ticket_categories: { name: string } }[];
     vouchers: { code: string; initial_cents: number }[];
   };
-  const mail = orderConfirmationMail({
+  // Tischreservierung: eigene Bestätigung mit Tisch, Personen und Mindestverzehr
+  const res = r.tickets.length === 0 && r.vouchers.length === 0 ? await reservationForOrder(r.id) : null;
+  const mail = res ? reservationMail(res, { id: r.id, access_token: r.access_token, order_no: r.order_no, area_name: r.areas.name, first_name: r.customers.first_name }) : orderConfirmationMail({
     id: r.id, order_no: r.order_no, access_token: r.access_token, area_name: r.areas.name, first_name: r.customers.first_name,
     total_cents: r.total_cents + r.voucher_cents,
     tickets: r.tickets.map((t) => ({ ticket_no: t.ticket_no, event: t.events.title, starts_at: t.events.starts_at, category: t.ticket_categories.name })),
