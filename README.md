@@ -49,6 +49,11 @@ Kartenterminal: `POS_TERMINAL=manuell` (Standard: beliebiges EC-/Kartenterminal,
 **Rollen & Rechte** (`src/lib/roles.ts`, Verwaltung unter `/admin/team`): Admin, Bereichsleitung, Kassenleitung, Abendkasse, Einlass. Eine Person kann mehrere Rollen haben,
 Bereiche begrenzen sie auf einzelne Häuser. Neue Rolle = ein Eintrag in `ROLES`. Testmodus-Zugänge: `kasse@bremer-tor.de` (Hudson), `kassenleitung@bremer-tor.de`, `einlass@bremer-tor.de`.
 
+**VIP-Service** (`/admin/vip`, `/vip`, `/tisch/<code>`): VIP-Ecken und Tische fest je Haus, je Tisch ein QR-Code (Druckseite mit 4 Aufstellern je A4, Code bei Verlust neu erzeugen).
+Je Veranstaltung: Service aus / automatisch (2 Std. vor Einlass bis 3 Std. nach Ende) / jetzt offen, eigene Karte (Kategorie, Preis, optional nur für bestimmte Ecken; Beispielkarte oder Karte einer anderen Veranstaltung übernehmen) und Auswertung (Bestellwert, Rufe, Reaktionszeit, Renner).
+Gäste scannen den Code ohne App und Konto: bestellen, Betreuer rufen, Rechnung anfordern, Status live sehen. Bezahlt wird vor Ort beim Betreuer.
+Die **VIP-App** (`/vip`, Rollen *VIP-Betreuung* und *Tresen*) zeigt Aufträge live mit Ecke, Tisch, Inhalt und Wartezeit: übernehmen, servieren, zurückgeben, stornieren; Filter nach Ecke und Art, Ton und Vibration bei neuen Aufträgen, Bildschirm bleibt an.
+
 **Einlass** (`/einlass`): Scanner im Handy-Browser (Kamera, BarcodeDetector bzw. jsQR), Ampel grün/gelb/rot, Name, Kategorie und Extras
 des Gastes, Zähler „drin / verkauft", manuelle Eingabe der Ticketnummer, letzten Scan rückgängig machen. Funktioniert auch mit
 Handscannern, die als Tastatur arbeiten (in das Eingabefeld scannen).
