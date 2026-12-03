@@ -6,6 +6,8 @@ import { getAreaBySlug, getUpcomingEvents, isConfigured } from "@/lib/data";
 import { EventCard } from "@/components/EventCard";
 import { Tracking } from "@/components/Tracking";
 import { SetupNotice } from "@/components/Setup";
+import { GalleryStrip } from "@/components/GalleryCard";
+import { getPublishedGalleries } from "@/lib/gallery";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +23,7 @@ export default async function House({ params }: { params: Promise<{ slug: string
   const { slug } = await params;
   const a = await getAreaBySlug(slug);
   if (!a) notFound();
-  const events = await getUpcomingEvents(slug);
+  const [events, galleries] = await Promise.all([getUpcomingEvents(slug), getPublishedGalleries({ areaSlug: slug, limit: 8 })]);
   return (
     <div className="stack lg" style={{ ["--accent" as string]: a.accent }}>
       <Tracking config={a.tracking} events={[{ name: "PageView" }]} />
@@ -41,6 +43,7 @@ export default async function House({ params }: { params: Promise<{ slug: string
         <h2>Veranstaltungen</h2>
         {events.length ? <div className="events">{events.map((e) => <EventCard key={e.id} e={e} />)}</div> : <p className="muted">Gerade keine Veranstaltungen im Vorverkauf. Für private Feiern einfach anfragen.</p>}
       </section>
+      <GalleryStrip items={galleries} more={`/galerie?haus=${a.slug}`} />
       <Link href="/" className="btn ghost" style={{ alignSelf: "flex-start" }}>← Alle Häuser und Veranstaltungen</Link>
     </div>
   );

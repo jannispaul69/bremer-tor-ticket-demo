@@ -1,0 +1,15 @@
+name: pexels-check
+on: { push: { branches: [claude/project-thread-c5uxe1] } }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir out; cd out
+          for id in 1190298 1763075 2747449 1105666 1540406 2263436 787961 2240763 1047442 1449773 3171837 976866 1306791 2111015 1587927 1267320 625644 1763067 1679825 2034851 1983046 1652353 3324422 2417726 1185440 2952834 3807517 154147 1190297 1153369 274192 2342400 1387174 3052651 2114365 2608517 1546912 1157557 2311713 1424239 1677765 14822892 2774556 3171815 2034854 1679618 1655329 2263410 2306281 1699161; do
+            code=$(curl -s -o $id.jpg -w "%{http_code}" "https://images.pexels.com/photos/$id/pexels-photo-$id.jpeg?auto=compress&cs=tinysrgb&w=300")
+            echo "$id $code"; [ "$code" = 200 ] || rm -f $id.jpg
+          done
+          montage -label '%t' -pointsize 22 *.jpg -tile 7x -geometry 220x160+4+4 ../sheet.jpg
+      - uses: actions/upload-artifact@v4
+        with: { name: sheet, path: sheet.jpg }

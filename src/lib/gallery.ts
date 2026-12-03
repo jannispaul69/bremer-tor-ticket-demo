@@ -95,10 +95,14 @@ export async function getGallery(slug: string) {
   return { event, area: areas, photos: (photos ?? []) as Pick<Photo, "id" | "width" | "height" | "photographer">[] };
 }
 
-/** Anzahl freigegebener Bilder, wenn die Galerie veröffentlicht ist (für den Hinweis auf der Veranstaltungsseite). */
-export async function galleryCount(eventId: string) {
-  const { data } = await adminDb().from("gallery_stats").select("approved").eq("event_id", eventId).maybeSingle();
-  return (data as { approved: number } | null)?.approved ?? 0;
+/** Anzahl und drei Vorschaubilder für den Hinweis auf der Veranstaltungsseite. */
+export async function galleryTeaser(eventId: string) {
+  const db = adminDb();
+  const [{ data: st }, { data: ph }] = await Promise.all([
+    db.from("gallery_stats").select("approved").eq("event_id", eventId).maybeSingle(),
+    db.from("photos").select("id").eq("event_id", eventId).eq("status", "approved").order("sort").order("uploaded_at").limit(3),
+  ]);
+  return { count: (st as { approved: number } | null)?.approved ?? 0, ids: ((ph ?? []) as { id: string }[]).map((p) => p.id) };
 }
 
 /** Erkennt JPEG/PNG/WebP an den ersten Bytes, damit nur echte Bilder gespeichert werden. */
