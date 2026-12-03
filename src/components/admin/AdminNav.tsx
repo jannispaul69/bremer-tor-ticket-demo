@@ -4,7 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Drawer } from "vaul";
 import {
-  BellRing, CalendarDays, ChartNoAxesColumn, Wine, DoorOpen, Gift, Images, Link2, LogOut, Menu, PartyPopper, Receipt, ScanLine, Sparkles, UsersRound, UserRoundCog, X,
+  BellRing, CalendarDays, ChartNoAxesColumn, Wine, DoorOpen, Gift, Images, Link2, LogOut, Menu, PartyPopper, Receipt, ScanLine, Sparkles, Store, Wallet, UsersRound, UserRoundCog, X,
   type LucideIcon,
 } from "lucide-react";
 
@@ -23,6 +23,8 @@ const LINKS: { href: string; label: string; short?: string; Icon: LucideIcon; pe
   { href: "/admin/tracking", label: "Tracking & Links", Icon: Link2, perm: "tracking" },
   { href: "/admin/vip", label: "VIP-Service", Icon: Wine, perm: "vip.manage" },
   { href: "/admin/team", label: "Team & Bereiche", Icon: UserRoundCog, perm: "team" },
+  { href: "/admin/kasse", label: "Kassenschichten", short: "Kasse", Icon: Wallet, perm: "pos.manage" },
+  { href: "/kasse", label: "Abendkasse öffnen", short: "Kasse", Icon: Store, perm: "pos" },
   { href: "/einlass", label: "Scanner öffnen", short: "Scanner", Icon: ScanLine, perm: "scan" },
   { href: "/vip", label: "VIP-App öffnen", short: "VIP", Icon: BellRing, perm: "vip.serve" },
 ];

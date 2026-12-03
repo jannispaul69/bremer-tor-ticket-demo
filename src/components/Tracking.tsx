@@ -1,4 +1,5 @@
 "use client";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { TrackingConfig } from "@/lib/types";
 
@@ -85,8 +86,10 @@ export function trackNow(config: TrackingConfig | null | undefined, ev: Ev) {
 
 export function ConsentBanner() {
   const [open, setOpen] = useState(false);
+  const path = usePathname();
   useEffect(() => { setOpen(getConsent() === null); }, []);
-  if (!open) return null;
+  // Kasse und Scanner sind Arbeitsgeräte des Personals, dort kein Cookie-Hinweis
+  if (!open || path.startsWith("/kasse") || path.startsWith("/einlass")) return null;
   const set = (v: "all" | "necessary") => { try { localStorage.setItem(CONSENT_KEY, v); } catch {} setOpen(false); if (v === "all") location.reload(); };
   return (
     <div className="consent stack" role="dialog" aria-label="Cookie-Einstellungen">

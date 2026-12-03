@@ -35,7 +35,7 @@ async function startStripe(order: OrderForPayment): Promise<PaymentStart> {
   if (!key) throw new Error("STRIPE_SECRET_KEY fehlt.");
   const body = new URLSearchParams();
   body.set("mode", "payment");
-  body.set("customer_email", order.email);
+  if (!order.email.endsWith(".invalid")) body.set("customer_email", order.email); // Abendkasse ohne E-Mail
   body.set("client_reference_id", order.id);
   body.set("metadata[order_id]", order.id);
   body.set("payment_intent_data[metadata][order_id]", order.id);

@@ -30,7 +30,9 @@ export async function sendConfirmation(orderId: string, to?: string) {
     tickets: r.tickets.map((t) => ({ ticket_no: t.ticket_no, event: t.events.title, starts_at: t.events.starts_at, category: t.ticket_categories.name })),
     vouchers: r.vouchers.map((v) => ({ code: v.code, amount_cents: v.initial_cents })),
   });
-  return sendMail(to || r.customers.email, mail.subject, mail.html);
+  const dest = to || r.customers.email;
+  if (dest.endsWith(".invalid")) return; // Abendkasse ohne E-Mail
+  return sendMail(dest, mail.subject, mail.html);
 }
 
 /** Bestellung für die Bestätigungsseite laden. Zugriff nur mit dem geheimen Link (access_token). */

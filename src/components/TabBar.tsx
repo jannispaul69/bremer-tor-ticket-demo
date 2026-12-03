@@ -9,7 +9,7 @@ export function TabBar() {
   const path = usePathname();
   const cart = useCart();
   const n = cartCount(cart) || cart.items.length;
-  if (path.startsWith("/admin") || path.startsWith("/einlass")) return null;
+  if (path.startsWith("/admin") || path.startsWith("/einlass") || path.startsWith("/kasse")) return null;
   const on = (p: string) => (p === "/" ? path === "/" || path.startsWith("/veranstaltung") || path.startsWith("/haus") : path.startsWith(p));
   const items = [
     { href: "/", label: "Events", Icon: CalendarDays },

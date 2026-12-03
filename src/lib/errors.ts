@@ -22,6 +22,9 @@ const MAP: Record<string, string> = {
   NOT_OWNER: "Dieses Ticket gehört nicht zu deinem Konto.",
   TICKET_NOT_TRANSFERABLE: "Dieses Ticket kann nicht mehr umgeschrieben werden.",
   TOO_LATE: "Umschreiben ist nur bis zum Einlassbeginn möglich.",
+  SHIFT_CLOSED: "Diese Kassenschicht ist geschlossen. Bitte die Kasse neu öffnen.",
+  INVALID_METHOD: "Bitte eine Zahlart wählen.",
+  WRONG_AREA: "Diese Veranstaltung gehört zu einem anderen Haus als die geöffnete Kasse.",
 };
 
 export function friendlyError(message: string | undefined | null): string {
