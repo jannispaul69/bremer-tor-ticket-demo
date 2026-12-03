@@ -105,7 +105,7 @@ main { flex: 1; padding: 24px 0 56px; }
 .events { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
 .ev { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--surface); text-decoration: none; transition: border-color .15s, transform .15s; }
 .ev:hover { border-color: var(--accent); transform: translateY(-2px); }
-.ev-img { aspect-ratio: 16 / 9; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 35%, #1b1c1f), #141518 70%); background-size: cover; background-position: center; position: relative; }
+.ev-img { aspect-ratio: 1 / 1; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 35%, #1b1c1f), #141518 70%); background-size: cover; background-position: center; position: relative; }
 .ev-img .chip { position: absolute; left: 10px; top: 10px; background: rgba(14,15,17,.85); }
 .ev-body { padding: 14px 16px; display: flex; gap: 14px; align-items: flex-start; }
 .datebox { flex: none; width: 52px; text-align: center; border-radius: 8px; background: var(--bg); padding: 6px 0; border: 1px solid var(--line); }

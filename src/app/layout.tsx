@@ -8,7 +8,7 @@ import { isTestMode } from "@/lib/payments";
 
 export const metadata: Metadata = {
   title: { default: "Bremer Tor Tickets", template: "%s · Bremer Tor Tickets" },
-  description: "Tickets für Bremer Tor, Bremer Tor Event, Hudson Eventloft, Seebühne Bremen und Brinkumer 3Days. Direkt beim Veranstalter, sofort aufs Handy.",
+  description: "Tickets für Bremer Tor, Bremer Tor Event, Hudson Eventloft und Waldbühne Bremen. Direkt beim Veranstalter, sofort aufs Handy.",
   metadataBase: new URL(siteUrl()),
 };
 export const viewport: Viewport = { themeColor: "#0e0f11", width: "device-width", initialScale: 1 };
