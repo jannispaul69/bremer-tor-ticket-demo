@@ -2,11 +2,13 @@
 insert into auth.users(id,email) values ('22222222-2222-4222-8222-222222222222','jannis@bremer-tor.de');
 insert into staff(user_id,name,roles) values ('22222222-2222-4222-8222-222222222222','Jannis','{admin}');
 -- Beispielzugänge für die Rollen (Testmodus: Anmeldung ohne E-Mail)
-insert into auth.users(id,email) values ('22222222-2222-4222-8222-222222222223','kasse@bremer-tor.de'),('22222222-2222-4222-8222-222222222224','einlass@bremer-tor.de'),('22222222-2222-4222-8222-222222222225','kassenleitung@bremer-tor.de');
+insert into auth.users(id,email) values ('22222222-2222-4222-8222-222222222223','kasse@bremer-tor.de'),('22222222-2222-4222-8222-222222222224','einlass@bremer-tor.de'),('22222222-2222-4222-8222-222222222225','kassenleitung@bremer-tor.de'),('22222222-2222-4222-8222-222222222226','vip@bremer-tor.de'),('22222222-2222-4222-8222-222222222227','tresen@bremer-tor.de');
 insert into staff(user_id,name,roles,area_ids) values
  ('22222222-2222-4222-8222-222222222223','Kasse Hudson','{box_office}', array(select id from areas where slug='hudson-eventloft')),
  ('22222222-2222-4222-8222-222222222224','Einlass Team','{scanner}','{}'),
- ('22222222-2222-4222-8222-222222222225','Kassenleitung','{box_office_lead,scanner}','{}');
+ ('22222222-2222-4222-8222-222222222225','Kassenleitung','{box_office_lead,scanner}','{}'),
+ ('22222222-2222-4222-8222-222222222226','Sarah (VIP)','{vip_host}', array(select id from areas where slug='hudson-eventloft')),
+ ('22222222-2222-4222-8222-222222222227','Tresen Hudson','{bar}', array(select id from areas where slug='hudson-eventloft'));
 -- Waldbühne Beispiel
 insert into events (id, area_id, slug, title, subtitle, description, category, image_url, venue, city, starts_at, doors_at, status)
 values ('e0000000-0000-4000-8000-000000000008','a0000000-0000-4000-8000-000000000006','sommerkonzert-waldbuehne-2027','Sommerkonzert im Bürgerpark','Open Air unter Bäumen','Beispielveranstaltung.','Konzert',
@@ -97,3 +99,44 @@ insert into photos (event_id, area_id, access_id, photographer, path, thumb_path
  ('e0000000-0000-4000-8000-000000000011','a0000000-0000-4000-8000-000000000001','f0000000-0000-4000-8000-000000000003','Foto Meyer (Beispiel)','https://images.pexels.com/photos/14822892/pexels-photo-14822892.jpeg?auto=compress&cs=tinysrgb&w=1800','https://images.pexels.com/photos/14822892/pexels-photo-14822892.jpeg?auto=compress&cs=tinysrgb&w=600','pending',5,now() - interval '5 minutes'),
  ('e0000000-0000-4000-8000-000000000011','a0000000-0000-4000-8000-000000000001','f0000000-0000-4000-8000-000000000003','Foto Meyer (Beispiel)','https://images.pexels.com/photos/1699161/pexels-photo-1699161.jpeg?auto=compress&cs=tinysrgb&w=1800','https://images.pexels.com/photos/1699161/pexels-photo-1699161.jpeg?auto=compress&cs=tinysrgb&w=600','pending',6,now() - interval '6 minutes'),
  ('e0000000-0000-4000-8000-000000000011','a0000000-0000-4000-8000-000000000001','f0000000-0000-4000-8000-000000000003','Foto Meyer (Beispiel)','https://images.pexels.com/photos/2034854/pexels-photo-2034854.jpeg?auto=compress&cs=tinysrgb&w=1800','https://images.pexels.com/photos/2034854/pexels-photo-2034854.jpeg?auto=compress&cs=tinysrgb&w=600','pending',7,now() - interval '7 minutes');
+
+-- VIP-Service: Ecken und Tische im Hudson Eventloft und bei Bremer Tor Event, Karte für die Weihnachtsparty (jetzt offen, zum Ausprobieren).
+insert into vip_zones (id, area_id, name, note, sort) values
+ ('d1000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000003','VIP-Lounge Empore','Treppe rechts neben der Bar',1),
+ ('d1000000-0000-4000-8000-000000000002','a0000000-0000-4000-8000-000000000003','VIP-Ecke Fensterfront','Hinten links, Blick auf den Hafen',2),
+ ('d1000000-0000-4000-8000-000000000003','a0000000-0000-4000-8000-000000000001','VIP-Bereich Bühne',null,1);
+insert into vip_tables (zone_id, area_id, label, seats, token, sort)
+ select 'd1000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000003','Tisch '||n, 6, 'demo-hudson-'||lpad(n::text,2,'0'), n from generate_series(1,6) n;
+insert into vip_tables (zone_id, area_id, label, seats, token, sort)
+ select 'd1000000-0000-4000-8000-000000000002','a0000000-0000-4000-8000-000000000003','Tisch '||n, 8, 'demo-hudson-'||lpad(n::text,2,'0'), n from generate_series(7,9) n;
+insert into vip_tables (zone_id, area_id, label, seats, token, sort)
+ select 'd1000000-0000-4000-8000-000000000003','a0000000-0000-4000-8000-000000000001','Tisch '||n, 6, 'demo-bte-'||lpad(n::text,2,'0'), n from generate_series(1,4) n;
+update events set vip_mode = 'open' where id = 'e0000000-0000-4000-8000-000000000005';
+update events set vip_mode = 'auto' where id = 'e0000000-0000-4000-8000-000000000003';
+insert into vip_menu_items (event_id, area_id, category, name, description, price_cents, sort, zone_ids) values
+ ('e0000000-0000-4000-8000-000000000005','a0000000-0000-4000-8000-000000000003','Champagner','Moët & Chandon Brut Impérial','0,75 l, im Kühler mit Gläsern',11900,1,'{}'),
+ ('e0000000-0000-4000-8000-000000000005','a0000000-0000-4000-8000-000000000003','Champagner','Veuve Clicquot Rosé','0,75 l, im Kühler mit Gläsern',14900,2,'{}'),
+ ('e0000000-0000-4000-8000-000000000005','a0000000-0000-4000-8000-000000000003','Champagner','Dom Pérignon Vintage','0,75 l, mit Wunderkerze',34900,3,'{d1000000-0000-4000-8000-000000000001}'),
+ ('e0000000-0000-4000-8000-000000000005','a0000000-0000-4000-8000-000000000003','Flaschen','Grey Goose Vodka','0,7 l mit 4 Fillern nach Wahl',18900,10,'{}'),
+ ('e0000000-0000-4000-8000-000000000005','a0000000-0000-4000-8000-000000000003','Flaschen','Hendrick''s Gin','0,7 l mit 4 Tonic',16900,11,'{}'),
+ ('e0000000-0000-4000-8000-000000000005','a0000000-0000-4000-8000-000000000003','Longdrinks','Gin Tonic',null,1200,20,'{}'),
+ ('e0000000-0000-4000-8000-000000000005','a0000000-0000-4000-8000-000000000003','Longdrinks','Aperol Spritz',null,1000,21,'{}'),
+ ('e0000000-0000-4000-8000-000000000005','a0000000-0000-4000-8000-000000000003','Alkoholfrei','Wasser 0,75 l','still oder sprudelnd',700,30,'{}'),
+ ('e0000000-0000-4000-8000-000000000005','a0000000-0000-4000-8000-000000000003','Alkoholfrei','Red Bull',null,500,31,'{}'),
+ ('e0000000-0000-4000-8000-000000000005','a0000000-0000-4000-8000-000000000003','Extras','Eiskübel nachfüllen',null,0,40,'{}'),
+ ('e0000000-0000-4000-8000-000000000005','a0000000-0000-4000-8000-000000000003','Extras','Frische Gläser',null,0,41,'{}');
+insert into vip_menu_items (event_id, area_id, category, name, description, price_cents, sort)
+ select 'e0000000-0000-4000-8000-000000000003','a0000000-0000-4000-8000-000000000001', category, name, description, price_cents, sort
+   from vip_menu_items where event_id = 'e0000000-0000-4000-8000-000000000005' and sort < 30 and sort <> 3;
+-- Ein paar Aufträge, damit die VIP-App etwas zeigt
+insert into vip_requests (event_id, area_id, zone_id, table_id, kind, items, total_cents, note, status, created_at, accepted_at, accepted_name, done_at)
+ select 'e0000000-0000-4000-8000-000000000005','a0000000-0000-4000-8000-000000000003', t.zone_id, t.id, x.kind, x.items::jsonb, x.total, x.note, x.status,
+        now() - (x.ago || ' minutes')::interval, case when x.status <> 'new' then now() - ((x.ago - 1) || ' minutes')::interval end,
+        case when x.status <> 'new' then 'Sarah (Beispiel)' end, case when x.status = 'done' then now() - ((x.ago - 4) || ' minutes')::interval end
+   from (values
+     ('demo-hudson-02','order','[{"name":"Moët & Chandon Brut Impérial","qty":1,"price_cents":11900},{"name":"Wasser 0,75 l","qty":2,"price_cents":700}]',13300,'Bitte 6 Gläser','new',2),
+     ('demo-hudson-05','call','[]',0,null,'new',1),
+     ('demo-hudson-07','order','[{"name":"Grey Goose Vodka","qty":1,"price_cents":18900}]',18900,'Filler: 2x Red Bull, 2x O-Saft','accepted',6),
+     ('demo-hudson-01','order','[{"name":"Aperol Spritz","qty":4,"price_cents":1000}]',4000,null,'done',25)
+   ) as x(token, kind, items, total, note, status, ago)
+   join vip_tables t on t.token = x.token;

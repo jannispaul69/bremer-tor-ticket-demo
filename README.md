@@ -39,6 +39,11 @@ Bilder werden am Handy verkleinert, hochgeladen und warten unter `/admin/galerie
 Nach „Galerie veröffentlichen“ sehen Besucher sie unter `/galerie/<veranstaltung>` (Vollbild, Wischen, Download, Teilen), verlinkt auf Veranstaltungs- und Hausseite und unter `/galerie`.
 Dateien liegen im privaten Supabase-Bucket `galerie` und werden nur ausgeliefert, wenn freigegeben (Testmodus: im Arbeitsspeicher).
 
+**VIP-Service** (`/admin/vip`, `/vip`, `/tisch/<code>`): VIP-Ecken und Tische fest je Haus, je Tisch ein QR-Code (Druckseite mit 4 Aufstellern je A4, Code bei Verlust neu erzeugen).
+Je Veranstaltung: Service aus / automatisch (2 Std. vor Einlass bis 3 Std. nach Ende) / jetzt offen, eigene Karte (Kategorie, Preis, optional nur für bestimmte Ecken; Beispielkarte oder Karte einer anderen Veranstaltung übernehmen) und Auswertung (Bestellwert, Rufe, Reaktionszeit, Renner).
+Gäste scannen den Code ohne App und Konto: bestellen, Betreuer rufen, Rechnung anfordern, Status live sehen. Bezahlt wird vor Ort beim Betreuer.
+Die **VIP-App** (`/vip`, Rollen *VIP-Betreuung* und *Tresen*) zeigt Aufträge live mit Ecke, Tisch, Inhalt und Wartezeit: übernehmen, servieren, zurückgeben, stornieren; Filter nach Ecke und Art, Ton und Vibration bei neuen Aufträgen, Bildschirm bleibt an.
+
 **Einlass** (`/einlass`): Scanner im Handy-Browser (Kamera, BarcodeDetector bzw. jsQR), Ampel grün/gelb/rot, Name, Kategorie und Extras
 des Gastes, Zähler „drin / verkauft", manuelle Eingabe der Ticketnummer, letzten Scan rückgängig machen. Funktioniert auch mit
 Handscannern, die als Tastatur arbeiten (in das Eingabefeld scannen).
