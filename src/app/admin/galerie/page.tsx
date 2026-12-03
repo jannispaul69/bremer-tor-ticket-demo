@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireStaff, scopeFor } from "@/lib/staff";
+import { requirePerm, scopeFor } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import { AreaFilter } from "@/components/admin/AreaFilter";
 import { dateLong } from "@/lib/format";
@@ -8,7 +8,7 @@ type Row = { id: string; title: string; starts_at: string; area_id: string; stat
 type Stat = { event_id: string; pending: number; approved: number; rejected: number; last_upload: string | null };
 
 export default async function AdminGalleries({ searchParams }: { searchParams: Promise<{ bereich?: string }> }) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("gallery");
   const sp = await searchParams;
   const scope = scopeFor(staff, sp.bereich);
   const db = adminDb();

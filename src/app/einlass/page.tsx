@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireStaff } from "@/lib/staff";
+import { requirePerm } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import { Scanner } from "@/components/Scanner";
 import { dateLong, time } from "@/lib/format";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Einlass", robots: { index: false, follow: false } };
 
 export default async function EntryPage({ searchParams }: { searchParams: Promise<{ event?: string }> }) {
-  const staff = await requireStaff(["admin", "manager", "scanner"]);
+  const staff = await requirePerm("scan");
   const sp = await searchParams;
   const { data } = await adminDb().from("events").select("id, title, starts_at, area_id")
     .in("area_id", staff.areas.map((a) => a.id)).eq("status", "published")

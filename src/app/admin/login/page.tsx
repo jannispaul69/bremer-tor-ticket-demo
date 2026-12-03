@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function StaffLogin({ searchParams }: { searchParams: Promise<{ gesendet?: string; fehler?: string; fehlt?: string }> }) {
   const sp = await searchParams;
   const staff = await getStaff();
-  if (staff) redirect(staff.role === "scanner" ? "/einlass" : "/admin");
+  if (staff) redirect(staff.home);
   const user = await currentUser();
   return (
     <div className="card pad stack" style={{ maxWidth: 440, margin: "0 auto" }}>

@@ -1,5 +1,5 @@
 import { adminDb } from "@/lib/supabase/admin";
-import { canArea, getStaff } from "@/lib/staff";
+import { can, canArea, getStaff } from "@/lib/staff";
 import { fileResponse } from "@/lib/gallery";
 
 export const runtime = "nodejs";
@@ -26,7 +26,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   }
   if (!ok) {
     const staff = await getStaff();
-    ok = !!staff && staff.role !== "scanner" && canArea(staff, p.area_id);
+    ok = !!staff && can(staff, "gallery") && canArea(staff, p.area_id);
   }
   if (!ok) return new Response("Nicht gefunden", { status: 404 });
   const path = url.searchParams.get("g") === "full" ? p.path : p.thumb_path ?? p.path;

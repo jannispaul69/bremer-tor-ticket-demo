@@ -1,9 +1,9 @@
-import { requireStaff } from "@/lib/staff";
+import { requirePerm } from "@/lib/staff";
 import { EventFields } from "@/components/admin/EventForm";
 import { createEvent } from "../actions";
 
 export default async function NewEvent({ searchParams }: { searchParams: Promise<{ bereich?: string; fehler?: string }> }) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("events");
   const sp = await searchParams;
   const pre = staff.areas.find((a) => a.slug === sp.bereich)?.id;
   return (
