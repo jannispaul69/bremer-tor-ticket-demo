@@ -10,6 +10,6 @@ jobs:
             code=$(curl -s -o $id.jpg -w "%{http_code}" "https://images.pexels.com/photos/$id/pexels-photo-$id.jpeg?auto=compress&cs=tinysrgb&w=300")
             echo "$id $code"; [ "$code" = 200 ] || rm -f $id.jpg
           done
-          montage -label '%t' -pointsize 22 *.jpg -tile 7x -geometry 220x160+4+4 ../sheet.jpg
+          ls | wc -l
       - uses: actions/upload-artifact@v4
-        with: { name: sheet, path: sheet.jpg }
+        with: { name: sheet, path: out }

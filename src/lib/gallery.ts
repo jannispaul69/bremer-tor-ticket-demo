@@ -66,7 +66,7 @@ export async function getPublishedGalleries(opts: { limit?: number; areaSlug?: s
   if (opts.areaSlug) q = q.eq("areas.slug", opts.areaSlug);
   if (opts.limit) q = q.limit(opts.limit * 2);
   const { data: evs } = await q;
-  const events = (evs ?? []) as (Omit<GalleryCard, "area" | "count" | "cover"> & { areas: GalleryCard["area"] })[];
+  const events = (evs ?? []) as unknown as (Omit<GalleryCard, "area" | "count" | "cover"> & { areas: GalleryCard["area"] })[];
   if (!events.length) return [];
   const [{ data: stats }, { data: firsts }] = await Promise.all([
     db.from("gallery_stats").select("event_id, approved").in("event_id", events.map((e) => e.id)),
