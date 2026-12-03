@@ -3,9 +3,8 @@ import { requireStaff, scopeFor } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import { AreaFilter } from "@/components/admin/AreaFilter";
 import { dateLong, eur, time } from "@/lib/format";
-import { refundOrder, resendConfirmation } from "../actions";
 
-const ST: Record<string, [string, string]> = { paid: ["bezahlt", "ok"], pending: ["offen", "warn"], cancelled: ["abgebrochen", ""], expired: ["abgelaufen", ""], refunded: ["erstattet", "bad"] };
+const ST: Record<string, [string, string]> = { paid: ["bezahlt", "ok"], pending: ["offen", "warn"], cancelled: ["abgebrochen", ""], expired: ["abgelaufen", ""], refunded: ["storniert", "bad"] };
 
 export default async function Orders({ searchParams }: { searchParams: Promise<{ bereich?: string; q?: string; status?: string; seite?: string }> }) {
   const staff = await requireStaff();
@@ -34,7 +33,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<{
         {sp.bereich && <input type="hidden" name="bereich" value={sp.bereich} />}
         <input name="q" defaultValue={sp.q} placeholder="Bestellnummer, E-Mail oder Nachname" style={{ maxWidth: 340 }} />
         <select name="status" defaultValue={status} style={{ maxWidth: 160 }}>
-          <option value="paid">bezahlt</option><option value="pending">offen</option><option value="refunded">erstattet</option><option value="alle">alle</option>
+          <option value="paid">bezahlt</option><option value="pending">offen</option><option value="refunded">storniert</option><option value="expired">abgelaufen</option><option value="alle">alle</option>
         </select>
         <button className="btn">Suchen</button>
         <span className="dim">{count ?? 0} Treffer</span>
@@ -44,7 +43,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<{
         <tbody>
           {rows.map((o) => (
             <tr key={o.id}>
-              <td className="mono tt">{o.order_no}</td>
+              <td className="mono tt"><Link href={`/admin/bestellungen/${o.id}${sp.bereich ? `?bereich=${sp.bereich}` : ""}`}>{o.order_no}</Link></td>
               <td>{dateLong(o.created_at)} {time(o.created_at)}</td>
               {!scope.selected && <td>{staff.areas.find((a) => a.id === o.area_id)?.name}</td>}
               <td>{[o.customers.first_name, o.customers.last_name].filter(Boolean).join(" ")}<div className="dim" style={{ fontSize: ".78rem" }}>{o.customers.email}</div></td>
@@ -53,21 +52,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<{
               <td>{o.payment_method ?? "–"}</td>
               <td className="r num">{eur(o.subtotal_cents - o.discount_cents)}{o.voucher_cents > 0 && <div className="dim" style={{ fontSize: ".75rem" }}>davon Gutschein {eur(o.voucher_cents)}</div>}</td>
               <td><span className={`chip ${ST[o.status]?.[1] ?? ""}`}>{ST[o.status]?.[0] ?? o.status}</span></td>
-              <td>
-                {o.status === "paid" && (
-                  <details><summary className="btn sm ghost" style={{ listStyle: "none" }}>Aktionen</summary>
-                    <div className="stack" style={{ marginTop: 8, minWidth: 220 }}>
-                      <form action={resendConfirmation}><input type="hidden" name="id" value={o.id} /><button className="btn sm block">Bestätigung erneut senden</button></form>
-                      <form action={refundOrder} className="stack" style={{ gap: 6 }}>
-                        <input type="hidden" name="id" value={o.id} />
-                        <input name="confirm" placeholder="STORNO eintippen" />
-                        <button className="btn sm danger block">Stornieren (Tickets ungültig)</button>
-                        <span className="dim" style={{ fontSize: ".75rem", whiteSpace: "normal" }}>Geld bitte im Zahlungsanbieter erstatten.</span>
-                      </form>
-                    </div>
-                  </details>
-                )}
-              </td>
+              <td><Link className="btn sm ad-open" href={`/admin/bestellungen/${o.id}${sp.bereich ? `?bereich=${sp.bereich}` : ""}`}>Öffnen</Link></td>
             </tr>
           ))}
         </tbody>
