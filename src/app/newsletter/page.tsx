@@ -33,7 +33,7 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
           <NewsletterForm areas={areas} />
         </div>
       )}
-      <div className="card pad stack">
+      <div className="card pad stack" id="kalender" style={{ scrollMarginTop: 72 }}>
         <b>Lieber direkt im Kalender?</b>
         <p className="muted" style={{ fontSize: ".9rem" }}>Abonniere alle Termine. Neue Veranstaltungen erscheinen automatisch in deinem Kalender.</p>
         <div><CalendarSubscribe feedUrl={feedUrlFor(null)} name="Bremer Tor Tickets" /></div>

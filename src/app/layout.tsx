@@ -49,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <span className="row" style={{ gap: 16 }}>
               <Link href="/galerie">Fotos</Link>
               <Link href="/newsletter">Newsletter</Link>
+              <Link href="/newsletter#kalender">Kalender-Abo</Link>
               <Link href="/impressum">Impressum</Link>
               <Link href="/datenschutz">Datenschutz</Link>
               <CookieSettingsLink />

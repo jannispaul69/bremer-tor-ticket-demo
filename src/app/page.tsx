@@ -10,6 +10,8 @@ import { GalleryStrip } from "@/components/GalleryCard";
 import { getPublishedGalleries } from "@/lib/gallery";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import "@/app/engage.css";
+import { CalendarSubscribe } from "@/components/AddToCalendar";
+import { feedUrlFor } from "@/lib/calendar-data";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +47,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
       {!bereich && !kategorie && galleries.length > 0 && <Reveal><GalleryStrip items={galleries} /></Reveal>}
 
       <section className="stack" id="veranstaltungen" style={{ scrollMarginTop: 64 }}>
-        <h2 className="sec-title">Alle Veranstaltungen</h2>
+        <div className="sec-head row between" style={{ gap: 12, flexWrap: "wrap" }}>
+          <h2 className="sec-title">Alle Veranstaltungen</h2>
+          {(() => { const a = bereich ? areas.find((x) => x.slug === bereich) : null; return <CalendarSubscribe feedUrl={feedUrlFor(a?.slug ?? null)} name={a?.name ?? "Bremer Tor Tickets"} label={a ? `Termine ${a.name} abonnieren` : "Alle Termine abonnieren"} />; })()}
+        </div>
         <div className="filterbar">
           <div className="filters scroll" aria-label="Veranstalter">
             <Link href={href(undefined, kategorie)} className={!bereich ? "on" : ""} scroll={false}>Alle</Link>

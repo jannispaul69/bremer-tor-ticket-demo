@@ -19,7 +19,7 @@ export function AddToCalendar({ event, icsUrl, label = "In den Kalender", small 
 }
 
 /** Kalender-Abo: alle Termine eines Hauses landen automatisch im Kalender und bleiben aktuell. */
-export function CalendarSubscribe({ feedUrl, name }: { feedUrl: string; name: string }) {
+export function CalendarSubscribe({ feedUrl, name, label = "Termine abonnieren", small }: { feedUrl: string; name: string; label?: string; small?: boolean }) {
   const webcal = feedUrl.replace(/^https?:/, "webcal:");
   const enc = encodeURIComponent;
   const links = [
@@ -31,7 +31,7 @@ export function CalendarSubscribe({ feedUrl, name }: { feedUrl: string; name: st
   ];
   return (
     <details className="calpick noprint">
-      <summary className="btn"><CalendarPlus size={16} />Termine abonnieren<ChevronDown size={14} className="calpick-chev" /></summary>
+      <summary className={`btn ${small ? "sm" : ""}`}><CalendarPlus size={small ? 14 : 16} />{label}<ChevronDown size={14} className="calpick-chev" /></summary>
       <div className="calpick-menu">
         <p className="dim" style={{ fontSize: ".8rem", padding: "4px 10px 6px" }}>Neue Termine erscheinen automatisch in deinem Kalender.</p>
         {links.map((l) => (

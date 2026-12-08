@@ -217,3 +217,7 @@ update public.events e set ticket_design = case
     when e.category in ('Essen & Genuss', 'Feiertage') then 'premium'
     else 'live' end
   from public.areas a where a.id = e.area_id;
+
+-- Paket A: Beispiel für Vorverkaufs-Info
+update public.events set presale_info = E'Tickets gibt es online hier im Shop und im Restaurant Bremer Tor.\nAbendkasse ab 19 Uhr, solange der Vorrat reicht (Bar und Karte).'
+  where slug = 'silvester-2026';

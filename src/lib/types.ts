@@ -16,6 +16,7 @@ export type EventRow = {
   status: "draft" | "published" | "cancelled"; min_age: number | null; max_per_order: number;
   table_booking?: boolean;
   ticket_design?: string;
+  presale_info?: string | null; address?: string | null;
   gallery_published?: boolean; gallery_cover_id?: string | null;
 };
 export type Category = {

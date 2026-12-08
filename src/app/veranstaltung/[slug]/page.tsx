@@ -19,6 +19,7 @@ import "@/app/gallery.css";
 import "@/app/engage.css";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { icsUrlFor, toCal } from "@/lib/calendar-data";
+import { Info, Navigation } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,10 @@ export default async function EventPage({ params, searchParams }: { params: Prom
   const soldOutCats = shown.filter((x) => d.offers[x.cat.id]?.state === "sold_out").map((x) => ({ id: x.regular?.id ?? x.cat.id, name: x.regular?.name ?? x.cat.name }));
   // Freie Plätze (verfallene Reservierungen, Stornos) an die Warteliste geben, ohne den Seitenaufbau aufzuhalten
   if (onSale && !soldOut) after(async () => { if (await hasWaiting(e.id)) await processWaitlist(e.id); });
+  const areaAddress = (area as { address?: string | null }).address ?? null;
+  const navAddress = e.address || areaAddress || "";
+  const navQuery = navAddress && /\d{5}/.test(navAddress) ? navAddress : [e.venue ?? area.name, navAddress || e.city].filter(Boolean).join(", ");
+  const routeUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(navQuery)}`;
   const tables = onSale && e.table_booking ? await eventTables(e.id) : [];
   const freeTables = tables.filter((t) => t.available);
   const gal = e.gallery_published ? await galleryTeaser(e.id) : null;
@@ -57,12 +62,12 @@ export default async function EventPage({ params, searchParams }: { params: Prom
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org", "@type": "Event", name: e.title, startDate: e.starts_at, endDate: e.ends_at ?? undefined,
         eventStatus: e.status === "cancelled" ? "https://schema.org/EventCancelled" : "https://schema.org/EventScheduled",
-        location: { "@type": "Place", name: e.venue, address: e.city }, image: e.image_url ? [e.image_url] : undefined, description: e.subtitle ?? e.description ?? undefined,
+        location: { "@type": "Place", name: e.venue ?? area.name, address: navAddress || e.city }, image: e.image_url ? [e.image_url] : undefined, description: e.subtitle ?? e.description ?? undefined,
         organizer: { "@type": "Organization", name: area.legal_entity ?? area.name },
         offers: d.categories.map((c) => ({ "@type": "Offer", name: c.name, price: (c.price_cents / 100).toFixed(2), priceCurrency: "EUR", availability: (d.availability[c.id] ?? 0) > 0 ? "https://schema.org/InStock" : "https://schema.org/SoldOut" })),
       }).replace(/</g, "\\u003c") }} />
       <Tracking config={area.tracking} events={[{ name: "PageView" }, { name: "ViewContent", id: e.id }]} />
-      <div className="ev-hero" style={{ backgroundImage: `url('${eventImage(e)}')` }}>{area.logo_url && <img src={area.logo_url} alt={area.name} className="ev-hero-logo" />}</div>
+      <div className="ev-hero" style={{ backgroundImage: `url('${eventImage(e)}')` }} />
       <div className="detail">
         <div className="stack lg">
           <div className="stack" style={{ gap: 6 }}>
@@ -79,9 +84,19 @@ export default async function EventPage({ params, searchParams }: { params: Prom
           <div className="grid3 facts">
             <div className="card pad"><div className="label">Datum</div><b>{dateLong(e.starts_at)}</b></div>
             <div className="card pad"><div className="label">Beginn</div><b>{time(e.starts_at)} Uhr</b>{e.doors_at && <div className="muted" style={{ fontSize: ".85rem" }}>Einlass {time(e.doors_at)} Uhr</div>}</div>
-            <div className="card pad"><div className="label">Ort</div><b>{e.venue}</b><div className="muted" style={{ fontSize: ".85rem" }}>{e.city}</div></div>
+            <a className="card pad place-link" href={routeUrl} target="_blank" rel="noopener" aria-label={`Route zu ${e.venue ?? area.name} starten`}>
+              <div className="label">Ort</div><b>{e.venue ?? area.name}</b>
+              <div className="muted" style={{ fontSize: ".85rem" }}>{navAddress && navAddress !== e.venue ? navAddress : e.city}</div>
+              <div className="place-nav"><Navigation size={14} />Route starten</div>
+            </a>
           </div>
-          {!over && <div className="row" style={{ gap: 8 }}><AddToCalendar event={toCal({ ...e, areas: { name: area.name, legal_entity: area.legal_entity ?? null, address: (area as { address?: string | null }).address ?? null } } as Parameters<typeof toCal>[0])} icsUrl={icsUrlFor(e.slug)} /></div>}
+          {!over && <div className="row" style={{ gap: 8 }}><AddToCalendar event={toCal({ ...e, areas: { name: area.name, legal_entity: area.legal_entity ?? null, address: e.address || areaAddress } } as Parameters<typeof toCal>[0])} icsUrl={icsUrlFor(e.slug)} /></div>}
+          {e.presale_info && (
+            <div className="card pad stack presale" style={{ gap: 6 }}>
+              <b className="row" style={{ gap: 8 }}><Info size={16} />Vorverkauf & Abendkasse</b>
+              {e.presale_info.split(/\n{2,}/).map((p, i) => <p key={i} className="muted" style={{ fontSize: ".9rem", whiteSpace: "pre-line" }}>{p}</p>)}
+            </div>
+          )}
           {e.description && <div className="stack" style={{ maxWidth: "68ch" }}>{e.description.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}</div>}
           <p className="dim" style={{ fontSize: ".82rem" }}>Veranstalter: {area.legal_entity ?? area.name}{area.contact_email ? ` · ${area.contact_email}` : ""}</p>
         </div>
