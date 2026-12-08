@@ -106,7 +106,7 @@ main { flex: 1; padding: 24px 0 56px; }
 .events { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
 .ev { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--surface); text-decoration: none; transition: border-color .15s, transform .15s; }
 .ev:hover { border-color: var(--accent); transform: translateY(-2px); }
-.ev-img { aspect-ratio: 1 / 1; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 35%, #1b1c1f), #141518 70%); background-size: cover; background-position: center; position: relative; }
+.ev-img { aspect-ratio: 16 / 9; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 35%, #1b1c1f), #141518 70%); background-size: cover; background-position: center; position: relative; }
 .ev-img .chip { position: absolute; left: 10px; top: 10px; background: rgba(14,15,17,.85); }
 .ev-img .ev-more { top: auto; bottom: 10px; background: var(--accent); color: #101014; font-weight: 600; }
 .ev-body { padding: 14px 16px; display: flex; gap: 14px; align-items: flex-start; }
@@ -310,20 +310,17 @@ main { flex: 1; padding: 24px 0 56px; }
   .filters a { padding: 7px 13px; font-size: .84rem; }
   .filters.sub a { padding: 5px 11px; font-size: .78rem; }
 
-  /* Liste aller Veranstaltungen: Bild links, Text rechts */
-  .events { grid-template-columns: 1fr; gap: 10px; }
-  .events .ev { display: grid; grid-template-columns: 88px minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 12px; padding: 10px; border-radius: 14px; }
+  /* Liste aller Veranstaltungen: Breitbild 16:9 oben (gleiches Motiv wie das Titelbild), Text darunter */
+  .events { grid-template-columns: 1fr; gap: 12px; }
+  .events .ev { border-radius: 14px; }
   .events .ev:hover { transform: none; }
-  .events .ev-img { grid-row: 1 / span 2; width: 88px; height: 88px; border-radius: 10px; }
-  .events .ev-chip { display: none; }
-  .events .ev-body { padding: 2px 0 0; gap: 0; }
-  .events .datebox, .events .ev-sub, .events .ev-venue, .events .ev-cat { display: none; }
-  .events .ev-body h3 { font-size: .98rem; line-height: 1.25; }
+  .events .ev-sub, .events .ev-venue, .events .ev-cat, .events .ev-area { display: none; }
+  .events .ev-body { padding: 12px 14px 4px; gap: 12px; }
+  .events .datebox { width: 46px; }
+  .events .ev-body h3 { font-size: 1rem; line-height: 1.25; }
   .events .ev-meta { font-size: .8rem !important; }
-  .events .ev-foot { border-top: 0; padding: 4px 0 0; }
-  .events .ev-area { display: inline-flex; align-items: center; gap: 6px; font-size: .76rem; color: var(--muted); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .events .ev-area .dot { width: 7px; height: 7px; }
-  .events .ev-foot b { font-size: .92rem; white-space: nowrap; }
+  .events .ev-foot { border-top: 0; padding: 6px 14px 14px; justify-content: flex-end; }
+  .events .ev-foot b { font-size: .95rem; white-space: nowrap; }
 
   .teasers { grid-template-columns: 1fr; gap: 10px; }
   .teaser { min-height: 110px; padding: 18px; border-radius: 14px; }
@@ -447,7 +444,7 @@ main { flex: 1; padding: 24px 0 56px; }
 .hs-body { position: relative; z-index: 2; padding: 0 var(--pad) 30px; }
 .hs-area { display: inline-flex; gap: 8px; align-items: center; font-size: .78rem; font-weight: 600; padding: 5px 12px; border-radius: 999px;
   background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.hs-title { font-size: clamp(2.7rem, 12vw, 5.6rem); line-height: .95; letter-spacing: -.04em; margin: 14px 0 10px; font-weight: 700; max-width: 13ch; text-wrap: balance;
+.hs-title { font-size: clamp(2.7rem, 12vw, 5.6rem); line-height: 1.02; letter-spacing: -.04em; margin: 14px 0 6px; padding-bottom: .06em; font-weight: 700; max-width: 13ch; text-wrap: balance;
   text-shadow: 0 4px 40px rgba(0,0,0,.45); }
 .hs-sub { color: rgba(255,255,255,.8); font-size: 1rem; max-width: 46ch; }
 .hs-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: .86rem; color: rgba(255,255,255,.86); }
