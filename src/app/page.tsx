@@ -20,8 +20,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
   const { bereich, kategorie } = await searchParams;
   const [areas, events, galleries] = await Promise.all([getAreas(), getUpcomingEvents(bereich), getPublishedGalleries({ limit: 8 }).catch(() => [])]);
   const cats = [...new Set(events.map((e) => e.category).filter(Boolean))] as string[];
-  const shown = kategorie ? events.filter((e) => e.category === kategorie) : events;
-  const hero: HeroEvent[] = events.slice(0, 5).map((e) => ({
+  // Reihen (z. B. jeden Sonntag) nur mit dem nächsten Termin zeigen, plus Hinweis auf weitere Termine
+  const more = new Map<string, number>();
+  const grouped = events.filter((e) => {
+    const sid = (e as { series_id?: string | null }).series_id;
+    if (!sid) return true;
+    more.set(sid, (more.get(sid) ?? -1) + 1);
+    return more.get(sid) === 0;
+  });
+  const shown = kategorie ? grouped.filter((e) => e.category === kategorie) : grouped;
+  const hero: HeroEvent[] = grouped.slice(0, 5).map((e) => ({
     slug: e.slug, title: e.title, subtitle: e.subtitle, image: eventImage(e), starts_at: e.starts_at,
     venue: e.venue, city: e.city, from_cents: e.from_cents, area: e.areas.name, accent: e.areas.accent,
   }));
@@ -66,7 +74,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
           )}
         </div>
         {shown.length ? (
-          <div className="events">{shown.map((e) => <EventCard key={e.id} e={e} />)}</div>
+          <div className="events">{shown.map((e) => <EventCard key={e.id} e={e} more={more.get((e as { series_id?: string | null }).series_id ?? "") ?? 0} />)}</div>
         ) : (
           <p className="muted">Gerade keine Veranstaltungen im Vorverkauf.</p>
         )}

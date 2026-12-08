@@ -29,6 +29,7 @@ const MAP: Record<string, string> = {
   TABLES_NOT_BOOKABLE: "Für diese Veranstaltung können gerade keine Tische reserviert werden.",
   TABLE_NOT_FOUND: "Dieser Tisch ist nicht buchbar.",
   TABLE_TAKEN: "Dieser Tisch ist leider gerade vergeben worden. Bitte einen anderen wählen.",
+  REQUEST_ONLY: "Diese Lounge ist nur auf Anfrage buchbar. Bitte über „Anfrage senden“ anfragen.",
   INVALID_GUESTS: "Bitte eine passende Personenzahl für den Tisch angeben.",
   WRONG_AREA: "Diese Veranstaltung gehört zu einem anderen Haus als die geöffnete Kasse.",
 };

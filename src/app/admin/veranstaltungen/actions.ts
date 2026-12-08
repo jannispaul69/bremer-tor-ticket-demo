@@ -3,10 +3,11 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { adminDb } from "@/lib/supabase/admin";
 import { canArea, requirePerm } from "@/lib/staff";
-import { centsFromInput, fromLocalInput, slugify } from "@/lib/format";
+import { centsFromInput, fromLocalInput, slugify, toLocalInput } from "@/lib/format";
 import { processWaitlist, waitlistMail } from "@/lib/waitlist";
 import { sendMail } from "@/lib/email";
 import { ticketDesign } from "@/lib/ticketDesigns";
+import { seriesDates, seriesLabel, type SeriesMode } from "@/lib/series";
 
 async function eventGuard(eventId: string) {
   const staff = await requirePerm("events");
@@ -46,8 +47,18 @@ export async function createEvent(f: FormData) {
 export async function saveEvent(f: FormData) {
   const id = String(f.get("id"));
   await eventGuard(id);
-  const { error } = await adminDb().from("events").update(eventFields(f)).eq("id", id);
+  const fields = eventFields(f);
+  const db = adminDb();
+  const { error } = await db.from("events").update(fields).eq("id", id);
   if (error) throw error;
+  // Reihe: Angaben (ohne Datum/Uhrzeit) auf alle folgenden Termine übernehmen
+  if (f.get("apply_series") === "on") {
+    const { data: me } = await db.from("events").select("series_id, starts_at").eq("id", id).single();
+    if (me?.series_id) {
+      const { starts_at: _s, doors_at: _d, ends_at: _e, sales_start_at: _ss, sales_end_at: _se, ...rest } = fields; // eslint-disable-line @typescript-eslint/no-unused-vars
+      await db.from("events").update(rest).eq("series_id", me.series_id).gt("starts_at", me.starts_at).neq("id", id);
+    }
+  }
   revalidatePath(`/admin/veranstaltungen/${id}`);
   redirect(`/admin/veranstaltungen/${id}?gespeichert=1`);
 }
@@ -184,4 +195,79 @@ export async function waitlistSet(f: FormData) {
     }
   }
   revalidatePath(`/admin/veranstaltungen/${eventId}`);
+}
+
+// ---------------------------------------------------------------------------
+// Wiederholen: aus einem Event eine Reihe machen (jede Woche, alle 2 Wochen, monatlich, einzelne Daten).
+// Jeder Termin wird ein eigenes Event mit Kategorien, Early Bird (Datum verschoben) und Lounge-Zuordnung.
+// ---------------------------------------------------------------------------
+export async function repeatEvent(f: FormData) {
+  const id = String(f.get("id"));
+  await eventGuard(id);
+  const db = adminDb();
+  const { data: e } = await db.from("events").select("*").eq("id", id).single();
+  const mode = String(f.get("mode")) as SeriesMode;
+  if (!["weekly", "biweekly", "monthly_nth", "monthly_day", "dates"].includes(mode)) return;
+  const until = String(f.get("until") ?? "").slice(0, 10) || null;
+  const list = String(f.get("dates") ?? "").split(/[\s,;]+/).filter(Boolean).slice(0, 100);
+  const dates = seriesDates(e.starts_at, mode, until, list);
+  if (!dates.length) redirect(`/admin/veranstaltungen/${id}?serie=leer#wiederholen`);
+  const publish = f.get("publish") === "on";
+
+  let seriesId: string = e.series_id;
+  if (!seriesId) {
+    const { data: s } = await db.from("event_series").insert({ area_id: e.area_id, label: seriesLabel(e.starts_at, mode), rule: { mode, until, base: e.starts_at } }).select("id").single();
+    seriesId = s!.id;
+    await db.from("events").update({ series_id: seriesId }).eq("id", id);
+  }
+  const [{ data: cats }, { data: offers }, { data: existing }] = await Promise.all([
+    db.from("ticket_categories").select("*").eq("event_id", id),
+    db.from("event_table_offers").select("*").eq("event_id", id),
+    db.from("events").select("starts_at").eq("series_id", seriesId),
+  ]);
+  const taken = new Set(((existing ?? []) as { starts_at: string }[]).map((x) => toLocalInput(x.starts_at).slice(0, 10)));
+  const localTime = toLocalInput(e.starts_at).slice(11, 16);
+  const baseMs = new Date(e.starts_at).getTime();
+  const rel = (iso: string | null) => (iso ? new Date(iso).getTime() - baseMs : null);
+  const at = (startMs: number, off: number | null) => (off === null ? null : new Date(startMs + off).toISOString());
+  const offs = { doors_at: rel(e.doors_at), ends_at: rel(e.ends_at), sales_end_at: rel(e.sales_end_at) };
+  const { id: _i, created_at: _c, updated_at: _u, ticket_seq: _s, gallery_published: _g, gallery_published_at: _ga, gallery_cover_id: _gc, slug: _sl, ...rest } = e; // eslint-disable-line @typescript-eslint/no-unused-vars
+  let made = 0;
+  for (const d of dates) {
+    if (taken.has(d)) continue;
+    const start = fromLocalInput(`${d}T${localTime}`)!;
+    const startMs = new Date(start).getTime();
+    const shift = startMs - baseMs;
+    let slug = `${slugify(e.title)}-${d}`;
+    const { data: clash } = await db.from("events").select("id").eq("slug", slug).maybeSingle();
+    if (clash) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
+    const { data: n, error } = await db.from("events").insert({
+      ...rest, slug, series_id: seriesId, status: publish ? "published" : "draft", starts_at: start,
+      doors_at: at(startMs, offs.doors_at), ends_at: at(startMs, offs.ends_at), sales_end_at: at(startMs, offs.sales_end_at),
+    }).select("id").single();
+    if (error || !n) continue;
+    made++;
+    const map = new Map<string, string>();
+    for (const c of ((cats ?? []) as { id: string; early_bird_for: string | null }[]).filter((x) => !x.early_bird_for)) {
+      const { id: oldId, ...cr } = c;
+      const { data: nc } = await db.from("ticket_categories").insert({ ...cr, event_id: n.id }).select("id").single();
+      if (nc) map.set(oldId, nc.id);
+    }
+    for (const c of ((cats ?? []) as { id: string; early_bird_for: string | null; sale_ends_at?: string | null; sale_starts_at?: string | null }[]).filter((x) => x.early_bird_for && map.has(x.early_bird_for))) {
+      const { id: _x, ...cr } = c; // eslint-disable-line @typescript-eslint/no-unused-vars
+      const mv = (iso?: string | null) => (iso ? new Date(new Date(iso).getTime() + shift).toISOString() : iso ?? null);
+      await db.from("ticket_categories").insert({ ...cr, event_id: n.id, early_bird_for: map.get(c.early_bird_for!)!, sale_ends_at: mv(c.sale_ends_at), sale_starts_at: mv(c.sale_starts_at) });
+    }
+    if (offers?.length) await db.from("event_table_offers").insert((offers as Record<string, unknown>[]).map((o) => ({ ...o, event_id: n.id })));
+  }
+  revalidatePath("/admin/veranstaltungen");
+  redirect(`/admin/veranstaltungen/${id}?serie=${made}#wiederholen`);
+}
+
+/** Termin aus der Reihe lösen (bleibt als einzelnes Event bestehen). */
+export async function leaveSeries(f: FormData) {
+  const id = String(f.get("id"));
+  await eventGuard(id);
+  await adminDb().from("events").update({ series_id: null }).eq("id", id);
+  redirect(`/admin/veranstaltungen/${id}#wiederholen`);
 }

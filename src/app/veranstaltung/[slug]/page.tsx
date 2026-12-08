@@ -19,7 +19,8 @@ import "@/app/gallery.css";
 import "@/app/engage.css";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { icsUrlFor, toCal } from "@/lib/calendar-data";
-import { Info, Navigation } from "lucide-react";
+import { Crown, Info, Navigation, Repeat, Users } from "lucide-react";
+import { adminDb } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +47,14 @@ export default async function EventPage({ params, searchParams }: { params: Prom
   const navAddress = e.address || areaAddress || "";
   const navQuery = navAddress && /\d{5}/.test(navAddress) ? navAddress : [e.venue ?? area.name, navAddress || e.city].filter(Boolean).join(", ");
   const routeUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(navQuery)}`;
-  const tables = onSale && e.table_booking ? await eventTables(e.id) : [];
+  const offers = onSale ? await eventTables(e.id) : [];
+  const tables = offers.filter((t) => t.kind !== "lounge");
+  const lounges = offers.filter((t) => t.kind === "lounge");
+  const seriesId = (e as { series_id?: string | null }).series_id;
+  const { data: sibs } = seriesId
+    ? await adminDb().from("events").select("slug, starts_at").eq("series_id", seriesId).eq("status", "published").neq("id", e.id).gte("starts_at", new Date().toISOString()).order("starts_at").limit(12)
+    : { data: [] };
+  const siblings = (sibs ?? []) as { slug: string; starts_at: string }[];
   const freeTables = tables.filter((t) => t.available);
   const gal = e.gallery_published ? await galleryTeaser(e.id) : null;
   const over = new Date(e.ends_at ?? new Date(new Date(e.starts_at).getTime() + 6 * 3600e3)).getTime() < Date.now();
@@ -97,7 +105,32 @@ export default async function EventPage({ params, searchParams }: { params: Prom
               {e.presale_info.split(/\n{2,}/).map((p, i) => <p key={i} className="muted" style={{ fontSize: ".9rem", whiteSpace: "pre-line" }}>{p}</p>)}
             </div>
           )}
+          {siblings.length > 0 && (
+            <div className="stack" style={{ gap: 8 }}>
+              <b className="row" style={{ gap: 8 }}><Repeat size={16} />Weitere Termine</b>
+              <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>{siblings.map((x) => <Link key={x.slug} href={`/veranstaltung/${x.slug}`} className="chip">{dateLong(x.starts_at)}, {time(x.starts_at)} Uhr</Link>)}</div>
+            </div>
+          )}
           {e.description && <div className="stack" style={{ maxWidth: "68ch" }}>{e.description.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}</div>}
+          {lounges.length > 0 && (
+            <section className="stack" id="lounges">
+              <h2 className="row" style={{ gap: 8, fontSize: "1.3rem" }}><Crown size={20} />VIP-Lounges</h2>
+              <div className="lounge-grid">
+                {lounges.map((l) => (
+                  <Link key={l.table_id} href={`/veranstaltung/${e.slug}/lounge/${l.table_id}`} className="card lounge-card">
+                    <div className="lounge-img" style={l.images[0] ? { backgroundImage: `url('${l.images[0]}')` } : undefined}>{!l.available && <span className="chip bad">vergeben</span>}</div>
+                    <div className="stack" style={{ gap: 4, padding: 14 }}>
+                      <b>{l.label}</b>
+                      {l.seats && <span className="muted row" style={{ gap: 4, fontSize: ".85rem" }}><Users size={13} />bis {l.seats} Personen</span>}
+                      {l.description && <span className="muted lounge-desc">{l.description}</span>}
+                      <span style={{ fontSize: ".9rem" }}>{l.min_spend_cents > 0 && <>Mindestverzehr <b>{eur(l.min_spend_cents)}</b></>}{l.rent_cents > 0 && <> · Miete {eur(l.rent_cents)}</>}</span>
+                      <span className="lounge-cta">{l.available ? (l.booking_mode === "request" ? "Anfragen →" : "Ansehen & buchen →") : "Details →"}</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
           <p className="dim" style={{ fontSize: ".82rem" }}>Veranstalter: {area.legal_entity ?? area.name}{area.contact_email ? ` · ${area.contact_email}` : ""}</p>
         </div>
         <div className="sticky stack">
