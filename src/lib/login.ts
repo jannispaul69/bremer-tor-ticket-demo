@@ -30,5 +30,17 @@ export async function sendLoginLink(formData: FormData) {
   });
   if (error) console.error("[login]", error.message);
   // Immer gleiche Antwort, damit niemand testen kann, welche Adressen existieren
-  redirect(`${back}?gesendet=1`);
+  redirect(`${back}?gesendet=1&email=${encodeURIComponent(email)}`);
+}
+
+/** Anmeldung mit dem Code aus der Login-Mail (nötig in der Mitarbeiter-App: der Link öffnet sich sonst im Browser). */
+export async function verifyLoginCode(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const code = String(formData.get("code") ?? "").replace(/\s/g, "");
+  const back = String(formData.get("back") ?? "/admin/login") === "/konto" ? "/konto" : "/admin/login";
+  if (!email || !/^[0-9]{6,10}$/.test(code)) redirect(`${back}?gesendet=1&email=${encodeURIComponent(email)}&fehler=code`);
+  const db = await userDb();
+  const { error } = await db.auth.verifyOtp({ email, token: code, type: "email" });
+  if (error) redirect(`${back}?gesendet=1&email=${encodeURIComponent(email)}&fehler=code`);
+  redirect(back);
 }

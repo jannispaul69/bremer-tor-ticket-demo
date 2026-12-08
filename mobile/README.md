@@ -1,8 +1,12 @@
 # Bremer Tor Tickets – iOS- und Android-App
 
-Native Hülle (Capacitor 9) um den Live-Shop https://bremer-tor-ticket-demo.vercel.app.
-Alles, was im Shop live geht, ist sofort auch in der App (Kundenshop, Konto, Verwaltung,
-Einlass-Scanner, Abendkasse, VIP-App). App-ID: `de.bremertor.tickets`.
+Mitarbeiter-App: native Hülle (Capacitor 9) um https://bremer-tor-ticket-demo.vercel.app.
+Die App hängt `BremerTorApp` an den User-Agent; der Shop zeigt dann nur Login, Verwaltung, Einlass-Scanner,
+Abendkasse, VIP-App und Freigetränk-Scanner (`src/lib/app.ts`, `src/proxy.ts`), ohne Shop-Kopf, -Fuß und Cookie-Hinweis.
+Änderungen am Shop sind sofort in der App, ohne neue Installation. App-ID: `de.bremertor.tickets`.
+
+Login in der App: E-Mail eingeben, dann den Code aus der Login-Mail eintippen (der Link würde sich im Browser öffnen).
+Dafür muss die Supabase-Vorlage "Magic Link" den Code enthalten: `{{ .Token }}`.
 
 Native Extras: Kamera-Freigabe für Scanner/QR, Foto-Upload, eigenes Icon und Startbild,
 Offline-Hinweis ohne Netz. Links zu fremden Seiten (z. B. Zahlung, Instagram) öffnen im Browser.

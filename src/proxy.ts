@@ -1,8 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { appAllows, isAppUa } from "@/lib/app";
 
 // Hält die Supabase-Session frisch und merkt sich UTM-Parameter für die Auswertung (Herkunft der Bestellung).
 export async function proxy(request: NextRequest) {
+  // Mitarbeiter-App: nur Verwaltung und Arbeitsseiten, Kunden-Shop leitet zum Login (der leitet Angemeldete zur Startseite ihrer Rolle)
+  if (isAppUa(request.headers.get("user-agent")) && !appAllows(request.nextUrl.pathname)) {
+    return NextResponse.redirect(new URL("/admin/login", request.url));
+  }
+
   let response = NextResponse.next({ request });
 
   // Im Testmodus (ohne Supabase) gibt es nichts aufzufrischen.

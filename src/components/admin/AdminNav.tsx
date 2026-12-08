@@ -4,7 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Drawer } from "vaul";
 import {
-  Armchair, BellRing, Crown, RefreshCw, CalendarDays, Mail, ChartNoAxesColumn, Wine, DoorOpen, Gift, Images, Link2, LogOut, Menu, PartyPopper, Receipt, ScanLine, Sparkles, Store, Wallet, UsersRound, UserRoundCog, X,
+  Armchair, BellRing, GlassWater, Crown, RefreshCw, CalendarDays, Mail, ChartNoAxesColumn, Wine, DoorOpen, Gift, Images, Link2, LogOut, Menu, PartyPopper, Receipt, ScanLine, Sparkles, Store, Wallet, UsersRound, UserRoundCog, X,
   type LucideIcon,
 } from "lucide-react";
 
@@ -31,6 +31,7 @@ const LINKS: { href: string; label: string; short?: string; Icon: LucideIcon; pe
   { href: "/kasse", label: "Abendkasse öffnen", short: "Kasse", Icon: Store, perm: "pos" },
   { href: "/einlass", label: "Scanner öffnen", short: "Scanner", Icon: ScanLine, perm: "scan" },
   { href: "/vip", label: "VIP-App öffnen", short: "VIP", Icon: BellRing, perm: "vip.serve" },
+  { href: "/admin/freigetraenk", label: "Freigetränk einlösen", short: "Getränk", Icon: GlassWater, perm: "drinks" },
 ];
 // Auf dem Handy direkt in der Leiste unten, der Rest unter „Mehr“
 const TAB = ["/admin", "/admin/veranstaltungen", "/admin/bestellungen", "/einlass"];
@@ -88,7 +89,7 @@ export function AdminTabBar({ perms, who, scopeText }: { perms: Perm[]; who: str
               ))}
             </div>
             <div className="row" style={{ marginTop: 14, gap: 8 }}>
-              <Link href="/" className="btn grow">Zum Shop</Link>
+              <Link href="/" className="btn grow no-app">Zum Shop</Link>
               <form action="/auth/logout" method="post" className="grow" style={{ display: "flex" }}><button className="btn grow"><LogOut size={16} />Abmelden</button></form>
             </div>
           </Drawer.Content>
