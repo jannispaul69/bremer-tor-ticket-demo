@@ -12,8 +12,11 @@ export default async function StaffLogin({ searchParams }: { searchParams: Promi
   if (staff) redirect(staff.home);
   const user = await currentUser();
   return (
-    <div className="card pad stack" style={{ maxWidth: 440, margin: "0 auto" }}>
-      <h1>Verwaltung</h1>
+    <div className="card stack" style={{ gap: 16 }}>
+      <div className="row" style={{ gap: 12, flexWrap: "nowrap" }}>
+        <span style={{ width: 42, height: 42, borderRadius: 11, background: "#18181b", color: "#fff", display: "grid", placeItems: "center", fontWeight: 700, fontSize: ".78rem", letterSpacing: ".03em" }}>BTT</span>
+        <div><h1 style={{ fontSize: "1.3rem" }}>Anmelden</h1><div className="dim" style={{ fontSize: ".88rem" }}>Bremer Tor Tickets · Mitarbeiter</div></div>
+      </div>
       {user && <div className="notice bad">{user.email} ist nicht als Mitarbeiter:in freigeschaltet. Bitte an einen Admin wenden.</div>}
       {sp.gesendet ? (
         <div className="stack">

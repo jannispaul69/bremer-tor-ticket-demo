@@ -21,7 +21,7 @@ export default async function VouchersAdmin({ searchParams }: { searchParams: Pr
   const an = (id: string) => staff.areas.find((a) => a.id === id)?.name;
   return (
     <>
-      <div><div className="label">Gutscheine & Rabatte</div><h1>{scope.label}</h1></div>
+      <div><h1>Gutscheine & Rabatte</h1><div className="ad-scope">{scope.label}</div></div>
       <AreaFilter staff={staff} path="/admin/gutscheine" current={sp.bereich} />
       <div className="kpis">
         <div className="kpi"><span className="label">Gutscheine (letzte 200)</span><b>{int(vouchers.length)}</b></div>
@@ -42,7 +42,7 @@ export default async function VouchersAdmin({ searchParams }: { searchParams: Pr
         </section>
       )}
 
-      <section className="card pad stack">
+      <section className="card pad stack" id="neu">
         <h3>Rabattcodes</h3>
         <div className="tbl-wrap"><table><thead><tr><th>Code</th>{!scope.selected && <th>Bereich</th>}<th>Rabatt</th><th className="r">Genutzt</th><th>Gültig bis</th><th>Status</th><th></th></tr></thead>
           <tbody>{(dcs ?? []).map((d) => (

@@ -18,7 +18,7 @@ export default async function TrackingAdmin({ searchParams }: { searchParams: Pr
   const link = ev && src ? `${site}/veranstaltung/${ev.slug}?${new URLSearchParams({ utm_source: src[0], utm_medium: src[1], utm_campaign: sp.kampagne || ev.slug })}` : null;
   return (
     <>
-      <div><div className="label">Tracking & Links</div><h1>{scope.label}</h1>
+      <div><h1>Tracking & Links</h1><div className="ad-scope">{scope.label}</div>
         <p className="muted" style={{ maxWidth: "70ch" }}>Pixel werden nur nach Zustimmung im Cookie-Hinweis geladen. Jeder Bereich hat eigene Konten, damit Werbekosten und Verkäufe sauber getrennt bleiben. Die Herkunft jeder Bestellung (UTM-Link) steht in Übersicht und Bestellungen.</p></div>
       <AreaFilter staff={staff} path="/admin/tracking" current={sp.bereich} />
 

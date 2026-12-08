@@ -25,7 +25,7 @@ export default async function MevntAdmin({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <div><div className="label">Mevnt-Abgleich</div><h1>{scope.label}</h1></div>
+      <div><h1>Mevnt-Abgleich</h1><div className="ad-scope">{scope.label}</div></div>
       <AreaFilter staff={staff} path="/admin/mevnt" current={sp.bereich} />
       {sp.ok === "zuordnung" && <p className="chip ok" style={{ alignSelf: "flex-start" }}>Zuordnung gespeichert.</p>}
       {sp.aktion && <p className="chip ok" style={{ alignSelf: "flex-start" }}>Event {ACT[sp.aktion] ?? "übertragen"}.</p>}

@@ -9,7 +9,7 @@ export default async function DrinkScanPage() {
   await requirePerm("drinks");
   return (
     <div className="scan-wrap stack">
-      <div><div className="label">Bar</div><h1>Freigetränk einlösen</h1>
+      <div><h1>Freigetränk einlösen</h1>
         <p className="muted">QR-Code auf der Freigetränk-Seite des Gastes scannen. Weil du angemeldet bist, brauchst du keine PIN.</p></div>
       <DrinkScanner />
     </div>

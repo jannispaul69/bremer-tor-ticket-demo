@@ -65,7 +65,7 @@ export async function requireStaff(roles?: string[]) {
 export function scopeFor(staff: StaffCtx, bereich: string | undefined) {
   const selected = bereich && bereich !== "alle" ? staff.areas.find((a) => a.slug === bereich) ?? null : null;
   const ids = selected ? [selected.id] : staff.areas.map((a) => a.id);
-  return { selected, ids, label: selected ? selected.name : staff.areaIds === null ? "Gesamt (alle Bereiche)" : "Gesamt (meine Bereiche)" };
+  return { selected, ids, label: selected ? selected.name : staff.areaIds === null ? "Alle Häuser" : "Meine Häuser" };
 }
 
 export function canArea(staff: StaffCtx, areaId: string) {

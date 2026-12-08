@@ -141,7 +141,7 @@ export default async function AdminVip({ searchParams }: { searchParams: Promise
   return (
     <>
       <div className="row between">
-        <div><div className="label">VIP-Service</div><h1>{scope.label}</h1></div>
+        <div><h1>VIP-Service</h1><div className="ad-scope">{scope.label}</div></div>
         <Link className="btn" href="/vip"><Smartphone size={16} />VIP-App öffnen</Link>
       </div>
       <AreaFilter staff={staff} path="/admin/vip" current={sp.bereich} extra={{ ansicht: tab === "tische" ? "tische" : undefined }} />

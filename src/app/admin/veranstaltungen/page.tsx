@@ -17,14 +17,34 @@ export default async function Events({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <div className="row between">
-        <div><div className="label">Veranstaltungen</div><h1>{scope.label}</h1></div>
+        <div><h1>Veranstaltungen</h1><div className="ad-scope">{scope.label}</div></div>
         <div className="row">
-          <Link className="btn" href={`/admin/veranstaltungen?${sp.vergangen ? "" : "vergangen=1&"}${sp.bereich ? `bereich=${sp.bereich}` : ""}`}>{sp.vergangen ? "Nur kommende" : "Mit vergangenen"}</Link>
+          <Link className="btn" href={`/admin/veranstaltungen?${sp.vergangen ? "" : "vergangen=1&"}${sp.bereich ? `bereich=${sp.bereich}` : ""}`}>{sp.vergangen ? "Nur kommende" : "Vergangene zeigen"}</Link>
           <Link className="btn pri" href={`/admin/veranstaltungen/neu${sp.bereich ? `?bereich=${sp.bereich}` : ""}`}>Neue Veranstaltung</Link>
         </div>
       </div>
       <AreaFilter staff={staff} path="/admin/veranstaltungen" current={sp.bereich} extra={{ vergangen: sp.vergangen }} />
-      <div className="tbl-wrap"><table>
+      {/* Handy: kompakte Karten */}
+      <div className="ad-evlist">
+        {list.length === 0 && <p className="muted">Keine Veranstaltungen.</p>}
+        {list.map((e) => {
+          const pct = e.capacity ? Math.min(100, (e.sold / e.capacity) * 100) : 0;
+          const d = new Date(e.starts_at);
+          return (
+            <Link key={e.event_id} href={`/admin/veranstaltungen/${e.event_id}`} className="ad-ev">
+              <span className="ad-ev-date"><b>{d.toLocaleDateString("de-DE", { day: "2-digit", timeZone: "Europe/Berlin" })}</b><small>{d.toLocaleDateString("de-DE", { month: "short", timeZone: "Europe/Berlin" }).replace(".", "")}</small></span>
+              <span className="ad-ev-main">
+                <span className="ad-ev-title">{e.title}</span>
+                <span className="ad-ev-meta">{time(e.starts_at)} Uhr · {staff.areas.find((a) => a.id === e.area_id)?.name}</span>
+                <span className="bar"><i style={{ width: `${pct}%` }} /></span>
+                <span className="ad-ev-meta"><b>{int(e.sold)}</b> von {int(e.capacity)} verkauft · {eur0(e.revenue_cents)}</span>
+              </span>
+              <span className={`chip ${STATUS[e.status]?.[1] ?? ""}`}>{STATUS[e.status]?.[0] ?? e.status}</span>
+            </Link>
+          );
+        })}
+      </div>
+      <div className="tbl-wrap ad-evtable"><table>
         <thead><tr><th>Datum</th><th>Veranstaltung</th>{!scope.selected && <th>Bereich</th>}<th>Status</th><th>Auslastung</th><th className="r">Verkauft</th><th className="r">Eingelassen</th><th className="r">Umsatz</th></tr></thead>
         <tbody>
           {list.length === 0 && <tr><td colSpan={8} className="muted">Keine Veranstaltungen.</td></tr>}

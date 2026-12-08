@@ -72,7 +72,7 @@ export default async function NewsletterAdmin({ searchParams }: { searchParams: 
 
   return (
     <>
-      <div><div className="label">Newsletter & Mails</div><h1>{scope.label}</h1></div>
+      <div><h1>Newsletter & Mails</h1><div className="ad-scope">{scope.label}</div></div>
       <AreaFilter staff={staff} path="/admin/newsletter" current={sp.bereich} />
       {!provider && <p className="chip warn" style={{ alignSelf: "flex-start", whiteSpace: "normal" }}>Noch kein Mail-Anbieter verbunden: Mails werden nicht verschickt, sondern nur unten im Protokoll gespeichert (mit Vorschau).</p>}
       {sp.ok === "gesendet" && <p className="chip ok" style={{ alignSelf: "flex-start" }}>Newsletter an {sp.n} Empfänger verschickt.</p>}

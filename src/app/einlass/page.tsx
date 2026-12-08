@@ -21,8 +21,8 @@ export default async function EntryPage({ searchParams }: { searchParams: Promis
   if (!ev) {
     return (
       <div className="scan-wrap stack">
-        <h1>Einlass</h1>
-        <p className="muted">Veranstaltung wählen:</p>
+        <h1>Welche Veranstaltung?</h1>
+        <p className="muted">Tippe auf die Veranstaltung, für die du gerade Einlass machst.</p>
         {events.length === 0 && <p className="muted">Keine Veranstaltungen in den nächsten 14 Tagen.</p>}
         {events.map((e) => (
           <Link key={e.id} href={`/einlass?event=${e.id}`} className="card pad" style={{ textDecoration: "none" }}>
