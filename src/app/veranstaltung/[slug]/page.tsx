@@ -62,7 +62,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
         offers: d.categories.map((c) => ({ "@type": "Offer", name: c.name, price: (c.price_cents / 100).toFixed(2), priceCurrency: "EUR", availability: (d.availability[c.id] ?? 0) > 0 ? "https://schema.org/InStock" : "https://schema.org/SoldOut" })),
       }).replace(/</g, "\\u003c") }} />
       <Tracking config={area.tracking} events={[{ name: "PageView" }, { name: "ViewContent", id: e.id }]} />
-      <div className="ev-hero" style={{ backgroundImage: `url('${eventImage(e)}')` }} />
+      <div className="ev-hero" style={{ backgroundImage: `url('${eventImage(e)}')` }}>{area.logo_url && <img src={area.logo_url} alt={area.name} className="ev-hero-logo" />}</div>
       <div className="detail">
         <div className="stack lg">
           <div className="stack" style={{ gap: 6 }}>

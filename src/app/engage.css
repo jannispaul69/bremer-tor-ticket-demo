@@ -36,6 +36,7 @@
 .wl-pass small { display: block; font-size: .64rem; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); font-weight: 600; }
 .wl-top { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: .9rem; }
 .wl-logo { width: 32px; height: 32px; border-radius: 8px; background: #26282d; display: grid; place-items: center; font-family: var(--f-display); font-size: .7rem; font-weight: 700; border-bottom: 2px solid var(--accent); }
+.wl-arealogo { height: 30px; max-width: 110px; object-fit: contain; object-position: left center; }
 .wl-date { text-align: right; font-size: .85rem; }
 .wl-primary b { font-family: var(--f-display); font-size: 1.45rem; line-height: 1.15; display: block; }
 .wl-fields { display: flex; gap: 14px; justify-content: space-between; font-size: .95rem; }

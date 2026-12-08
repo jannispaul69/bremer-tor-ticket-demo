@@ -40,7 +40,7 @@ export default async function Beleg({ params }: { params: Promise<{ id: string }
         {o.status !== "paid" && <div className="chip bad">{o.status === "refunded" ? "storniert" : "nicht bezahlt"}</div>}
         <p className="dim" style={{ fontSize: ".75rem" }}>Enthaltene MwSt. und TSE-Angaben folgen, sobald die Kasse an eine zertifizierte TSE angebunden ist.</p>
       </section>
-      {tickets.length > 0 && <div className="tickets">{await Promise.all(tickets.map((tk) => TicketCard({ t: tk, areaName: o.areas.name, accent: o.areas.accent })))}</div>}
+      {tickets.length > 0 && <div className="tickets">{await Promise.all(tickets.map((tk) => TicketCard({ t: tk, areaName: o.areas.name, logo: o.areas.logo_url, accent: o.areas.accent })))}</div>}
     </div>
   );
 }

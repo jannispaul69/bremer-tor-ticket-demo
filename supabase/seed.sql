@@ -4,13 +4,13 @@
 
 insert into public.areas (id, slug, name, legal_entity, tagline, city, accent, logo_url, contact_email, ticket_prefix, sort) values
   ('a0000000-0000-4000-8000-000000000001', 'bremer-tor-event', 'Bremer Tor Event', 'Bremer Tor Gefken GmbH', 'Events & Ausflüge', 'Delmenhorst', '#E2DCCF',
-   'https://static.wixstatic.com/media/414c6d_158e6e885a494b9996d073d88291115a~mv2.png/v1/fill/w_604,h_214,al_c,q_85/Logo_BremerTor_Event_v_weiss.png', 'info@bremer-tor.de', 'BTE', 1),
+   '/logos/bremer-tor-event.webp', 'info@bremer-tor.de', 'BTE', 1),
   ('a0000000-0000-4000-8000-000000000002', 'bremer-tor', 'Bremer Tor', 'Bremer Tor Gefken GmbH', 'Partys, Brunch & Feiern', 'Delmenhorst', '#C4383F',
    'https://static.wixstatic.com/media/414c6d_d6333cf8d7f54ff68405f35c9ebe5b3f~mv2.png/v1/crop/x_3,y_0,w_400,h_163/fill/w_380,h_154,al_c,q_85/Logo_BTE_Schierenbeck.png', 'info@bremer-tor.de', 'BT', 2),
-  ('a0000000-0000-4000-8000-000000000003', 'hudson-eventloft', 'Hudson Eventloft', null, 'Eventloft über den Dächern Bremens', 'Bremen', '#C9A46A', 'https://static.wixstatic.com/media/414c6d_a30c140c6da344fcb00d5ebb69a63d8b~mv2.jpg', 'info@hudson-bremen.de', 'HE', 3),
+  ('a0000000-0000-4000-8000-000000000003', 'hudson-eventloft', 'Hudson Eventloft', null, 'Eventloft über den Dächern Bremens', 'Bremen', '#C9A46A', '/logos/hudson-eventloft.webp', 'info@hudson-bremen.de', 'HE', 3),
   ('a0000000-0000-4000-8000-000000000004', 'seebuehne-bremen', 'Seebühne Bremen', null, 'Open-Air-Bühne am Wasser', 'Bremen', '#5FB3C8', null, null, 'SB', 4),
   ('a0000000-0000-4000-8000-000000000005', 'brinkumer-3days', 'Brinkumer 3Days', null, 'Charity-Festival in Brinkum', 'Stuhr', '#6CC08B', null, null, 'B3', 6),
-  ('a0000000-0000-4000-8000-000000000006', 'waldbuehne-bremen', 'Waldbühne Bremen', null, 'Open-Air-Bühne im Bürgerpark', 'Bremen', '#7FA36B', null, null, 'WB', 5);
+  ('a0000000-0000-4000-8000-000000000006', 'waldbuehne-bremen', 'Waldbühne Bremen', null, 'Open-Air-Bühne im Bürgerpark', 'Bremen', '#7FA36B', '/logos/waldbuehne-bremen.webp', null, 'WB', 5);
 
 -- Angaben für die Startseite (aus den Websites der Häuser, Stand 02.12.2026)
 update public.areas set website_url = 'https://www.bremer-tor-event.de', address = 'Bremer Straße 327, 27751 Delmenhorst',

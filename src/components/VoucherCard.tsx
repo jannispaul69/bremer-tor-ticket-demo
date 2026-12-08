@@ -1,5 +1,7 @@
 import { designOf } from "@/lib/voucherDesigns";
 import { eur } from "@/lib/format";
+import { HOUSE_LOGOS } from "@/lib/areaLogos";
+import { Logo } from "./Logo";
 
 /** Gutscheinkarte im gewählten Design. Wird in der Vorschau, auf der Bestellseite und in der Druckansicht genutzt. */
 export function VoucherCard({ design, cents, name, message, code, expires, cardRef, shine }: {
@@ -17,6 +19,7 @@ export function VoucherCard({ design, cents, name, message, code, expires, cardR
         <div className="vx-for">{name ? `für ${name}` : "Wertgutschein"}</div>
         {message && <div className="vx-msg">„{message}“</div>}
       </div>
+      <div className="vx-houses" aria-label="Gültig in allen Häusern">{HOUSE_LOGOS.map((h) => <Logo key={h.slug} src={h.src} name={h.name} />)}</div>
       <div className="vx-bottom"><span className="mono">{code ?? "GS-••••-••••"}</span><span>{expires ?? "Gültig in allen 4 Häusern"}</span></div>
     </div>
   );
