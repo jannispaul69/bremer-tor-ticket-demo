@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, Clock, GlassWater, Lock, XCircle } from "lucide-react";
-import { DRINK_TERMS, getDrinkVoucher } from "@/lib/drinks";
+import QRCode from "qrcode";
+import { DRINK_TERMS, drinkUrl, getDrinkVoucher } from "@/lib/drinks";
 import { canArea, getStaff } from "@/lib/staff";
 import { dateLong, dateTime } from "@/lib/format";
 import { redeemDrink } from "./actions";
@@ -29,6 +30,8 @@ export default async function DrinkPage({ params, searchParams }: { params: Prom
   // Grün nur direkt nach dem Einlösen (wer später neu lädt, sieht „bereits eingelöst“)
   const justNow = r === "ok" && v.redeemed_at && Date.now() - new Date(v.redeemed_at).getTime() < 3 * 60e3;
   const name = v.newsletter_subscribers.first_name;
+  // QR für das Personal: in der Bremer-Tor-App (Verwaltung > Freigetränk einlösen) scannen, dann ohne PIN einlösen
+  const qr = !v.redeemed_at && !expired && !staffOk ? await QRCode.toString(drinkUrl(v.token), { type: "svg", margin: 1, errorCorrectionLevel: "M" }) : "";
 
   return (
     <div className="drink-wrap" style={{ ["--accent" as string]: v.areas.accent }}>
@@ -49,7 +52,8 @@ export default async function DrinkPage({ params, searchParams }: { params: Prom
             <div className="drink-state bad"><Clock size={34} /><b>Abgelaufen</b><span>Dieses Freigetränk war bis {dateLong(v.valid_until)} gültig.</span></div>
           ) : (
             <>
-              <div className="drink-note"><Lock size={16} /><span><b>Nur vom Personal einzulösen.</b> Bitte zeig diese Seite an der Bar und tippe nicht selbst auf „Einlösen“, sonst ist das Getränk verfallen.</span></div>
+              {qr && <div className="drink-qr" aria-label="QR-Code für das Personal" dangerouslySetInnerHTML={{ __html: qr }} />}
+              <div className="drink-note"><Lock size={16} /><span><b>Nur vom Personal einzulösen.</b> Bitte zeig diese Seite an der Bar (das Personal scannt den Code) und tippe nicht selbst auf „Einlösen“, sonst ist das Getränk verfallen.</span></div>
               {r && MSG[r] && <p className={`chip ${MSG[r][0]}`} style={{ whiteSpace: "normal" }}>{MSG[r][1]}</p>}
               <details className="drink-staff" open={staffOk || !!r}>
                 <summary>Für das Personal</summary>

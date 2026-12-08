@@ -1,0 +1,105 @@
+name: Mobile-Apps (Android + iOS)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-apps.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: Android-APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npx cap sync android
+      - name: APK bauen
+        working-directory: mobile/android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: ./gradlew assembleRelease --no-daemon
+      - run: cp android/app/build/outputs/apk/release/app-release.apk BremerTorTickets-${{ github.run_number }}.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: mobile/BremerTorTickets-${{ github.run_number }}.apk
+      - name: APK als Download-Release "android-test" veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp BremerTorTickets-${{ github.run_number }}.apk BremerTorTickets.apk
+          gh release delete android-test --yes --cleanup-tag || true
+          gh release create android-test BremerTorTickets.apk --prerelease \
+            --title "Android-Test-App (Build ${{ github.run_number }})" \
+            --notes "Test-APK aus ${{ github.sha }}. Auf dem Android-Handy herunterladen und installieren (Installation aus unbekannten Quellen erlauben)." \
+            --target ${{ github.sha }}
+
+  ios:
+    name: iOS (Build, TestFlight wenn Apple-Schlüssel hinterlegt)
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      HAS_APPLE_KEY: ${{ secrets.APPLE_API_KEY_P8 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: Testbuild ohne Signatur (prüft nur, ob die App kompiliert)
+        if: env.HAS_APPLE_KEY != 'true'
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 40
+      - name: Archivieren und zu TestFlight hochladen
+        if: env.HAS_APPLE_KEY == 'true'
+        env:
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s' "$APPLE_API_KEY_P8" > "$KEY"
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $KEY -authenticationKeyID $APPLE_API_KEY_ID -authenticationKeyIssuerID $APPLE_API_ISSUER_ID"
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/App.xcarchive \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            $AUTH archive | tail -n 40
+          cat > build/ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/App.xcarchive \
+            -exportOptionsPlist build/ExportOptions.plist -exportPath build/export \
+            $AUTH | tail -n 40

@@ -9,6 +9,7 @@ import { Spotlight } from "@/components/Spotlight";
 import "./pages.css";
 import { ConsentBanner, CookieSettingsLink } from "@/components/Tracking";
 import { isTestMode } from "@/lib/payments";
+import { AppBar } from "@/components/AppBar";
 
 export const metadata: Metadata = {
   title: { default: "Bremer Tor Tickets", template: "%s · Bremer Tor Tickets" },
@@ -19,8 +20,10 @@ export const viewport: Viewport = { themeColor: "#0e0f11", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="de">
+    <html lang="de" suppressHydrationWarning>
       <head>
+        {/* Mitarbeiter-App: Shop-Kopf, -Fuß und Cookie-Hinweis ausblenden (CSS über html[data-app]) */}
+        <script dangerouslySetInnerHTML={{ __html: `if(/BremerTorApp/.test(navigator.userAgent))document.documentElement.setAttribute("data-app","")` }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         {/* OFFEN: Für DSGVO-Sicherheit Schriften später lokal ausliefern statt von Google Fonts. */}
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" />
@@ -29,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {isDemo() ? (
           <div className="testbar"><span className="hide-sm">Testversion mit Beispieldaten: Zahlung nur simuliert, Daten werden zwischendurch zurückgesetzt.</span><span className="show-sm">Testversion mit Beispieldaten</span> · <a href="/admin">Verwaltung</a> · <a href="/einlass">Scanner</a></div>
         ) : isTestMode() && <div className="testbar">Testmodus: Zahlungen werden nur simuliert, es fließt kein Geld.</div>}
+        <AppBar />
         <header className="top">
           <div className="wrap">
             <Link href="/" className="brand"><span className="brand-mark">BTT</span>Bremer Tor Tickets</Link>

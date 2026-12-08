@@ -676,3 +676,13 @@ main { flex: 1; padding: 24px 0 56px; }
 .td-opt input { position: absolute; opacity: 0; pointer-events: none; }
 .td-img { aspect-ratio: 9 / 10; border-radius: 8px; background: #101014 top center / cover no-repeat; }
 .td-opt small { font-size: .75rem; line-height: 1.3; }
+
+/* ---------- Mitarbeiter-App (Android/iOS): nur Verwaltung, kein Shop-Rahmen ---------- */
+.appbar { display: none; }
+html[data-app] .top, html[data-app] .foot, html[data-app] .consent, html[data-app] .testbar, html[data-app] .no-app,
+html[data-app] .tabbar:not(.admin-tabs) { display: none !important; }
+html[data-app] body { padding-top: env(safe-area-inset-top); }
+html[data-app] .appbar { display: flex; gap: 6px; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 30; }
+.appbar a, .appbar button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 10px; border: 0; background: var(--surface2); color: inherit; font: inherit; font-size: .85rem; font-weight: 600; text-decoration: none; }
+.appbar form { margin: 0; }
+@media (max-width: 720px) { html[data-app] main { padding-bottom: calc(24px + env(safe-area-inset-bottom)); } html[data-app] .admin main, html[data-app] main:has(.admin) { padding-bottom: calc(92px + env(safe-area-inset-bottom)); } }

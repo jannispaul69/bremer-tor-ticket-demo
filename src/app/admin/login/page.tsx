@@ -1,12 +1,12 @@
 import { redirect } from "next/navigation";
-import { sendLoginLink } from "@/lib/login";
+import { sendLoginLink, verifyLoginCode } from "@/lib/login";
 import { getStaff } from "@/lib/staff";
 import { currentUser } from "@/lib/supabase/server";
 import { isDemo } from "@/lib/mode";
 
 export const dynamic = "force-dynamic";
 
-export default async function StaffLogin({ searchParams }: { searchParams: Promise<{ gesendet?: string; fehler?: string; fehlt?: string }> }) {
+export default async function StaffLogin({ searchParams }: { searchParams: Promise<{ gesendet?: string; fehler?: string; fehlt?: string; email?: string }> }) {
   const sp = await searchParams;
   const staff = await getStaff();
   if (staff) redirect(staff.home);
@@ -15,9 +15,23 @@ export default async function StaffLogin({ searchParams }: { searchParams: Promi
     <div className="card pad stack" style={{ maxWidth: 440, margin: "0 auto" }}>
       <h1>Verwaltung</h1>
       {user && <div className="notice bad">{user.email} ist nicht als Mitarbeiter:in freigeschaltet. Bitte an einen Admin wenden.</div>}
-      {sp.gesendet ? <div className="notice ok">Wenn die Adresse freigeschaltet ist, kommt gleich ein Login-Link.</div> : (
+      {sp.gesendet ? (
+        <div className="stack">
+          <div className="notice ok">Wenn die Adresse freigeschaltet ist, kommt gleich eine Mail mit Login-Link und Code.</div>
+          {sp.email && (
+            <form action={verifyLoginCode} className="stack">
+              <input type="hidden" name="email" value={sp.email} />
+              <label className="field"><span>Code aus der Mail (in der App immer den Code nutzen)</span>
+                <input name="code" inputMode="numeric" pattern="[0-9 ]*" autoComplete="one-time-code" maxLength={12} required placeholder="123456" /></label>
+              {sp.fehler === "code" && <div className="notice bad">Der Code passt nicht oder ist abgelaufen. Bitte neu anfordern.</div>}
+              <button className="btn pri">Anmelden</button>
+              <a href="/admin/login" className="dim" style={{ fontSize: ".85rem" }}>Andere Adresse oder neuen Code anfordern</a>
+            </form>
+          )}
+        </div>
+      ) : (
         <form action={sendLoginLink} className="stack">
-          <input type="hidden" name="next" value="/admin" />
+          <input type="hidden" name="next" value="/admin/login" />
           {isDemo() && <div className="notice">Testversion: Anmeldung sofort ohne E-Mail. Admin-Zugang: <b>jannis@bremer-tor.de</b></div>}
           <label className="field"><span>Dienstliche E-Mail</span><input type="email" name="email" required autoComplete="email" defaultValue={isDemo() ? "jannis@bremer-tor.de" : undefined} /></label>
           {sp.fehler === "unbekannt" ? <div className="notice bad">Diese Adresse ist nicht als Mitarbeiter:in angelegt.</div> : sp.fehler && <div className="notice bad">Bitte eine gültige E-Mail-Adresse eingeben.</div>}

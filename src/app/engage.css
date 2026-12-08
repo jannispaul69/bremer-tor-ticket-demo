@@ -100,3 +100,5 @@ a.kpi:hover { border-color: var(--dim); }
 .drink-state.bad { background: #b91c1c; color: #fff; }
 .drink-terms { text-align: left; font-size: .78rem; color: var(--dim, #8a8d94); margin: 6px 0 0; padding-left: 18px; }
 .drink-teaser { border-color: var(--accent, #d4af37); }
+.drink-qr { width: 200px; max-width: 70%; margin: 0 auto; background: #fff; border-radius: 12px; padding: 8px; }
+.drink-qr svg { display: block; width: 100%; height: auto; }

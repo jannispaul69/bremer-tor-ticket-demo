@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BellOff, BellRing, Send, Share } from "lucide-react";
 
 // Push-Nachrichten für die VIP-App: Gerät anmelden, damit neue Aufträge auch bei gesperrtem Handy ankommen.
-type State = "loading" | "unsupported" | "ios-install" | "off" | "denied" | "on";
+type State = "loading" | "unsupported" | "ios-install" | "off" | "denied" | "on" | "app";
 
 function b64ToBytes(b64: string) {
   const pad = "=".repeat((4 - (b64.length % 4)) % 4);
@@ -37,6 +37,8 @@ export function PushSetup({ vapidKey, zoneIds = [], kinds = ["order", "call", "b
   useEffect(() => {
     let stop = false;
     (async () => {
+      // Mitarbeiter-App (Android/iOS): Web Push gibt es dort nicht
+      if (document.documentElement.hasAttribute("data-app")) return setState("app");
       if (!vapidKey || !("serviceWorker" in navigator)) return setState("unsupported");
       if (!("PushManager" in window) || !("Notification" in window)) return setState(isIos() && !standalone() ? "ios-install" : "unsupported");
       if (Notification.permission === "denied") return setState("denied");
@@ -86,6 +88,9 @@ export function PushSetup({ vapidKey, zoneIds = [], kinds = ["order", "call", "b
 
   if (state === "loading" || state === "unsupported") {
     return state === "unsupported" && !compact ? <div className="notice vb-push"><BellOff size={16} /> Dieses Gerät/dieser Browser kann keine Push-Nachrichten. Neue Aufträge kommen nur bei geöffneter App.</div> : null;
+  }
+  if (state === "app") {
+    return compact ? null : <div className="notice vb-push"><BellRing size={16} /><span className="grow" style={{ flexBasis: 200 }}>In der App kommen neue Aufträge, solange diese Seite offen ist. Ton oben rechts einschalten und Bildschirm anlassen.</span></div>;
   }
   if (state === "ios-install") {
     return (

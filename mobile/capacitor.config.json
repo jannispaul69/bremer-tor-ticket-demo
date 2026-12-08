@@ -1,0 +1,31 @@
+{
+  "appId": "de.bremertor.tickets",
+  "appName": "Bremer Tor Tickets",
+  "webDir": "www",
+  "server": {
+    "url": "https://bremer-tor-ticket-demo.vercel.app",
+    "errorPath": "offline.html",
+    "allowNavigation": ["bremer-tor-ticket-demo.vercel.app"]
+  },
+  "backgroundColor": "#0e0f11",
+  "appendUserAgent": "BremerTorApp",
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#0e0f11",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0e0f11",
+      "overlaysWebView": false
+    }
+  }
+}

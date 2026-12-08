@@ -24,6 +24,7 @@ export const PERMS = {
   "vip.serve": "VIP-Service: Aufträge von den Tischen annehmen (VIP-App)",
   "vip.manage": "VIP-Service: Ecken, Tische, QR-Codes und Karte pflegen",
   tables: "Tischreservierungen ansehen, eintragen und Gäste abhaken",
+  drinks: "Freigetränke aus dem Newsletter einlösen (QR scannen)",
   team: "Team, Rollen und Bereiche",
 } as const;
 export type Perm = keyof typeof PERMS;
@@ -40,12 +41,12 @@ export const ROLES: Record<string, RoleDef> = {
   },
   box_office_lead: {
     label: "Kassenleitung", desc: "Abendkasse, Stornos, Kassenberichte, Einlass",
-    perms: ["pos", "pos.refund", "pos.manage", "scan", "orders"], home: "/kasse",
+    perms: ["pos", "pos.refund", "pos.manage", "scan", "orders", "drinks"], home: "/kasse",
   },
-  box_office: { label: "Abendkasse", desc: "Tickets vor Ort verkaufen", perms: ["pos"], home: "/kasse" },
-  vip_host: { label: "VIP-Betreuung", desc: "Aufträge von den VIP-Tischen annehmen und servieren, Reservierungen sehen", perms: ["vip.serve", "tables"], home: "/vip" },
-  bar: { label: "Tresen", desc: "VIP-Bestellungen sehen und vorbereiten", perms: ["vip.serve"], home: "/vip" },
-  scanner: { label: "Einlass", desc: "Tickets am Eingang scannen", perms: ["scan"], home: "/einlass" },
+  box_office: { label: "Abendkasse", desc: "Tickets vor Ort verkaufen", perms: ["pos", "drinks"], home: "/kasse" },
+  vip_host: { label: "VIP-Betreuung", desc: "Aufträge von den VIP-Tischen annehmen und servieren, Reservierungen sehen", perms: ["vip.serve", "tables", "drinks"], home: "/vip" },
+  bar: { label: "Tresen", desc: "VIP-Bestellungen sehen und vorbereiten", perms: ["vip.serve", "drinks"], home: "/vip" },
+  scanner: { label: "Einlass", desc: "Tickets am Eingang scannen", perms: ["scan", "drinks"], home: "/einlass" },
 };
 export type RoleKey = keyof typeof ROLES;
 
