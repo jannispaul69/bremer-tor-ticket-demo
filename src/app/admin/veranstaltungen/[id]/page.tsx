@@ -41,6 +41,7 @@ export default async function EditEvent({ params, searchParams }: { params: Prom
           {e.status !== "draft" && <Link className="btn" href={`/veranstaltung/${e.slug}`} target="_blank">Im Shop ansehen</Link>}
           <Link className="btn" href={`/admin/einlass?event=${e.id}`}>Einlass</Link>
           <Link className="btn" href={`/admin/tische?event=${e.id}`}>Tische</Link>
+          <Link className="btn" href={`/admin/newsletter?event=${e.id}#neu`}>Newsletter dazu</Link>
           <form action={duplicateEvent}><input type="hidden" name="id" value={e.id} /><button className="btn">Duplizieren</button></form>
         </div>
       </div>
