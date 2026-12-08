@@ -83,7 +83,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         </div>
       )}
 
-      {tickets.length > 0 && <div className="tickets">{(await Promise.all(tickets.map((tk) => TicketCard({ t: tk, areaName: o.areas.name, accent: o.areas.accent, actions: tk.status === "valid" ? <WalletButtons ticketNo={tk.ticket_no} orderId={o.id} token={o.access_token} /> : null })))).map((el, i) => <Fragment key={tickets[i].id}>{el}</Fragment>)}</div>}
+      {tickets.length > 0 && <div className="tickets">{(await Promise.all(tickets.map((tk) => TicketCard({ t: tk, areaName: o.areas.name, logo: o.areas.logo_url, accent: o.areas.accent, actions: tk.status === "valid" ? <WalletButtons ticketNo={tk.ticket_no} orderId={o.id} token={o.access_token} /> : null })))).map((el, i) => <Fragment key={tickets[i].id}>{el}</Fragment>)}</div>}
 
       {res && (
         <div className="card pad stack" style={{ maxWidth: 520 }}>

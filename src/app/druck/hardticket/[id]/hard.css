@@ -4,6 +4,8 @@
 .hard { position: relative; width: 100%; aspect-ratio: 156 / 66; background: #101014 center / 100% 100% no-repeat; border-radius: 6px; overflow: hidden; container-type: inline-size; color: #fff; }
 .hard-main { position: absolute; left: 7%; top: 12%; width: 60%; bottom: 12%; display: flex; flex-direction: column; gap: 1.2cqw; }
 .hard-house { font-size: 2cqw; letter-spacing: .14em; text-transform: uppercase; color: #d4af37; font-weight: 700; }
+.hard-logo { display: block; height: 7cqw; max-width: 34cqw; object-fit: contain; object-position: left center; margin-bottom: .6cqw; }
+.hard-logo.back-logo { height: 6cqw; margin-bottom: 1.6cqw; }
 .hard-title { font-family: var(--f-display); font-size: 5.2cqw; line-height: 1.05; font-weight: 700; }
 .hard-when, .hard-where { font-size: 2.2cqw; color: rgba(255,255,255,.85); }
 .hard-meta { margin-top: auto; display: flex; gap: 4cqw; font-size: 2.1cqw; color: #e9d9a6; }

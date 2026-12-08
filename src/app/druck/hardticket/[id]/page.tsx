@@ -28,10 +28,10 @@ export default async function HardTickets({ params }: { params: Promise<{ id: st
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const { data } = await adminDb().from("orders")
-    .select("id, order_no, area_id, areas(name, legal_entity, address), tickets(ticket_no, holder_name, status, events(title, starts_at, doors_at, venue, city, ticket_design), ticket_categories(name))")
+    .select("id, order_no, area_id, areas(name, legal_entity, address, logo_url), tickets(ticket_no, holder_name, status, events(title, starts_at, doors_at, venue, city, ticket_design), ticket_categories(name))")
     .eq("id", id).maybeSingle();
   if (!data || !canArea(staff, data.area_id)) notFound();
-  const o = data as unknown as { order_no: string; areas: { name: string; legal_entity: string | null; address: string | null }; tickets: Row[] };
+  const o = data as unknown as { order_no: string; areas: { name: string; legal_entity: string | null; address: string | null; logo_url: string | null }; tickets: Row[] };
   const tickets = o.tickets.filter((t) => t.status === "valid").sort((a, b) => a.ticket_no.localeCompare(b.ticket_no));
   const qrs = await Promise.all(tickets.map((t) => QRCode.toString(qrPayload(t.ticket_no), { type: "svg", errorCorrectionLevel: "M", margin: 0 })));
 
@@ -48,7 +48,7 @@ export default async function HardTickets({ params }: { params: Promise<{ id: st
           <div key={t.ticket_no} className="hard-pair">
             <section className="hard front" style={{ backgroundImage: `url('${PRINT_ASSETS.hardFront}')`, ["--accent" as string]: d.accent }}>
               <div className="hard-main">
-                <div className="hard-house">{o.areas.name}</div>
+                {o.areas.logo_url ? <img src={o.areas.logo_url} alt={o.areas.name} className="hard-logo" /> : <div className="hard-house">{o.areas.name}</div>}
                 <div className="hard-title">{t.events.title}</div>
                 <div className="hard-when">{dateLong(t.events.starts_at)} · Beginn {time(t.events.starts_at)} Uhr{t.events.doors_at ? ` · Einlass ${time(t.events.doors_at)} Uhr` : ""}</div>
                 <div className="hard-where">{[t.events.venue, t.events.city].filter(Boolean).join(", ")}</div>
@@ -61,6 +61,7 @@ export default async function HardTickets({ params }: { params: Promise<{ id: st
             </section>
             <section className="hard back" style={{ backgroundImage: `url('${PRINT_ASSETS.hardBack}')` }}>
               <div className="hard-backtext">
+                {o.areas.logo_url && <img src={o.areas.logo_url} alt="" className="hard-logo back-logo" />}
                 <b>Bremer Tor Tickets</b>
                 <p>Bitte den QR-Code am Einlass vorzeigen. Jeder Code gilt einmal. Das Ticket ist auf {t.holder_name} ausgestellt.</p>
                 <p>Veranstalter: {o.areas.legal_entity ?? o.areas.name}{o.areas.address ? `, ${o.areas.address}` : ""}</p>

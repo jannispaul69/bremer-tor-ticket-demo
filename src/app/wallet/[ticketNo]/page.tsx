@@ -26,7 +26,7 @@ export default async function WalletPreview({ params, searchParams }: { params: 
       <div className="wl-grid">
         <div className={`wl-pass ${kind}`} style={{ ["--accent" as string]: ticketDesign(t.event.ticket_design).accent, background: ticketDesign(t.event.ticket_design).background }}>
           <div className="wl-top">
-            <span className="wl-logo">BTT</span>
+            {t.area.logo_url ? <img className="wl-arealogo" src={t.area.logo_url} alt={t.area.name} /> : <span className="wl-logo">BTT</span>}
             <span className="grow">{kind === "google" ? t.area.name : "Bremer Tor Tickets"}</span>
             <span className="wl-date"><small>Datum</small>{passDate(t.event.starts_at)}</span>
           </div>

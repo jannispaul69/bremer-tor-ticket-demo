@@ -188,3 +188,9 @@ a.bento-tile:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--l
 .sib-link { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); }
 .sib-link:hover { border-color: var(--muted); }
 .sib-link { text-decoration: none; color: var(--fg); }
+
+/* Logos der Häuser auf dem Gutschein („gilt in allen Häusern“) */
+.vx-houses { position: relative; display: flex; align-items: center; gap: 6%; height: 15%; min-height: 20px; opacity: .85; }
+.vx-houses img { height: 100%; max-width: 20%; object-fit: contain; }
+.vx-houses .house-name { font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; white-space: nowrap; }
+.vd-danke .vx-houses img { filter: brightness(0); opacity: .7; }
