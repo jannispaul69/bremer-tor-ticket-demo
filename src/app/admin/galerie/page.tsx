@@ -53,7 +53,7 @@ export default async function AdminGalleries({ searchParams }: { searchParams: P
   return (
     <>
       <div className="row between">
-        <div><div className="label">Bildergalerie</div><h1>{scope.label}</h1></div>
+        <div><h1>Bildergalerie</h1><div className="ad-scope">{scope.label}</div></div>
         <Link className="btn" href="/galerie" target="_blank">Öffentliche Galerien ansehen</Link>
       </div>
       <AreaFilter staff={staff} path="/admin/galerie" current={sp.bereich} />

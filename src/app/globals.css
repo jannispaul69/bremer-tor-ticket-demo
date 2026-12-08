@@ -686,3 +686,13 @@ html[data-app] .appbar { display: flex; gap: 6px; align-items: center; justify-c
 .appbar a, .appbar button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 10px; border: 0; background: var(--surface2); color: inherit; font: inherit; font-size: .85rem; font-weight: 600; text-decoration: none; }
 .appbar form { margin: 0; }
 @media (max-width: 720px) { html[data-app] main { padding-bottom: calc(24px + env(safe-area-inset-bottom)); } html[data-app] .admin main, html[data-app] main:has(.admin) { padding-bottom: calc(92px + env(safe-area-inset-bottom)); } }
+
+/* Arbeits-Apps der Mitarbeiter (Scanner, VIP-App): ohne Shop-Kopf und -Fuß, schmale Kopfzeile */
+html:has(.ad-app) :is(.top, .foot, .consent, .tabbar, .appbar) { display: none !important; }
+html:has(.ad-app) main { padding-top: 0; }
+.ad-app-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 0 -16px 18px; padding: 10px 16px; padding-top: calc(10px + env(safe-area-inset-top));
+  border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 92%, transparent); position: sticky; top: 0; z-index: 30; backdrop-filter: blur(10px); }
+.ad-app-bar a, .ad-app-bar button { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: .88rem; background: none; border: 0; padding: 6px 0; }
+.ad-app-bar b { font-size: .95rem; }
+.ad-app-bar form { justify-self: end; }
+@media (max-width: 420px) { .ad-app-bar button span { display: none; } }

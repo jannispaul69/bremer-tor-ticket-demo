@@ -17,7 +17,7 @@ export default async function KassenAuswertung({ searchParams }: { searchParams:
   return (
     <>
       <div className="row between">
-        <div><div className="label">Abendkasse · {scope.label}</div><h1>Kassenschichten</h1></div>
+        <div><h1>Kassenschichten</h1><div className="ad-scope">Abendkasse · {scope.label}</div></div>
         {can(staff, "pos") && <Link href="/kasse" className="btn pri">Abendkasse öffnen</Link>}
       </div>
       <AreaFilter staff={staff} path="/admin/kasse" current={sp.bereich} />

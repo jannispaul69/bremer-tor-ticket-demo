@@ -18,7 +18,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
   const leads = data ?? [];
   return (
     <>
-      <div><div className="label">Anfragen Feiern & Gruppen</div><h1>{scope.label}</h1></div>
+      <div><h1>Anfragen Feiern & Gruppen</h1><div className="ad-scope">{scope.label}</div></div>
       <AreaFilter staff={staff} path="/admin/anfragen" current={sp.bereich} extra={{ status: sp.status }} />
       <div className="filters">
         <a href={`/admin/anfragen${sp.bereich ? `?bereich=${sp.bereich}` : ""}`} className={!sp.status ? "on" : ""}>Alle</a>

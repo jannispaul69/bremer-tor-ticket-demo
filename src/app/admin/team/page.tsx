@@ -44,7 +44,7 @@ export default async function Team() {
   const rolesOf = (s: StaffRow) => (s.roles?.length ? s.roles : s.role ? [s.role] : []);
   return (
     <>
-      <div><div className="label">Team & Bereiche</div><h1>Zugänge und Rollen</h1></div>
+      <div><h1>Team & Häuser</h1><div className="ad-scope">Zugänge, Rollen und Angaben der Häuser</div></div>
       <section className="card pad stack">
         <h3>Mitarbeitende</h3>
         <p className="dim" style={{ fontSize: ".85rem" }}>Eine Person kann mehrere Rollen haben (z. B. Abendkasse und Einlass). Bereiche begrenzen, für welche Häuser die Rollen gelten.</p>
@@ -85,8 +85,8 @@ export default async function Team() {
         </form>
       </section>
 
-      <section className="card pad stack">
-        <h3>Was darf welche Rolle?</h3>
+      <details className="card pad stack ad-fold">
+        <summary><h3>Was darf welche Rolle?</h3><span className="dim">Übersicht aufklappen</span></summary>
         <div className="role-cards">
           {Object.entries(ROLES).map(([k, r]) => (
             <div key={k} className="role-card">
@@ -95,7 +95,7 @@ export default async function Team() {
             </div>
           ))}
         </div>
-      </section>
+      </details>
 
       {((areas ?? []) as Area[]).map((a) => (
         <form action={saveArea} className="card pad stack" key={a.id}>

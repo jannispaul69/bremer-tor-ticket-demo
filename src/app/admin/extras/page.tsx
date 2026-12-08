@@ -14,7 +14,7 @@ export default async function Extras({ searchParams }: { searchParams: Promise<{
   const addons = (data ?? []) as Addon[];
   return (
     <>
-      <div><div className="label">Extras (Upsells)</div><h1>{scope.label}</h1>
+      <div><h1>Extras</h1><div className="ad-scope">{scope.label}</div>
         <p className="muted" style={{ maxWidth: "70ch" }}>Extras werden auf jeder Veranstaltungsseite des Bereichs zum Dazubuchen angeboten und erscheinen auf dem Ticket, damit der Einlass sie sieht.</p></div>
       <AreaFilter staff={staff} path="/admin/extras" current={sp.bereich} />
       {staff.areas.filter((a) => scope.ids.includes(a.id)).map((area) => (

@@ -24,7 +24,7 @@ export default async function LoungesAdmin({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <div><div className="label">VIP-Lounges</div><h1>{scope.label}</h1></div>
+      <div><h1>VIP-Lounges</h1><div className="ad-scope">{scope.label}</div></div>
       <AreaFilter staff={staff} path="/admin/lounges" current={sp.bereich} />
       {sp.ok && <p className="chip ok" style={{ alignSelf: "flex-start" }}>Gespeichert.</p>}
       {sp.fehler === "name" && <p className="chip bad" style={{ alignSelf: "flex-start" }}>Bitte einen Namen angeben.</p>}

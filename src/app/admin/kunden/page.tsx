@@ -17,7 +17,7 @@ export default async function Customers({ searchParams }: { searchParams: Promis
   const qs = (extra: Record<string, string>) => `/admin/kunden?${new URLSearchParams({ ...(sp.bereich ? { bereich: sp.bereich } : {}), ...(sp.optin ? { optin: "1" } : {}), ...(sp.q ? { q: sp.q } : {}), ...extra })}`;
   return (
     <>
-      <div className="row between"><div><div className="label">Kunden</div><h1>{scope.label}</h1></div>
+      <div className="row between"><div><h1>Kunden</h1><div className="ad-scope">{scope.label}</div></div>
         <a className="btn" href={`/api/admin/export?typ=kunden${sp.bereich ? `&bereich=${sp.bereich}` : ""}${sp.optin ? "&optin=1" : ""}`}>CSV-Export{sp.optin ? " (Newsletter)" : ""}</a></div>
       <AreaFilter staff={staff} path="/admin/kunden" current={sp.bereich} extra={{ optin: sp.optin, q: sp.q }} />
       <form className="row" action="/admin/kunden">

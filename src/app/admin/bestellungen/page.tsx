@@ -26,7 +26,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<{
   const base = (extra: Record<string, string>) => `/admin/bestellungen?${new URLSearchParams({ ...(sp.bereich ? { bereich: sp.bereich } : {}), ...(sp.q ? { q: sp.q } : {}), status, ...extra })}`;
   return (
     <>
-      <div className="row between"><div><div className="label">Bestellungen</div><h1>{scope.label}</h1></div>
+      <div className="row between"><div><h1>Bestellungen</h1><div className="ad-scope">{scope.label}</div></div>
         <a className="btn" href={`/api/admin/export?typ=bestellungen${sp.bereich ? `&bereich=${sp.bereich}` : ""}`}>CSV-Export</a></div>
       <AreaFilter staff={staff} path="/admin/bestellungen" current={sp.bereich} extra={{ status, q: sp.q }} />
       <form className="row" action="/admin/bestellungen">
