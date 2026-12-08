@@ -103,4 +103,5 @@ export function HeroStories({ events, houses }: { events: HeroEvent[]; houses: n
 }
 
 const fade = { in: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { duration: 0.5 } }, out: { opacity: 0, y: -6, transition: { duration: 0.2 } } };
-const rise = { in: { opacity: 0, y: 28, filter: "blur(8px)" }, show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.7, ease: [0.2, 0.8, 0.2, 1] as const } }, out: { opacity: 0, y: -10, transition: { duration: 0.2 } } };
+// Ohne Blur-Filter: ein (auch auf 0px) stehen gebliebener filter schneidet in Safari die Unterlängen ab und lässt die Schrift flackern.
+const rise = { in: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.2, 0.8, 0.2, 1] as const } }, out: { opacity: 0, y: -10, transition: { duration: 0.2 } } };
