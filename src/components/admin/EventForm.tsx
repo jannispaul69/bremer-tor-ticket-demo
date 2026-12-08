@@ -16,6 +16,7 @@ export function EventFields({ e }: { e?: Partial<EventRow> }) {
         <label className="field"><span>Kategorie</span><select name="category" defaultValue={e?.category ?? "Party"}>{CATS.map((c) => <option key={c}>{c}</option>)}</select></label>
         <label className="field"><span>Ort / Location</span><input name="venue" defaultValue={e?.venue ?? ""} /></label>
         <label className="field"><span>Stadt</span><input name="city" defaultValue={e?.city ?? ""} /></label>
+        <label className="field" style={{ gridColumn: "1 / -1" }}><span>Adresse für die Navigation (leer = Adresse des Hauses)</span><input name="address" placeholder="z. B. Achterdiek 2, 28359 Bremen" defaultValue={e?.address ?? ""} /></label>
         <label className="field"><span>Vorverkauf ab (leer = sofort)</span><input type="datetime-local" name="sales_start_at" defaultValue={toLocalInput(e?.sales_start_at)} /></label>
         <label className="field"><span>Vorverkauf bis (leer = bis Ende)</span><input type="datetime-local" name="sales_end_at" defaultValue={toLocalInput(e?.sales_end_at)} /></label>
         <label className="field"><span>Mindestalter</span><input type="number" name="min_age" min={0} defaultValue={e?.min_age ?? ""} /></label>
@@ -24,6 +25,7 @@ export function EventFields({ e }: { e?: Partial<EventRow> }) {
       </div>
       <TicketDesignPicker value={e?.ticket_design} />
       <label className="field"><span>Bild-URL (16:9, mind. 1600 px breit; leer = Motiv des Ticket-Designs)</span><input type="url" name="image_url" defaultValue={e?.image_url ?? ""} /></label>
+      <label className="field"><span>Vorverkauf & Abendkasse (erscheint auf der Eventseite neben dem Ticketkauf)</span><textarea name="presale_info" rows={3} placeholder="z. B. Tickets auch im Bremer Tor erhältlich. Abendkasse ab 19 Uhr, nur Barzahlung." defaultValue={e?.presale_info ?? ""} /></label>
       <label className="field"><span>Beschreibung</span><textarea name="description" rows={5} defaultValue={e?.description ?? ""} /></label>
     </div>
   );

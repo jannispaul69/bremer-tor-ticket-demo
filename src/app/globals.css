@@ -141,8 +141,6 @@ main { flex: 1; padding: 24px 0 56px; }
 .tk-logo.printonly, .printonly { display: none; }
 .tk-brand-sm { font-size: .66rem; opacity: .9; }
 .ev-hero { position: relative; }
-.ev-hero-logo { position: absolute; left: 20px; bottom: 18px; max-height: 64px; max-width: 42%; object-fit: contain; filter: drop-shadow(0 2px 14px rgba(0,0,0,.7)); }
-@media (max-width: 640px) { .ev-hero-logo { max-height: 42px; left: 14px; bottom: 12px; } }
 .tk .label { color: color-mix(in srgb, var(--accent) 70%, #fff); opacity: .9; }
 .tk-body { padding: 12px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
 .tk-body .full { grid-column: 1 / -1; }

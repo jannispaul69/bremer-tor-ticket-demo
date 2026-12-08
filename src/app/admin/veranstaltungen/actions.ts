@@ -24,6 +24,7 @@ function eventFields(f: FormData) {
     min_age: Number(s("min_age")) || null, max_per_order: Number(s("max_per_order")) || 10,
     remind_hours: Math.min(168, Math.max(0, Number(s("remind_hours") ?? 24) || 0)),
     ticket_design: ticketDesign(s("ticket_design")).key,
+    presale_info: s("presale_info")?.slice(0, 2000) ?? null, address: s("address")?.slice(0, 200) ?? null,
   };
 }
 

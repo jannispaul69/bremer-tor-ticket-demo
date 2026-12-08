@@ -73,3 +73,9 @@ a.kpi:hover { border-color: var(--dim); }
 .nl-fold > summary::-webkit-details-marker { display: none; }
 .nl-fold[open] > summary .btn { display: none; }
 .nl-fold[open] > * + * { margin-top: 12px; }
+
+/* Ort mit Navigation (Eventseite) */
+.place-link { color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+.place-link:hover { border-color: var(--accent, currentColor); transform: translateY(-1px); }
+.place-nav { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: .82rem; font-weight: 600; color: var(--accent, inherit); }
+.presale p { margin: 0; }
