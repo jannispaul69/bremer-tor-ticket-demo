@@ -4,7 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Drawer } from "vaul";
 import {
-  Armchair, BellRing, Crown, CalendarDays, Mail, ChartNoAxesColumn, Wine, DoorOpen, Gift, Images, Link2, LogOut, Menu, PartyPopper, Receipt, ScanLine, Sparkles, Store, Wallet, UsersRound, UserRoundCog, X,
+  Armchair, BellRing, Crown, RefreshCw, CalendarDays, Mail, ChartNoAxesColumn, Wine, DoorOpen, Gift, Images, Link2, LogOut, Menu, PartyPopper, Receipt, ScanLine, Sparkles, Store, Wallet, UsersRound, UserRoundCog, X,
   type LucideIcon,
 } from "lucide-react";
 
@@ -21,6 +21,7 @@ const LINKS: { href: string; label: string; short?: string; Icon: LucideIcon; pe
   { href: "/admin/galerie", label: "Bildergalerie", Icon: Images, perm: "gallery" },
   { href: "/admin/anfragen", label: "Anfragen Feiern", Icon: PartyPopper, perm: "leads" },
   { href: "/admin/tracking", label: "Tracking & Links", Icon: Link2, perm: "tracking" },
+  { href: "/admin/mevnt", label: "Mevnt-Abgleich", short: "Mevnt", Icon: RefreshCw, perm: "events" },
   { href: "/admin/newsletter", label: "Newsletter & Mails", short: "Mails", Icon: Mail, perm: "newsletter" },
   { href: "/admin/vip", label: "VIP-Service", Icon: Wine, perm: "vip.manage" },
   { href: "/admin/tische", label: "Tischreservierungen", short: "Tische", Icon: Armchair, perm: "tables" },

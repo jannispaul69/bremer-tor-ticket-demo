@@ -8,6 +8,14 @@ import { processWaitlist, waitlistMail } from "@/lib/waitlist";
 import { sendMail } from "@/lib/email";
 import { ticketDesign } from "@/lib/ticketDesigns";
 import { seriesDates, seriesLabel, type SeriesMode } from "@/lib/series";
+import { after } from "next/server";
+import { mevntConfigured, syncEventToMevnt } from "@/lib/mevnt";
+
+/** Nach der Antwort an den Browser nach Mevnt übertragen (blockiert das Speichern nicht). */
+function queueMevnt(ids: string[]) {
+  if (!mevntConfigured() || !ids.length) return;
+  after(async () => { for (const id of ids) await syncEventToMevnt(id).catch((e) => console.error("[mevnt]", e)); });
+}
 
 async function eventGuard(eventId: string) {
   const staff = await requirePerm("events");
@@ -41,6 +49,7 @@ export async function createEvent(f: FormData) {
   if (error) throw error;
   // Startkategorie, damit direkt verkauft werden kann
   await db.from("ticket_categories").insert({ event_id: data.id, name: "Ticket", price_cents: centsFromInput(f.get("price")) || 0, capacity: Number(f.get("capacity")) || 100, sort: 1 });
+  queueMevnt([data.id]);
   redirect(`/admin/veranstaltungen/${data.id}?neu=1`);
 }
 
@@ -56,9 +65,11 @@ export async function saveEvent(f: FormData) {
     const { data: me } = await db.from("events").select("series_id, starts_at").eq("id", id).single();
     if (me?.series_id) {
       const { starts_at: _s, doors_at: _d, ends_at: _e, sales_start_at: _ss, sales_end_at: _se, ...rest } = fields; // eslint-disable-line @typescript-eslint/no-unused-vars
-      await db.from("events").update(rest).eq("series_id", me.series_id).gt("starts_at", me.starts_at).neq("id", id);
+      const { data: upd } = await db.from("events").update(rest).eq("series_id", me.series_id).gt("starts_at", me.starts_at).neq("id", id).select("id");
+      queueMevnt(((upd ?? []) as { id: string }[]).map((x) => x.id));
     }
   }
+  queueMevnt([id]);
   revalidatePath(`/admin/veranstaltungen/${id}`);
   redirect(`/admin/veranstaltungen/${id}?gespeichert=1`);
 }
@@ -69,6 +80,7 @@ export async function setStatus(f: FormData) {
   const status = String(f.get("status"));
   if (!["draft", "published", "cancelled"].includes(status)) return;
   await adminDb().from("events").update({ status }).eq("id", id);
+  queueMevnt([id]);
   revalidatePath(`/admin/veranstaltungen/${id}`);
 }
 
@@ -233,6 +245,7 @@ export async function repeatEvent(f: FormData) {
   const offs = { doors_at: rel(e.doors_at), ends_at: rel(e.ends_at), sales_end_at: rel(e.sales_end_at) };
   const { id: _i, created_at: _c, updated_at: _u, ticket_seq: _s, gallery_published: _g, gallery_published_at: _ga, gallery_cover_id: _gc, slug: _sl, ...rest } = e; // eslint-disable-line @typescript-eslint/no-unused-vars
   let made = 0;
+  const createdIds: string[] = [];
   for (const d of dates) {
     if (taken.has(d)) continue;
     const start = fromLocalInput(`${d}T${localTime}`)!;
@@ -246,7 +259,7 @@ export async function repeatEvent(f: FormData) {
       doors_at: at(startMs, offs.doors_at), ends_at: at(startMs, offs.ends_at), sales_end_at: at(startMs, offs.sales_end_at),
     }).select("id").single();
     if (error || !n) continue;
-    made++;
+    made++; createdIds.push(n.id);
     const map = new Map<string, string>();
     for (const c of ((cats ?? []) as { id: string; early_bird_for: string | null }[]).filter((x) => !x.early_bird_for)) {
       const { id: oldId, ...cr } = c;
@@ -260,6 +273,7 @@ export async function repeatEvent(f: FormData) {
     }
     if (offers?.length) await db.from("event_table_offers").insert((offers as Record<string, unknown>[]).map((o) => ({ ...o, event_id: n.id })));
   }
+  queueMevnt(createdIds);
   revalidatePath("/admin/veranstaltungen");
   redirect(`/admin/veranstaltungen/${id}?serie=${made}#wiederholen`);
 }
