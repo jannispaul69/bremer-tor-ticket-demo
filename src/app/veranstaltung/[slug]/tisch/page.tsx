@@ -15,18 +15,21 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return d ? { title: `Tisch reservieren · ${d.event.title}` } : {};
 }
 
-export default async function TablePage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function TablePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ lounge?: string }> }) {
   const d = await getEventPage((await params).slug);
+  const { lounge } = await searchParams;
   if (!d) notFound();
   const { event: e, area } = d;
-  const open = e.status === "published" && e.table_booking && new Date(e.starts_at).getTime() > Date.now() - 3600e3;
-  const tables = open ? await eventTables(e.id) : [];
+  const open = e.status === "published" && new Date(e.starts_at).getTime() > Date.now() - 3600e3;
+  // Online buchbar: Tische (wenn am Event eingeschaltet) und Lounges mit Online-Buchung
+  const tables = open ? (await eventTables(e.id)).filter((t) => t.booking_mode !== "request") : [];
+  const hasLounge = tables.some((t) => t.kind === "lounge");
   return (
     <div className="stack lg" style={{ ["--accent" as string]: area.accent }}>
       <Link href={`/veranstaltung/${e.slug}`} className="dim row" style={{ gap: 6, textDecoration: "none", fontSize: ".9rem" }}><ArrowLeft size={15} />{e.title}</Link>
       <div className="stack" style={{ gap: 4 }}>
         <span className="label">{area.name} · {dateLong(e.starts_at)}, {time(e.starts_at)} Uhr</span>
-        <h1>Tisch reservieren</h1>
+        <h1>{hasLounge && !tables.some((t) => t.kind === "table") ? "VIP-Lounge buchen" : "Tisch reservieren"}</h1>
         <p className="muted" style={{ maxWidth: "62ch" }}>
           Sichert euch einen festen Tisch mit Service am Platz. Für jeden Tisch gilt ein Mindestverzehr für den ganzen Abend.
           Die Anzahlung bezahlt ihr jetzt online, sie wird vor Ort voll auf euren Verzehr angerechnet.
@@ -38,7 +41,7 @@ export default async function TablePage({ params }: { params: Promise<{ slug: st
           {area.contact_email && <span className="muted">Anfragen gerne an <a href={`mailto:${area.contact_email}`}>{area.contact_email}</a>.</span>}
         </div>
       ) : (
-        <TableBooking eventId={e.id} zones={byZone(tables)} />
+        <TableBooking eventId={e.id} zones={byZone(tables)} initial={lounge && tables.some((t) => t.table_id === lounge && t.available) ? lounge : null} />
       )}
       <p className="dim" style={{ fontSize: ".8rem", maxWidth: "70ch" }}>
         Die Tischreservierung enthält keine Eintrittskarten, sofern bei der Veranstaltung nicht anders angegeben. Wird der Mindestverzehr nicht erreicht,

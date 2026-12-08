@@ -3,12 +3,13 @@ import { useState } from "react";
 import { Users } from "lucide-react";
 import { eur } from "@/lib/format";
 
-type T = { table_id: string; label: string; seats: number | null; description: string | null; min_spend_cents: number; deposit_cents: number; available: boolean };
+type T = { table_id: string; label: string; seats: number | null; description: string | null; min_spend_cents: number; deposit_cents: number; available: boolean;
+  kind?: "table" | "lounge"; images?: string[]; conditions?: string | null; rent_cents?: number };
 type Z = { id: string; name: string; tables: T[] };
 
-export function TableBooking({ eventId, zones }: { eventId: string; zones: Z[] }) {
+export function TableBooking({ eventId, zones, initial = null }: { eventId: string; zones: Z[]; initial?: string | null }) {
   const all = zones.flatMap((z) => z.tables.map((t) => ({ ...t, zone: z.name })));
-  const [sel, setSel] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(initial);
   const [guests, setGuests] = useState(4);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -49,6 +50,7 @@ export function TableBooking({ eventId, zones }: { eventId: string; zones: Z[] }
                     if (window.innerWidth < 760) setTimeout(() => document.getElementById("res-sum")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
                   }}>
                   {!x.available && <span className="chip bad taken">vergeben</span>}
+                  {x.images?.[0] && <img src={x.images[0]} alt="" style={{ width: "100%", aspectRatio: "16 / 10", objectFit: "cover", borderRadius: 8, marginBottom: 6 }} />}
                   <b>{x.label}</b>
                   {x.seats && <small className="row" style={{ gap: 4 }}><Users size={13} />bis {x.seats} Personen</small>}
                   <small>Mindestverzehr {eur(x.min_spend_cents)}</small>
@@ -65,8 +67,9 @@ export function TableBooking({ eventId, zones }: { eventId: string; zones: Z[] }
           <h3>Deine Reservierung</h3>
           {!t ? <p className="muted">Bitte links einen freien Tisch wählen.</p> : (
             <>
-              <div><b>{t.label}</b> · {t.zone}</div>
+              <div><b>{t.label}</b>{t.kind !== "lounge" && <> · {t.zone}</>}</div>
               {t.description && <p className="muted" style={{ fontSize: ".88rem" }}>{t.description}</p>}
+              {t.conditions && <p className="dim" style={{ fontSize: ".82rem", whiteSpace: "pre-line" }}>{t.conditions}</p>}
               <label className="field"><span>Personen</span>
                 <select value={guests} onChange={(e) => setGuests(Number(e.target.value))}>
                   {Array.from({ length: maxGuests }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
@@ -74,6 +77,7 @@ export function TableBooking({ eventId, zones }: { eventId: string; zones: Z[] }
               </label>
               <div className="sumline"><span>Mindestverzehr</span><span className="num">{eur(t.min_spend_cents)}</span></div>
               {t.min_spend_cents > 0 && <div className="sumline"><span className="dim">pro Person bei {guests}</span><span className="num dim">{eur(Math.ceil(t.min_spend_cents / guests))}</span></div>}
+              {(t.rent_cents ?? 0) > 0 && <div className="sumline"><span>Miete (vor Ort)</span><span className="num">{eur(t.rent_cents!)}</span></div>}
               <div className="sumline total"><span>Jetzt zahlen (Anzahlung)</span><span className="num">{eur(t.deposit_cents)}</span></div>
               {t.deposit_cents > 0 && <p className="dim" style={{ fontSize: ".8rem" }}>Wird vor Ort voll angerechnet. Noch zu verzehren: {eur(Math.max(t.min_spend_cents - t.deposit_cents, 0))}.</p>}
             </>

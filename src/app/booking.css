@@ -15,3 +15,17 @@
 .tbl-pick .taken { position: absolute; top: 10px; right: 10px; }
 .res-summary { position: sticky; top: 80px; }
 @media (max-width: 760px) { .res-summary { position: static; } .tables-zone { grid-template-columns: repeat(2, 1fr); } }
+
+/* VIP-Lounges */
+.lounge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.lounge-card { padding: 0; overflow: hidden; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+.lounge-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.lounge-img { aspect-ratio: 16 / 10; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 35%, #1b1c1f), #141518 70%); background-size: cover; background-position: center; position: relative; }
+.lounge-img .chip { position: absolute; top: 10px; left: 10px; }
+.lounge-desc { font-size: .86rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.lounge-cta { font-weight: 600; color: var(--accent); font-size: .88rem; margin-top: 4px; }
+.lounge-gallery { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; border-radius: 16px; overflow: hidden; }
+.lounge-gallery img { width: 100%; height: 100%; object-fit: cover; display: block; aspect-ratio: 16 / 10; }
+.lounge-gallery .side { display: grid; gap: 8px; }
+.lounge-gallery.one { grid-template-columns: 1fr; }
+@media (max-width: 640px) { .lounge-gallery { grid-template-columns: 1fr; } .lounge-gallery .side { grid-template-columns: 1fr 1fr; } }

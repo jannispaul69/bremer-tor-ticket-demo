@@ -9,6 +9,7 @@ import { dateTime, eur } from "./format";
 export type EventTable = {
   table_id: string; label: string; seats: number | null; description: string | null; zone_id: string; zone_name: string; zone_sort: number; sort: number;
   min_spend_cents: number; deposit_cents: number; available: boolean;
+  kind: "table" | "lounge"; images: string[]; conditions: string | null; rent_cents: number; booking_mode: "online" | "request";
 };
 export type Reservation = {
   id: string; event_id: string; area_id: string; table_id: string; order_id: string | null; customer_id: string | null; name: string; email: string | null;

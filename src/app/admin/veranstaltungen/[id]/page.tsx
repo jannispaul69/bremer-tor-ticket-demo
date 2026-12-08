@@ -6,11 +6,14 @@ import { EventFields } from "@/components/admin/EventForm";
 import { dateTime, eur, int, toLocalInput } from "@/lib/format";
 import { WAIT_STATUS, type WaitlistEntry } from "@/lib/waitlist";
 import type { Addon, Category, EventRow, Package } from "@/lib/types";
+import { SERIES_MODES } from "@/lib/series";
+import { EventLounges } from "@/components/admin/EventLounges";
+import { leaveSeries, repeatEvent } from "../actions";
 import { deleteEarlyBird, duplicateEvent, saveEarlyBird, saveEvent, setStatus, upsertCategory, upsertPackage, waitlistRun, waitlistSet } from "../actions";
 
 const euroInput = (c: number) => (c / 100).toFixed(2).replace(".", ",");
 
-export default async function EditEvent({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ gespeichert?: string; neu?: string; eb?: string; warteliste?: string }> }) {
+export default async function EditEvent({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ gespeichert?: string; neu?: string; eb?: string; warteliste?: string; serie?: string }> }) {
   const staff = await requirePerm("events");
   const { id } = await params; const sp = await searchParams;
   const db = adminDb();
@@ -29,6 +32,12 @@ export default async function EditEvent({ params, searchParams }: { params: Prom
   const waitlist = (wl ?? []) as WaitlistEntry[];
   const wlOpen = waitlist.filter((w) => w.status === "waiting" || w.status === "notified");
   const wlOrder = { notified: 0, waiting: 1, bought: 2, cancelled: 3 } as const;
+  const seriesId = (e as { series_id?: string | null }).series_id ?? null;
+  const [{ data: ser }, { data: serEvents }] = seriesId
+    ? await Promise.all([db.from("event_series").select("label").eq("id", seriesId).maybeSingle(), db.from("events").select("id, title, starts_at, status").eq("series_id", seriesId).order("starts_at")])
+    : [{ data: null }, { data: [] }];
+  const series = (serEvents ?? []) as { id: string; title: string; starts_at: string; status: string }[];
+  const later = series.filter((x) => x.starts_at > e.starts_at).length;
   const { data: sold } = await db.from("tickets").select("category_id").eq("event_id", id).eq("status", "valid");
   const soldBy = (sold ?? []).reduce<Record<string, number>>((m, t) => ((m[t.category_id] = (m[t.category_id] || 0) + 1), m), {});
   const availBy = Object.fromEntries(((avail ?? []) as { category_id: string; available: number }[]).map((a) => [a.category_id, a.available]));
@@ -165,10 +174,38 @@ export default async function EditEvent({ params, searchParams }: { params: Prom
         <p className="dim" style={{ fontSize: ".8rem" }}>Extras (Garderobe, Getränkemarken …) gelten für alle Veranstaltungen des Bereichs und werden unter <Link href={`/admin/extras?bereich=${e.areas.slug}`}>Extras</Link> gepflegt.</p>
       </section>
 
+      <EventLounges eventId={e.id} areaId={e.area_id} />
+
+      <section className="card pad stack" id="wiederholen">
+        <div className="row between"><h3>Wiederholen</h3>{seriesId && <span className="chip ok">Reihe: {ser?.label ?? "mehrere Termine"} · {series.length} Termine</span>}</div>
+        {sp.serie === "leer" && <p className="chip bad">Keine neuen Termine gefunden. Bitte „bis“ bzw. Daten prüfen.</p>}
+        {sp.serie && sp.serie !== "leer" && <p className="chip ok">{sp.serie} Termin(e) angelegt.</p>}
+        <p className="muted" style={{ fontSize: ".88rem" }}>Legt weitere Termine mit denselben Angaben, Ticketkategorien und Lounges an, z. B. jeden Sonntag Frühschoppen. Jeder Termin ist ein eigenes Event und kann einzeln geändert werden (z. B. anderer Künstler). Änderungen für alle folgenden Termine: unten beim Speichern das Häkchen setzen.</p>
+        <form action={repeatEvent} className="stack">
+          <input type="hidden" name="id" value={e.id} />
+          <div className="grid3">
+            <label className="field"><span>Rhythmus</span><select name="mode" defaultValue="weekly">{Object.entries(SERIES_MODES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+            <label className="field"><span>bis einschließlich</span><input type="date" name="until" /></label>
+            <label className="field"><span>oder einzelne Daten (z. B. 24.12.2026, 31.12.2026)</span><input name="dates" placeholder="TT.MM.JJJJ, TT.MM.JJJJ" /></label>
+          </div>
+          <label className="check"><input type="checkbox" name="publish" defaultChecked={e.status === "published"} /> neue Termine direkt in den Verkauf (sonst als Entwurf)</label>
+          <button className="btn" style={{ alignSelf: "flex-start" }}>Termine anlegen</button>
+        </form>
+        {series.length > 1 && (
+          <div className="tbl-wrap"><table><thead><tr><th>Termin</th><th>Titel</th><th>Status</th></tr></thead>
+            <tbody>{series.map((x) => (
+              <tr key={x.id}><td>{x.id === e.id ? <b>{dateTime(x.starts_at)} (dieser)</b> : <Link href={`/admin/veranstaltungen/${x.id}`}>{dateTime(x.starts_at)}</Link>}</td><td className="tt">{x.title}</td>
+                <td>{({ draft: "Entwurf", published: "im Verkauf", cancelled: "abgesagt" } as Record<string, string>)[x.status] ?? x.status}</td></tr>
+            ))}</tbody></table></div>
+        )}
+        {seriesId && <form action={leaveSeries}><input type="hidden" name="id" value={e.id} /><button className="btn sm ghost">Diesen Termin aus der Reihe lösen</button></form>}
+      </section>
+
       <form action={saveEvent} className="card pad stack">
         <h3>Angaben</h3>
         <input type="hidden" name="id" value={e.id} />
         <EventFields e={e} />
+        {seriesId && later > 0 && <label className="check"><input type="checkbox" name="apply_series" /> Auch für die {later} folgenden Termine der Reihe übernehmen (Texte, Bild, Ort, Einstellungen; Datum und Uhrzeit bleiben)</label>}
         <button className="btn pri" style={{ alignSelf: "flex-start" }}>Speichern</button>
       </form>
     </>

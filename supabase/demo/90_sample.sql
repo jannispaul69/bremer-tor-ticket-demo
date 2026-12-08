@@ -224,3 +224,19 @@ update public.events set presale_info = E'Tickets gibt es online hier im Shop un
 
 -- Paket B: Einlöse-PIN fürs Freigetränk im Testmodus
 update public.areas set drink_pin = '1234';
+
+-- Paket C: VIP-Lounge im Hudson (Beispiel von Jannis: 800 € Mindestverzehr, Obstteller inkl.), gebucht bei der X-Mas Loft Party
+insert into vip_zones (id, area_id, name, note, sort) values
+  ('d1000000-0000-4000-8000-0000000000f1', 'a0000000-0000-4000-8000-000000000003', 'VIP-Lounge Empore', 'VIP-Lounge', 9);
+insert into vip_tables (id, zone_id, area_id, label, seats, token, sort, kind, bookable, description, conditions, images, min_spend_cents, rent_cents, deposit_cents, booking_mode) values
+  ('d2000000-0000-4000-8000-0000000000f1', 'd1000000-0000-4000-8000-0000000000f1', 'a0000000-0000-4000-8000-000000000003', 'VIP-Lounge Empore', 12, 'demo-hudson-lounge-1', 1, 'lounge', false,
+   E'Eure eigene Lounge auf der Empore mit Blick auf Bühne und Tanzfläche.\nObstteller inklusive, eigener Service am Platz.',
+   E'800 € Mindestverzehr für den ganzen Abend. Die Anzahlung wird angerechnet.\nEintrittskarten sind nicht enthalten. Ab 21 Jahren.',
+   array['https://images.pexels.com/photos/1267320/pexels-photo-1267320.jpeg?auto=compress&cs=tinysrgb&w=1600','https://images.pexels.com/photos/1190297/pexels-photo-1190297.jpeg?auto=compress&cs=tinysrgb&w=1200','https://images.pexels.com/photos/1105666/pexels-photo-1105666.jpeg?auto=compress&cs=tinysrgb&w=1200'],
+   80000, 0, 20000, 'online'),
+  ('d2000000-0000-4000-8000-0000000000f2', 'd1000000-0000-4000-8000-0000000000f1', 'a0000000-0000-4000-8000-000000000003', 'Captain''s Lounge', 20, 'demo-hudson-lounge-2', 2, 'lounge', false,
+   'Die große Lounge für Firmen und Geburtstage, mit eigener Bar.', 'Mindestverzehr 1.500 €, Miete 300 €. Nur auf Anfrage.',
+   array['https://images.pexels.com/photos/1540406/pexels-photo-1540406.jpeg?auto=compress&cs=tinysrgb&w=1600'], 150000, 30000, 0, 'request');
+insert into event_table_offers (event_id, table_id, min_spend_cents, deposit_cents, active)
+  select e.id, t.id, t.min_spend_cents, t.deposit_cents, true from events e, vip_tables t
+   where e.slug = 'x-mas-loft-party-2026' and t.kind = 'lounge';
