@@ -240,3 +240,8 @@ insert into vip_tables (id, zone_id, area_id, label, seats, token, sort, kind, b
 insert into event_table_offers (event_id, table_id, min_spend_cents, deposit_cents, active)
   select e.id, t.id, t.min_spend_cents, t.deposit_cents, true from events e, vip_tables t
    where e.slug = 'x-mas-loft-party-2026' and t.kind = 'lounge';
+
+-- Paket D: Ortsnamen wie in Mevnt (die Migration läuft im Testmodus vor den Beispiel-Häusern)
+update public.areas set mevnt_location = 'Hudson', mevnt_city = 'Bremen' where slug = 'hudson-eventloft';
+update public.areas set mevnt_location = 'Waldbühne', mevnt_city = 'Bremen' where slug = 'waldbuehne-bremen';
+update public.areas set mevnt_location = 'Schierenbeck', mevnt_city = 'Delmenhorst' where slug in ('bremer-tor', 'bremer-tor-event');
