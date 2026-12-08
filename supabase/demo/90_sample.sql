@@ -221,3 +221,6 @@ update public.events e set ticket_design = case
 -- Paket A: Beispiel für Vorverkaufs-Info
 update public.events set presale_info = E'Tickets gibt es online hier im Shop und im Restaurant Bremer Tor.\nAbendkasse ab 19 Uhr, solange der Vorrat reicht (Bar und Karte).'
   where slug = 'silvester-2026';
+
+-- Paket B: Einlöse-PIN fürs Freigetränk im Testmodus
+update public.areas set drink_pin = '1234';

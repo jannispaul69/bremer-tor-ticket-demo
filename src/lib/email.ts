@@ -74,15 +74,43 @@ export async function sendMail(to: string, subject: string, html: string, opts: 
 const site = siteUrl;
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
-/** Gemeinsamer Rahmen aller Mails: schlicht, schwarz/anthrazit, funktioniert in allen Mailprogrammen (Tabellen, Inline-Styles). */
-export function mailLayout(inner: string, opts: { preheader?: string; footer?: string; accent?: string } = {}) {
+/** Absender-Design (siehe mailBrand.ts). Ohne Brand: schlichter BTT-Kopf. */
+export type MailBrandLike = {
+  name: string; accent: string; logo: string | null; hero: string | null; address: string | null;
+  houses?: { name: string; logo: string; url: string }[]; links: { label: string; href: string }[];
+};
+
+function brandHead(b: MailBrandLike | undefined, accent: string | undefined) {
+  if (!b) return `<tr><td style="background:#141518;color:#fff;padding:18px 24px;font-weight:700;letter-spacing:.02em;border-bottom:3px solid ${accent ?? "#3a3c42"}">Bremer Tor Tickets</td></tr>`;
+  const logo = b.logo
+    ? `<img src="${esc(b.logo)}" alt="${esc(b.name)}" height="52" style="display:block;margin:0 auto;height:52px;width:auto;max-width:260px;border:0">`
+    : `<div style="font-size:20px;font-weight:800;letter-spacing:.04em;color:#fff;text-align:center">${esc(b.name.toUpperCase())}</div>`;
+  const houses = b.houses?.length
+    ? `<tr><td style="background:#101014;padding:0 16px 18px" align="center"><table role="presentation" cellpadding="0" cellspacing="0"><tr>${b.houses.map((h) =>
+        `<td style="padding:0 8px"><a href="${esc(h.url)}"><img src="${esc(h.logo)}" alt="${esc(h.name)}" height="26" style="display:block;height:26px;width:auto;max-width:110px;border:0"></a></td>`).join("")}</tr></table></td></tr>`
+    : "";
+  const hero = b.hero ? `<tr><td><img src="${esc(b.hero)}" alt="" width="560" style="display:block;width:100%;height:auto;max-height:220px;object-fit:cover;border:0"></td></tr>` : "";
+  return `<tr><td style="background:#101014;padding:24px 24px ${b.houses?.length ? "14px" : "22px"}" align="center">${logo}</td></tr>${houses}
+<tr><td style="background:${b.accent};height:4px;line-height:4px;font-size:0">&nbsp;</td></tr>${hero}`;
+}
+
+function brandFoot(b: MailBrandLike | undefined) {
+  if (!b) return "";
+  const links = b.links.map((l) => `<a href="${esc(l.href)}" style="color:#e9e9ec;text-decoration:none;margin:0 8px;font-size:13px">${esc(l.label)}</a>`).join("·");
+  return `<tr><td style="background:#101014;color:#a0a3ab;padding:18px 24px;text-align:center;font-size:13px;line-height:1.6">
+<b style="color:#fff">${esc(b.name)}</b>${b.address ? `<br>${esc(b.address)}` : ""}<br>${links}</td></tr>`;
+}
+
+/** Gemeinsamer Rahmen aller Mails: schwarz/anthrazit, funktioniert in allen Mailprogrammen (Tabellen, Inline-Styles). Mit `brand` im Design des Hauses. */
+export function mailLayout(inner: string, opts: { preheader?: string; footer?: string; accent?: string; brand?: MailBrandLike } = {}) {
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
 <body style="margin:0;background:#f2f2f3;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#141518">
 ${opts.preheader ? `<div style="display:none;max-height:0;overflow:hidden">${esc(opts.preheader)}</div>` : ""}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f3"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden">
-<tr><td style="background:#141518;color:#fff;padding:18px 24px;font-weight:700;letter-spacing:.02em;border-bottom:3px solid ${opts.accent ?? "#3a3c42"}">Bremer Tor Tickets</td></tr>
+${brandHead(opts.brand, opts.accent)}
 <tr><td style="padding:24px;line-height:1.5;font-size:15px">${inner}</td></tr>
+${brandFoot(opts.brand)}
 <tr><td style="padding:16px 24px;background:#f7f7f8;color:#6b6e75;font-size:12px;line-height:1.5">${opts.footer ?? ""}${opts.footer ? "<br>" : ""}Bremer Tor Gefken GmbH · Luxemburger Weg 2a · 28816 Stuhr · <a href="${site()}/impressum" style="color:#6b6e75">Impressum</a> · <a href="${site()}/datenschutz" style="color:#6b6e75">Datenschutz</a></td></tr>
 </table></td></tr></table></body></html>`;
 }

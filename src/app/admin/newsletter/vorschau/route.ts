@@ -1,5 +1,6 @@
 import { requirePerm } from "@/lib/staff";
 import { campaignHtml, loadNlEvents } from "@/lib/newsletter";
+import { mailBrand } from "@/lib/mailBrand";
 
 // Vorschau einer Aussendung im Browser (Formular „Vorschau“ öffnet das in einem neuen Tab).
 export async function GET(req: Request) {
@@ -9,7 +10,7 @@ export async function GET(req: Request) {
   const area = staff.areas.find((a) => a.id === p.get("area_id"));
   const html = campaignHtml({
     subject: (p.get("subject") || "(ohne Betreff)").slice(0, 150), body: (p.get("body") || "").slice(0, 8000),
-    events: await loadNlEvents(ids), first_name: staff.name, token: "0".repeat(32), accent: area?.accent,
+    events: await loadNlEvents(ids), first_name: staff.name, token: "0".repeat(32), accent: area?.accent, brand: await mailBrand(area?.id ?? null),
   });
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex" } });
 }

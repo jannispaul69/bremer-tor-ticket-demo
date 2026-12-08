@@ -6,6 +6,7 @@ import { canArea, requirePerm } from "@/lib/staff";
 import { campaignHtml, loadNlEvents, sendCampaign } from "@/lib/newsletter";
 import { sendMail } from "@/lib/email";
 import { sendDueReminders } from "@/lib/reminders";
+import { mailBrand } from "@/lib/mailBrand";
 
 const s = (f: FormData, k: string, max = 5000) => String(f.get(k) ?? "").trim().slice(0, max);
 const uuid = (v: string) => /^[0-9a-f-]{36}$/i.test(v);
@@ -25,8 +26,8 @@ async function readCampaign(f: FormData) {
 
 export async function testCampaign(f: FormData) {
   const c = await readCampaign(f);
-  const events = await loadNlEvents(c.event_ids);
-  await sendMail(c.staff.email, `[Test] ${c.subject}`, campaignHtml({ ...c, events, first_name: c.staff.name, token: "0".repeat(32) }), { kind: "newsletter", areaId: c.area_id });
+  const [events, brand] = await Promise.all([loadNlEvents(c.event_ids), mailBrand(c.area_id)]);
+  await sendMail(c.staff.email, `[Test] ${c.subject}`, campaignHtml({ ...c, events, brand, first_name: c.staff.name, token: "0".repeat(32) }), { kind: "newsletter", areaId: c.area_id });
   redirect(`${c.back}${c.back.includes("?") ? "&" : "?"}ok=test#neu`);
 }
 
@@ -51,4 +52,44 @@ export async function runReminders(f: FormData) {
   const back = s(f, "back", 200) || "/admin/newsletter";
   revalidatePath("/admin/newsletter");
   redirect(`${back}${back.includes("?") ? "&" : "?"}ok=erinnert&n=${n}#erinnerungen`);
+}
+
+// ---------------------------------------------------------------- Vorlagen
+export async function saveTemplate(f: FormData) {
+  const staff = await requirePerm("newsletter");
+  const area = s(f, "area_id");
+  const area_id = area && area !== "alle" && uuid(area) && canArea(staff, area) ? area : null;
+  const back = s(f, "back", 200) || "/admin/newsletter";
+  const name = s(f, "template_name", 80) || s(f, "subject", 80);
+  const subject = s(f, "subject", 150), body = s(f, "body", 8000);
+  if (!subject || !body) redirect(`${back}${back.includes("?") ? "&" : "?"}fehler=leer#neu`);
+  const { data } = await adminDb().from("newsletter_templates").insert({ area_id, name, subject, body, created_by_name: staff.name ?? staff.email }).select("id").single();
+  revalidatePath("/admin/newsletter");
+  redirect(`${back}${back.includes("?") ? "&" : "?"}ok=vorlage&vorlage=${data?.id ?? ""}#neu`);
+}
+
+export async function deleteTemplate(f: FormData) {
+  const staff = await requirePerm("newsletter");
+  const id = s(f, "id", 40);
+  const back = s(f, "back", 200) || "/admin/newsletter";
+  if (uuid(id)) {
+    const db = adminDb();
+    const { data: t } = await db.from("newsletter_templates").select("area_id").eq("id", id).maybeSingle();
+    if (t && (t.area_id ? canArea(staff, t.area_id) : staff.areaIds === null)) await db.from("newsletter_templates").delete().eq("id", id);
+  }
+  revalidatePath("/admin/newsletter");
+  redirect(`${back}#vorlagen`);
+}
+
+// ---------------------------------------------------------------- Freigetränk
+export async function saveDrinkSettings(f: FormData) {
+  const staff = await requirePerm("newsletter");
+  const id = s(f, "area_id", 40);
+  const back = s(f, "back", 200) || "/admin/newsletter";
+  if (!uuid(id) || !canArea(staff, id)) throw new Error("Keine Berechtigung für dieses Haus.");
+  const pin = s(f, "drink_pin", 10).replace(/\D/g, "");
+  if (pin && (pin.length < 4 || pin.length > 6)) redirect(`${back}${back.includes("?") ? "&" : "?"}fehler=pin#freigetraenk`);
+  await adminDb().from("areas").update({ nl_drink: f.get("nl_drink") === "on", drink_pin: pin || null }).eq("id", id);
+  revalidatePath("/admin/newsletter");
+  redirect(`${back}${back.includes("?") ? "&" : "?"}ok=freigetraenk#freigetraenk`);
 }
