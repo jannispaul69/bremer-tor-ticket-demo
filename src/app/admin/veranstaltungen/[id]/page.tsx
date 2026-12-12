@@ -180,12 +180,12 @@ export default async function EditEvent({ params, searchParams }: { params: Prom
         <div className="row between"><h3>Wiederholen</h3>{seriesId && <span className="chip ok">Reihe: {ser?.label ?? "mehrere Termine"} · {series.length} Termine</span>}</div>
         {sp.serie === "leer" && <p className="chip bad">Keine neuen Termine gefunden. Bitte „bis“ bzw. Daten prüfen.</p>}
         {sp.serie && sp.serie !== "leer" && <p className="chip ok">{sp.serie} Termin(e) angelegt.</p>}
-        <p className="muted" style={{ fontSize: ".88rem" }}>Legt weitere Termine mit denselben Angaben, Ticketkategorien und Lounges an, z. B. jeden Sonntag Frühschoppen. Jeder Termin ist ein eigenes Event und kann einzeln geändert werden (z. B. anderer Künstler). Änderungen für alle folgenden Termine: unten beim Speichern das Häkchen setzen.</p>
+        <p className="muted" style={{ fontSize: ".88rem" }}>Legt weitere Termine mit denselben Angaben, Ticketkategorien und Lounges an, z. B. jeden Sonntag Frühschoppen. Jeder Termin ist ein eigenes Event und kann einzeln geändert werden (z. B. anderer Künstler). Änderungen für alle folgenden Termine: unten beim Speichern das Häkchen setzen. Ohne Enddatum läuft die Reihe unbegrenzt: Es gibt immer die nächsten 4 Termine, weitere werden täglich automatisch angelegt (als Kopie des letzten Termins).</p>
         <form action={repeatEvent} className="stack">
           <input type="hidden" name="id" value={e.id} />
           <div className="grid3">
             <label className="field"><span>Rhythmus</span><select name="mode" defaultValue="weekly">{Object.entries(SERIES_MODES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-            <label className="field"><span>bis einschließlich</span><input type="date" name="until" /></label>
+            <label className="field"><span>bis einschließlich (leer = ohne Ende)</span><input type="date" name="until" /></label>
             <label className="field"><span>oder einzelne Daten (z. B. 24.12.2026, 31.12.2026)</span><input name="dates" placeholder="TT.MM.JJJJ, TT.MM.JJJJ" /></label>
           </div>
           <label className="check"><input type="checkbox" name="publish" defaultChecked={e.status === "published"} /> neue Termine direkt in den Verkauf (sonst als Entwurf)</label>
