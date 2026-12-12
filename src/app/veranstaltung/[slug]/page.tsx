@@ -137,6 +137,12 @@ export default async function EventPage({ params, searchParams }: { params: Prom
           {sp.warteliste && !soldOut && onSale && <div className="notice ok">Für dich sind wieder Tickets frei. Wir halten sie 12 Stunden lang für dich bereit.</div>}
           {soldOut ? (
             <WaitlistForm eventId={e.id} soldOut categories={[]} maxPerOrder={Math.min(e.max_per_order, 10)} />
+          ) : onSale && d.categories.length === 0 ? (
+            <div className="card pad stack">
+              <b>Eintritt frei</b>
+              <span className="muted" style={{ fontSize: ".88rem" }}>Für diese Veranstaltung braucht ihr kein Ticket. Kommt einfach vorbei!</span>
+              <a href={routeUrl} target="_blank" rel="noopener" className="btn">Route planen</a>
+            </div>
           ) : onSale ? (
             <>
               <BuyBox eventId={e.id} eventTitle={e.title} area={area} categories={d.categories} addons={d.addons} packages={d.packages} availability={d.availability} offers={d.offers} maxPerOrder={e.max_per_order} />

@@ -4,7 +4,7 @@ import { dayNum, eur, monShort, time, dateLong } from "@/lib/format";
 
 export function EventCard({ e, more = 0 }: {
   more?: number;
-  e: { ticket_design?: string; slug: string; title: string; subtitle: string | null; image_url: string | null; venue: string | null; city: string | null; starts_at: string; category: string | null; from_cents: number; areas: { name: string; accent: string; hero_image_url?: string | null } };
+  e: { ticket_design?: string; slug: string; title: string; subtitle: string | null; image_url: string | null; venue: string | null; city: string | null; starts_at: string; category: string | null; from_cents: number; free_entry?: boolean; areas: { name: string; accent: string; hero_image_url?: string | null } };
 }) {
   return (
     <Link href={`/veranstaltung/${e.slug}`} className="ev" style={{ ["--accent" as string]: e.areas.accent }}>
@@ -23,7 +23,7 @@ export function EventCard({ e, more = 0 }: {
       <div className="ev-foot">
         <span className="muted ev-cat" style={{ fontSize: ".85rem" }}>{e.category}</span>
         <span className="ev-area"><i className="dot" style={{ background: e.areas.accent }} />{e.areas.name}</span>
-        {Number.isFinite(e.from_cents) ? <b>ab {eur(e.from_cents)}</b> : <span className="chip warn">ausverkauft</span>}
+        {e.free_entry ? <b>Eintritt frei</b> : Number.isFinite(e.from_cents) ? <b>ab {eur(e.from_cents)}</b> : <span className="chip warn">ausverkauft</span>}
       </div>
     </Link>
   );

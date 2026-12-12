@@ -30,7 +30,7 @@ export default function Page() {
 
       <h2>5. E-Mails</h2>
       <p>Bestellbestätigungen, Tickets und wichtige Hinweise zur Veranstaltung versenden wir über einen E-Mail-Dienstleister (vorgesehen: Resend, Plus Five Five Inc., USA, zertifiziert unter dem EU-US Data Privacy Framework).</p>
-      <p><strong>Newsletter und Erinnerungen:</strong> Wenn du beim Bestellen zustimmst, informieren wir dich per E-Mail über neue Veranstaltungen (Art. 6 Abs. 1 lit. a DSGVO). Du kannst dich jederzeit über den Link in jeder E-Mail oder in „Mein Konto“ abmelden. Erinnerungen kurz vor einer gekauften Veranstaltung sind Teil der Vertragsabwicklung.</p>
+      <p><strong>Newsletter und Erinnerungen:</strong> Wenn du beim Bestellen zustimmst oder dich über das Anmeldeformular auf unserer Website oder den Websites unserer Häuser anmeldest, informieren wir dich per E-Mail über neue Veranstaltungen (Art. 6 Abs. 1 lit. a DSGVO). Wir speichern dafür deine E-Mail-Adresse, optional deinen Vornamen, das gewählte Haus sowie Zeitpunkt von Anmeldung und Bestätigung (Double-Opt-in, als Nachweis deiner Einwilligung). Du kannst dich jederzeit über den Link in jeder E-Mail oder in „Mein Konto“ abmelden. Erinnerungen kurz vor einer gekauften Veranstaltung sind Teil der Vertragsabwicklung.</p>
 
       <h2>6. Anfragen für Feiern und Kontakt</h2>
       <p>Wenn du uns über das Formular „Feiern und Gruppen“ oder per E-Mail schreibst, verarbeiten wir deine Angaben, um die Anfrage zu beantworten und ein Angebot zu erstellen (Art. 6 Abs. 1 lit. b DSGVO). Kommt kein Auftrag zustande, löschen wir die Anfrage nach zwölf Monaten.</p>

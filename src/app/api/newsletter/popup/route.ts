@@ -50,7 +50,7 @@ r.innerHTML='<style>*{box-sizing:border-box;font-family:-apple-system,BlinkMacSy
 +(C.drink?'<div class="gift"><span>🥂</span><div><b>Freigetränk für dich</b><br>Nach der Bestätigung geht dein nächstes Getränk auf uns.</div></div>':'')
 +'<form novalidate><input class="hp" name="website" tabindex="-1" autocomplete="off"><input name="first_name" placeholder="Vorname (optional)" autocomplete="given-name" maxlength="80">'
 +'<input name="email" type="email" required placeholder="E-Mail-Adresse" autocomplete="email" maxlength="200"><div class="err" hidden></div><button class="go" type="submit">Anmelden</button></form>'
-+'<small>Du bekommst eine Mail zur Bestätigung (Double-Opt-in). Abmelden jederzeit. <a href="'+C.privacy+'" target="_blank" rel="noopener">Datenschutz</a></small></div></div></div>';
++'<small>Mit Klick auf „Anmelden“ willige ich ein, dass mir '+(C.haus==="alle"?"Bremer Tor Tickets":esc(C.name))+' Infos zu Veranstaltungen und Aktionen per E-Mail schickt. Du bekommst zuerst eine Mail zur Bestätigung (Double-Opt-in). Abmelden jederzeit über den Link in jeder Mail. Mehr in der <a href="'+C.privacy+'" target="_blank" rel="noopener">Datenschutzerklärung</a>.</small></div></div></div>';
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function close(){host.remove();document.removeEventListener("keydown",kd);}
 function kd(e){if(e.key==="Escape"){save({until:Date.now()+30*864e5});close();}}
