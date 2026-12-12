@@ -7,7 +7,7 @@ import { dateLong, eur, time } from "@/lib/format";
 
 export type HeroEvent = {
   slug: string; title: string; subtitle: string | null; image: string | null; starts_at: string; venue: string | null; city: string | null;
-  from_cents: number; area: string; accent: string;
+  from_cents: number; free_entry?: boolean; area: string; accent: string;
 };
 
 const DURATION = 6500;
@@ -82,7 +82,7 @@ export function HeroStories({ events, houses }: { events: HeroEvent[]; houses: n
             <motion.div className="hs-meta" variants={fade}>
               <span><CalendarDays size={15} />{dateLong(e.starts_at)} · {time(e.starts_at)} Uhr</span>
               {(e.venue || e.city) && <span><MapPin size={15} />{[e.venue, e.city].filter(Boolean).join(", ")}</span>}
-              {Number.isFinite(e.from_cents) && <span className="show-sm-flex"><Ticket size={15} />ab {eur(e.from_cents)}</span>}
+              {e.free_entry ? <span className="show-sm-flex"><Ticket size={15} />Eintritt frei</span> : Number.isFinite(e.from_cents) && <span className="show-sm-flex"><Ticket size={15} />ab {eur(e.from_cents)}</span>}
             </motion.div>
             <motion.div className="hs-count" variants={fade} aria-label="Countdown">
               {(["d", "h", "m", "s"] as const).map((k) => (
@@ -93,7 +93,7 @@ export function HeroStories({ events, houses }: { events: HeroEvent[]; houses: n
         </AnimatePresence>
         <div className="hs-cta">
           <Link href={`/veranstaltung/${e.slug}`} className="btn pri hs-btn" onPointerDown={(ev) => ev.stopPropagation()}>
-            Tickets sichern{Number.isFinite(e.from_cents) && <span className="hs-price">ab {eur(e.from_cents)}</span>}<ArrowRight size={18} />
+            {e.free_entry ? "Mehr erfahren" : "Tickets sichern"}{!e.free_entry && Number.isFinite(e.from_cents) && <span className="hs-price">ab {eur(e.from_cents)}</span>}<ArrowRight size={18} />
           </Link>
           <a href="#veranstaltungen" className="btn hs-ghost" onPointerDown={(ev) => ev.stopPropagation()}>Alle Events</a>
         </div>

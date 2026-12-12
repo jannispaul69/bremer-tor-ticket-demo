@@ -18,7 +18,7 @@ export async function getUpcomingEvents(areaSlug?: string) {
   const { data, error } = await q;
   if (error) throw error;
   return (data as (EventRow & { areas: Pick<Area, "slug" | "name" | "accent" | "hero_image_url">; ticket_categories: { price_cents: number; active: boolean; sale_starts_at: string | null; sale_ends_at: string | null }[] })[])
-    .map((e) => ({ ...e, from_cents: Math.min(...e.ticket_categories.filter((c) => c.active && !(c.sale_ends_at && new Date(c.sale_ends_at).getTime() <= Date.now())).map((c) => c.price_cents), Infinity) }));
+    .map((e) => ({ ...e, free_entry: e.ticket_categories.length === 0, from_cents: Math.min(...e.ticket_categories.filter((c) => c.active && !(c.sale_ends_at && new Date(c.sale_ends_at).getTime() <= Date.now())).map((c) => c.price_cents), Infinity) }));
 }
 
 export async function getEventPage(slug: string) {

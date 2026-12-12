@@ -31,7 +31,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
   const shown = kategorie ? grouped.filter((e) => e.category === kategorie) : grouped;
   const hero: HeroEvent[] = grouped.slice(0, 5).map((e) => ({
     slug: e.slug, title: e.title, subtitle: e.subtitle, image: eventImage(e), starts_at: e.starts_at,
-    venue: e.venue, city: e.city, from_cents: e.from_cents, area: e.areas.name, accent: e.areas.accent,
+    venue: e.venue, city: e.city, from_cents: e.from_cents, free_entry: e.free_entry, area: e.areas.name, accent: e.areas.accent,
   }));
   const href = (b?: string, k?: string) => {
     const p = new URLSearchParams(); if (b) p.set("bereich", b); if (k) p.set("kategorie", k);
