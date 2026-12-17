@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, CalendarDays, MapPin, Ticket } from "lucide-react";
 import { dateLong, eur, time } from "@/lib/format";
+import { EventTitle } from "@/components/EventTitle";
 
 export type HeroEvent = {
   slug: string; title: string; subtitle: string | null; image: string | null; starts_at: string; venue: string | null; city: string | null;
@@ -86,7 +87,7 @@ export function HeroStories({ events, houses }: { events: HeroEvent[]; houses: n
         <AnimatePresence mode="wait">
           <motion.div key={e.slug} initial="in" animate="show" exit="out" variants={{ in: {}, show: { transition: { staggerChildren: 0.07 } }, out: {} }}>
             <motion.span className="hs-area" variants={fade}><i className="dot" style={{ background: e.accent }} />{e.area}</motion.span>
-            <motion.h1 className="hs-title" variants={rise}>{e.title}</motion.h1>
+            <motion.h1 className="hs-title" variants={rise}><EventTitle title={e.title} /></motion.h1>
             {e.subtitle && <motion.p className="hs-sub" variants={fade}>{e.subtitle}</motion.p>}
             <motion.div className="hs-meta" variants={fade}>
               <span><CalendarDays size={15} />{dateLong(e.starts_at)} · {time(e.starts_at)} Uhr</span>

@@ -17,6 +17,7 @@ import { SetupNotice } from "@/components/Setup";
 import { galleryTeaser } from "@/lib/gallery";
 import "@/app/gallery.css";
 import "@/app/engage.css";
+import { EventTitle } from "@/components/EventTitle";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { icsUrlFor, toCal } from "@/lib/calendar-data";
 import { ArrowRight, CalendarDays, Clock, Crown, Info, MapPin, Navigation, Repeat, Ticket, Users } from "lucide-react";
@@ -95,7 +96,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
                 {e.min_age && <span className="evp-chip">ab {e.min_age} Jahren</span>}
                 {e.status === "cancelled" && <span className="chip bad">abgesagt</span>}
               </div>
-              <h1 className="evp-title">{e.title}</h1>
+              <h1 className="evp-title"><EventTitle title={e.title} /></h1>
               {e.subtitle && <p className="evp-sub">{e.subtitle}</p>}
               <ul className="evp-facts">
                 <li>
