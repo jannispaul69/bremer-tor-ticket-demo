@@ -19,7 +19,8 @@ import "@/app/gallery.css";
 import "@/app/engage.css";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { icsUrlFor, toCal } from "@/lib/calendar-data";
-import { Crown, Info, Navigation, Repeat, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock, Crown, Info, MapPin, Navigation, Repeat, Ticket, Users } from "lucide-react";
+import { dayNum, monShort } from "@/lib/format";
 import { adminDb } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +57,10 @@ export default async function EventPage({ params, searchParams }: { params: Prom
     : { data: [] };
   const siblings = (sibs ?? []) as { slug: string; starts_at: string }[];
   const freeTables = tables.filter((t) => t.available);
+  const img = eventImage(e);
+  const free = Boolean((e as { free_entry?: boolean }).free_entry) || (onSale && d.categories.length === 0);
+  const prices = shown.filter((x) => (d.offers[x.cat.id]?.state ?? "on_sale") === "on_sale").map((x) => x.cat.price_cents);
+  const minPrice = prices.length ? Math.min(...prices) : d.categories.length ? Math.min(...d.categories.map((c) => c.price_cents)) : null;
   const gal = e.gallery_published ? await galleryTeaser(e.id) : null;
   const over = new Date(e.ends_at ?? new Date(new Date(e.starts_at).getTime() + 6 * 3600e3)).getTime() < Date.now();
   const galLink = gal && gal.count > 0 && (
@@ -75,43 +80,75 @@ export default async function EventPage({ params, searchParams }: { params: Prom
         offers: d.categories.map((c) => ({ "@type": "Offer", name: c.name, price: (c.price_cents / 100).toFixed(2), priceCurrency: "EUR", availability: (d.availability[c.id] ?? 0) > 0 ? "https://schema.org/InStock" : "https://schema.org/SoldOut" })),
       }).replace(/</g, "\\u003c") }} />
       <Tracking config={area.tracking} events={[{ name: "PageView" }, { name: "ViewContent", id: e.id }]} />
-      <div className="ev-hero" style={{ backgroundImage: `url('${eventImage(e)}')` }} />
-      <div className="detail">
+      <section className="evp-wrap">
+        <div className="evp">
+          <div className="evp-bg" aria-hidden style={{ backgroundImage: `url('${img}')` }} />
+          <div className="evp-shade" aria-hidden />
+          <div className="evp-inner">
+            {/* Plakat immer vollständig (16:9), Schrift im Motiv bleibt lesbar */}
+            <figure className="evp-poster"><img src={img} alt={`Plakat: ${e.title}`} /></figure>
+            <div className="evp-info">
+              <div className="row" style={{ gap: 8 }}>
+                <Link href={`/haus/${area.slug}`} className="evp-chip"><i className="dot" style={{ background: area.accent }} />{area.name}</Link>
+                {e.category && <span className="evp-chip">{e.category}</span>}
+                {e.min_age && <span className="evp-chip">ab {e.min_age} Jahren</span>}
+                {e.status === "cancelled" && <span className="chip bad">abgesagt</span>}
+              </div>
+              <h1 className="evp-title">{e.title}</h1>
+              {e.subtitle && <p className="evp-sub">{e.subtitle}</p>}
+              <ul className="evp-facts">
+                <li>
+                  <span className="evp-date" aria-hidden><b>{dayNum(e.starts_at)}</b><small>{monShort(e.starts_at)}</small></span>
+                  <span><b>{dateLong(e.starts_at)}</b><span className="evp-dim"><Clock size={13} />{e.doors_at && e.doors_at !== e.starts_at ? `Einlass ${time(e.doors_at)} · Beginn ${time(e.starts_at)} Uhr` : `Beginn ${time(e.starts_at)} Uhr`}</span></span>
+                </li>
+                <li>
+                  <span className="evp-ico" aria-hidden><MapPin size={18} /></span>
+                  <span><b>{e.venue ?? area.name}</b><span className="evp-dim">{navAddress && navAddress !== e.venue ? navAddress : e.city}</span>
+                    <a href={routeUrl} target="_blank" rel="noopener" className="evp-route"><Navigation size={13} />Route starten</a></span>
+                </li>
+                <li>
+                  <span className="evp-ico" aria-hidden><Ticket size={18} /></span>
+                  <span><b>{free ? "Eintritt frei" : minPrice !== null ? `Tickets ab ${eur(minPrice)}` : "Tickets"}</b>
+                    <span className="evp-dim">{free ? "Kein Ticket nötig, kommt einfach vorbei." : soldOut ? "Aktuell ausverkauft, Warteliste offen" : onSale ? "Digital aufs Handy, sofort per E-Mail" : over ? "Veranstaltung vorbei" : "Aktuell kein Vorverkauf"}</span></span>
+                </li>
+              </ul>
+              <div className="evp-cta">
+                {onSale && !free && !soldOut && <a href="#tickets" className="btn evp-btn">Tickets sichern<ArrowRight size={18} /></a>}
+                {free && !over && <a href={routeUrl} target="_blank" rel="noopener" className="btn evp-btn"><Navigation size={17} />Route planen</a>}
+                {!over && <AddToCalendar event={toCal({ ...e, areas: { name: area.name, legal_entity: area.legal_entity ?? null, address: e.address || areaAddress } } as Parameters<typeof toCal>[0])} icsUrl={icsUrlFor(e.slug)} />}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div className="detail evp-detail">
         <div className="stack lg">
-          <div className="stack" style={{ gap: 6 }}>
-            <div className="row" style={{ gap: 8 }}>
-              <Link href={`/haus/${area.slug}`} className="chip"><i className="dot" style={{ background: area.accent }} />{area.name}</Link>
-              {e.category && <span className="chip">{e.category}</span>}
-              {e.min_age && <span className="chip">ab {e.min_age} Jahren</span>}
-              {e.status === "cancelled" && <span className="chip bad">abgesagt</span>}
-            </div>
-            <h1>{e.title}</h1>
-            {e.subtitle && <p className="muted" style={{ fontSize: "1.05rem" }}>{e.subtitle}</p>}
-          </div>
           {galLink}
-          <div className="grid3 facts">
-            <div className="card pad"><div className="label">Datum</div><b>{dateLong(e.starts_at)}</b></div>
-            <div className="card pad"><div className="label">Beginn</div><b>{time(e.starts_at)} Uhr</b>{e.doors_at && <div className="muted" style={{ fontSize: ".85rem" }}>Einlass {time(e.doors_at)} Uhr</div>}</div>
-            <a className="card pad place-link" href={routeUrl} target="_blank" rel="noopener" aria-label={`Route zu ${e.venue ?? area.name} starten`}>
-              <div className="label">Ort</div><b>{e.venue ?? area.name}</b>
-              <div className="muted" style={{ fontSize: ".85rem" }}>{navAddress && navAddress !== e.venue ? navAddress : e.city}</div>
-              <div className="place-nav"><Navigation size={14} />Route starten</div>
-            </a>
-          </div>
-          {!over && <div className="row" style={{ gap: 8 }}><AddToCalendar event={toCal({ ...e, areas: { name: area.name, legal_entity: area.legal_entity ?? null, address: e.address || areaAddress } } as Parameters<typeof toCal>[0])} icsUrl={icsUrlFor(e.slug)} /></div>}
-          {e.presale_info && (
-            <div className="card pad stack presale" style={{ gap: 6 }}>
-              <b className="row" style={{ gap: 8 }}><Info size={16} />Vorverkauf & Abendkasse</b>
-              {e.presale_info.split(/\n{2,}/).map((p, i) => <p key={i} className="muted" style={{ fontSize: ".9rem", whiteSpace: "pre-line" }}>{p}</p>)}
-            </div>
+          {e.description && (
+            <section className="stack evp-about">
+              <h2 className="evp-h">Über die Veranstaltung</h2>
+              <div className="stack evp-text">{e.description.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}</div>
+            </section>
           )}
           {siblings.length > 0 && (
-            <div className="stack" style={{ gap: 8 }}>
-              <b className="row" style={{ gap: 8 }}><Repeat size={16} />Weitere Termine</b>
-              <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>{siblings.map((x) => <Link key={x.slug} href={`/veranstaltung/${x.slug}`} className="chip">{dateLong(x.starts_at)}, {time(x.starts_at)} Uhr</Link>)}</div>
+            <section className="stack" style={{ gap: 10 }}>
+              <h2 className="evp-h row" style={{ gap: 8 }}><Repeat size={18} />Weitere Termine</h2>
+              <div className="evp-dates">{siblings.map((x) => (
+                <Link key={x.slug} href={`/veranstaltung/${x.slug}`} className="evp-dt">
+                  <b>{dayNum(x.starts_at)}</b><small>{monShort(x.starts_at)}</small><span>{dateLong(x.starts_at).split(",")[0]} · {time(x.starts_at)}</span>
+                </Link>
+              ))}</div>
+            </section>
+          )}
+          {e.presale_info && (
+            <div className="evp-note">
+              <Info size={18} />
+              <div className="stack" style={{ gap: 4 }}>
+                <b>Vorverkauf & Abendkasse</b>
+                {e.presale_info.split(/\n{2,}/).map((p, i) => <p key={i} className="muted" style={{ fontSize: ".9rem", whiteSpace: "pre-line" }}>{p}</p>)}
+              </div>
             </div>
           )}
-          {e.description && <div className="stack" style={{ maxWidth: "68ch" }}>{e.description.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}</div>}
           {lounges.length > 0 && (
             <section className="stack" id="lounges">
               <h2 className="row" style={{ gap: 8, fontSize: "1.3rem" }}><Crown size={20} />VIP-Lounges</h2>
@@ -133,12 +170,12 @@ export default async function EventPage({ params, searchParams }: { params: Prom
           )}
           <p className="dim" style={{ fontSize: ".82rem" }}>Veranstalter: {area.legal_entity ?? area.name}{area.contact_email ? ` · ${area.contact_email}` : ""}</p>
         </div>
-        <div className="sticky stack">
+        <div className="sticky stack evp-aside" id="tickets">
           {sp.warteliste && !soldOut && onSale && <div className="notice ok">Für dich sind wieder Tickets frei. Wir halten sie 12 Stunden lang für dich bereit.</div>}
           {soldOut ? (
             <WaitlistForm eventId={e.id} soldOut categories={[]} maxPerOrder={Math.min(e.max_per_order, 10)} />
           ) : onSale && d.categories.length === 0 ? (
-            <div className="card pad stack">
+            <div className="card pad stack hide-sm">
               <b>Eintritt frei</b>
               <span className="muted" style={{ fontSize: ".88rem" }}>Für diese Veranstaltung braucht ihr kein Ticket. Kommt einfach vorbei!</span>
               <a href={routeUrl} target="_blank" rel="noopener" className="btn">Route planen</a>

@@ -5,6 +5,7 @@ import { ArrowRight, Car, Check, Clock, Gift, Globe, Camera, Mail, MapPin, Navig
 import { Logo } from "@/components/Logo";
 import { getAreaBySlug, getUpcomingEvents, isConfigured } from "@/lib/data";
 import { EventCard } from "@/components/EventCard";
+import { ShowMore } from "@/components/ShowMore";
 import { Tracking } from "@/components/Tracking";
 import { SetupNotice } from "@/components/Setup";
 import { GalleryStrip } from "@/components/GalleryCard";
@@ -74,7 +75,7 @@ export default async function House({ params }: { params: Promise<{ slug: string
 
       <section className="stack" id="veranstaltungen">
         <h2 className="sec-title">Veranstaltungen</h2>
-        {events.length ? <div className="events">{events.map((e) => <EventCard key={e.id} e={e} />)}</div> : (
+        {events.length ? <ShowMore>{events.map((e) => <EventCard key={e.id} e={e} />)}</ShowMore> : (
           <div className="card pad row between"><span className="muted">Gerade keine Veranstaltungen im Vorverkauf. Für private Feiern und Gruppen einfach anfragen.</span><Link href={`/feiern?haus=${a.slug}`} className="btn sm pri">Anfragen</Link></div>
         )}
         <div className="nl-strip">
