@@ -2,7 +2,7 @@ import { requirePerm } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import type { Area } from "@/lib/types";
 import { PERMS, ROLES, roleLabel, type Perm } from "@/lib/roles";
-import { inviteStaff, removeStaff, saveArea, updateStaff } from "../actions";
+import { inviteStaff, removeStaff, saveArea, setStaffPassword, updateStaff } from "../actions";
 
 type StaffRow = { user_id: string; name: string | null; role: string | null; roles: string[] | null; area_ids: string[] };
 
@@ -67,6 +67,11 @@ export default async function Team() {
                   <AreaPicker areas={allAreas} selected={s.area_ids} />
                   <div className="row"><button className="btn sm pri">Speichern</button></div>
                 </form>
+                <form action={setStaffPassword} className="row" style={{ gap: 8, marginTop: 8, alignItems: "flex-end" }}>
+                  <input type="hidden" name="user_id" value={s.user_id} />
+                  <label className="field grow"><span>Passwort setzen (mind. 8 Zeichen)</span><input type="password" name="password" minLength={8} required autoComplete="new-password" /></label>
+                  <button className="btn sm">Passwort setzen</button>
+                </form>
                 {s.user_id !== me.userId && <form action={removeStaff} style={{ marginTop: 8 }}><input type="hidden" name="user_id" value={s.user_id} /><button className="btn sm danger">Zugang entfernen</button></form>}
               </details>
             );
@@ -81,7 +86,7 @@ export default async function Team() {
           <RolePicker selected={["box_office"]} />
           <AreaPicker areas={allAreas} selected={[]} />
           <button className="btn pri" style={{ alignSelf: "flex-start" }}>Zugang anlegen</button>
-          <p className="dim" style={{ fontSize: ".8rem" }}>Die Person meldet sich unter /admin/login mit ihrer E-Mail an und bekommt einen Login-Link. Danach landet sie direkt auf ihrer Startseite (z. B. Abendkasse oder Scanner).</p>
+          <p className="dim" style={{ fontSize: ".8rem" }}>Die Person meldet sich unter /admin/login mit E-Mail und Passwort an (Passwort setzt ein Admin, ändern unter „Passwort ändern“) oder fordert einen Login-Link an. Danach landet sie direkt auf ihrer Startseite (z. B. Abendkasse oder Scanner).</p>
         </form>
       </section>
 

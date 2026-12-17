@@ -44,3 +44,28 @@ export async function verifyLoginCode(formData: FormData) {
   if (error) redirect(`${back}?gesendet=1&email=${encodeURIComponent(email)}&fehler=code`);
   redirect(back);
 }
+
+/** Anmeldung der Mitarbeitenden mit E-Mail und Passwort (Übergang, solange die Login-Mails nicht zuverlässig ankommen). */
+export async function loginWithPassword(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  if (!email || !password) redirect(`/admin/login?fehler=passwort&email=${encodeURIComponent(email)}`);
+  const db = await userDb();
+  const { error } = await db.auth.signInWithPassword({ email, password });
+  if (error) redirect(`/admin/login?fehler=passwort&email=${encodeURIComponent(email)}`);
+  redirect("/admin/login");
+}
+
+/** Eigenes Passwort ändern (eingeloggt). */
+export async function changeOwnPassword(formData: FormData) {
+  const pw = String(formData.get("password") ?? "");
+  const pw2 = String(formData.get("password2") ?? "");
+  if (pw.length < 8) redirect("/admin/passwort?fehler=kurz");
+  if (pw !== pw2) redirect("/admin/passwort?fehler=gleich");
+  const db = await userDb();
+  const { data } = await db.auth.getUser();
+  if (!data.user) redirect("/admin/login");
+  const { error } = await db.auth.updateUser({ password: pw });
+  if (error) { console.error("[passwort]", error.message); redirect("/admin/passwort?fehler=server"); }
+  redirect("/admin/passwort?ok=1");
+}

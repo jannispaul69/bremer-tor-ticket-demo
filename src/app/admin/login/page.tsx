@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { sendLoginLink, verifyLoginCode } from "@/lib/login";
+import { loginWithPassword, sendLoginLink, verifyLoginCode } from "@/lib/login";
 import { getStaff } from "@/lib/staff";
 import { currentUser } from "@/lib/supabase/server";
 import { isDemo } from "@/lib/mode";
@@ -33,13 +33,24 @@ export default async function StaffLogin({ searchParams }: { searchParams: Promi
           )}
         </div>
       ) : (
+        <>
+        {!isDemo() && (
+          <form action={loginWithPassword} className="stack">
+            <label className="field"><span>Dienstliche E-Mail</span><input type="email" name="email" required autoComplete="username" defaultValue={sp.email} /></label>
+            <label className="field"><span>Passwort</span><input type="password" name="password" required autoComplete="current-password" /></label>
+            {sp.fehler === "passwort" && <div className="notice bad">E-Mail oder Passwort stimmt nicht.</div>}
+            <button className="btn pri">Anmelden</button>
+          </form>
+        )}
+        {!isDemo() && <div className="dim" style={{ fontSize: ".85rem", borderTop: "1px solid var(--line, #e4e4e7)", paddingTop: 12 }}>Oder ohne Passwort: Login-Link per Mail anfordern</div>}
         <form action={sendLoginLink} className="stack">
           <input type="hidden" name="next" value="/admin/login" />
           {isDemo() && <div className="notice">Testversion: Anmeldung sofort ohne E-Mail. Admin-Zugang: <b>jannis@bremer-tor.de</b></div>}
           <label className="field"><span>Dienstliche E-Mail</span><input type="email" name="email" required autoComplete="email" defaultValue={isDemo() ? "jannis@bremer-tor.de" : undefined} /></label>
-          {sp.fehler === "unbekannt" ? <div className="notice bad">Diese Adresse ist nicht als Mitarbeiter:in angelegt.</div> : sp.fehler && <div className="notice bad">Bitte eine gültige E-Mail-Adresse eingeben.</div>}
-          <button className="btn pri">{isDemo() ? "Anmelden" : "Login-Link senden"}</button>
+          {sp.fehler === "unbekannt" ? <div className="notice bad">Diese Adresse ist nicht als Mitarbeiter:in angelegt.</div> : sp.fehler && sp.fehler !== "passwort" && <div className="notice bad">Bitte eine gültige E-Mail-Adresse eingeben.</div>}
+          <button className={isDemo() ? "btn pri" : "btn"}>{isDemo() ? "Anmelden" : "Login-Link senden"}</button>
         </form>
+        </>
       )}
     </div>
   );

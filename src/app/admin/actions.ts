@@ -159,3 +159,14 @@ export async function removeStaff(f: FormData) {
   await adminDb().from("staff").delete().eq("user_id", id);
   revalidatePath("/admin/team");
 }
+
+/** Admin setzt das Passwort einer Person (z. B. Übergangspasswort). Die Person kann es danach selbst ändern. */
+export async function setStaffPassword(f: FormData) {
+  await requirePerm("team");
+  const id = String(f.get("user_id") ?? "");
+  const pw = String(f.get("password") ?? "");
+  if (!id || pw.length < 8) return;
+  const { error } = await adminDb().auth.admin.updateUserById(id, { password: pw });
+  if (error) console.error("[team passwort]", error.message);
+  revalidatePath("/admin/team");
+}

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Drawer } from "vaul";
-import { ChevronDown, ChevronRight, ExternalLink, LogOut, Menu, Search, Store, X } from "lucide-react";
+import { ChevronDown, ChevronRight, ExternalLink, KeyRound, LogOut, Menu, Search, Store, X } from "lucide-react";
 import type { Perm } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 import { ACTIONS, currentItem, navFor, type NavItem } from "./nav";
@@ -99,6 +99,7 @@ function UserMenu({ who, email, role, scopeText, dark }: { who: string; email: s
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild><Link href="/" className="no-app"><Store />Zum Shop</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link href="/admin/passwort"><KeyRound />Passwort ändern</Link></DropdownMenuItem>
         <DropdownMenuItem asChild>
           <form action="/auth/logout" method="post" className="w-full"><button className="ad-bare flex w-full items-center gap-2.5 cursor-pointer"><LogOut className="size-4 text-muted-foreground" />Abmelden</button></form>
         </DropdownMenuItem>
