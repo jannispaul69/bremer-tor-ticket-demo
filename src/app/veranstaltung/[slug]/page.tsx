@@ -60,6 +60,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
   const img = eventImage(e);
   const free = Boolean((e as { free_entry?: boolean }).free_entry) || (onSale && d.categories.length === 0);
   const prices = shown.filter((x) => (d.offers[x.cat.id]?.state ?? "on_sale") === "on_sale").map((x) => x.cat.price_cents);
+  const asideEmpty = onSale && !soldOut && d.categories.length === 0 && tables.length === 0 && !sp.warteliste;
   const minPrice = prices.length ? Math.min(...prices) : d.categories.length ? Math.min(...d.categories.map((c) => c.price_cents)) : null;
   const gal = e.gallery_published ? await galleryTeaser(e.id) : null;
   const over = new Date(e.ends_at ?? new Date(new Date(e.starts_at).getTime() + 6 * 3600e3)).getTime() < Date.now();
@@ -104,7 +105,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
                 <li>
                   <span className="evp-ico" aria-hidden><MapPin size={18} /></span>
                   <span><b>{e.venue ?? area.name}</b><span className="evp-dim">{navAddress && navAddress !== e.venue ? navAddress : e.city}</span>
-                    <a href={routeUrl} target="_blank" rel="noopener" className="evp-route"><Navigation size={13} />Route starten</a></span>
+                    {!(free && !over) && <a href={routeUrl} target="_blank" rel="noopener" className="evp-route"><Navigation size={13} />Route starten</a>}</span>
                 </li>
                 <li>
                   <span className="evp-ico" aria-hidden><Ticket size={18} /></span>
@@ -121,7 +122,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
           </div>
         </div>
       </section>
-      <div className="detail evp-detail">
+      <div className={`detail evp-detail${asideEmpty ? " solo" : ""}`}>
         <div className="stack lg">
           {galLink}
           {e.description && (
@@ -170,17 +171,11 @@ export default async function EventPage({ params, searchParams }: { params: Prom
           )}
           <p className="dim" style={{ fontSize: ".82rem" }}>Veranstalter: {area.legal_entity ?? area.name}{area.contact_email ? ` · ${area.contact_email}` : ""}</p>
         </div>
-        <div className="sticky stack evp-aside" id="tickets">
+        {!asideEmpty && <div className="sticky stack evp-aside" id="tickets">
           {sp.warteliste && !soldOut && onSale && <div className="notice ok">Für dich sind wieder Tickets frei. Wir halten sie 12 Stunden lang für dich bereit.</div>}
           {soldOut ? (
             <WaitlistForm eventId={e.id} soldOut categories={[]} maxPerOrder={Math.min(e.max_per_order, 10)} />
-          ) : onSale && d.categories.length === 0 ? (
-            <div className="card pad stack hide-sm">
-              <b>Eintritt frei</b>
-              <span className="muted" style={{ fontSize: ".88rem" }}>Für diese Veranstaltung braucht ihr kein Ticket. Kommt einfach vorbei!</span>
-              <a href={routeUrl} target="_blank" rel="noopener" className="btn">Route planen</a>
-            </div>
-          ) : onSale ? (
+          ) : onSale && d.categories.length === 0 ? null /* Eintritt frei + Route stehen schon im Plakat-Bereich */ : onSale ? (
             <>
               <BuyBox eventId={e.id} eventTitle={e.title} area={area} categories={d.categories} addons={d.addons} packages={d.packages} availability={d.availability} offers={d.offers} maxPerOrder={e.max_per_order} />
               {soldOutCats.length > 0 && <WaitlistForm eventId={e.id} soldOut={false} categories={soldOutCats} maxPerOrder={Math.min(e.max_per_order, 10)} />}
@@ -203,7 +198,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
               <span aria-hidden>→</span>
             </Link>
           )}
-        </div>
+        </div>}
       </div>
     </div>
   );

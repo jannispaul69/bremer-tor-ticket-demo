@@ -791,3 +791,4 @@ a.evp-chip:hover { background: rgba(255,255,255,.18); }
   .evp-text p:first-child { font-size: 1.04rem; }
 }
 @media (prefers-reduced-motion: reduce) { .evp-poster, .evp-info { animation: none; } }
+.detail.solo { grid-template-columns: minmax(0, 1fr); }
