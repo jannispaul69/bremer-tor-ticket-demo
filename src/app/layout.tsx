@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: `if(/BremerTorApp/.test(navigator.userAgent))document.documentElement.setAttribute("data-app","")` }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         {/* OFFEN: Für DSGVO-Sicherheit Schriften später lokal ausliefern statt von Google Fonts. */}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" />
       </head>
       <body>
         {isDemo() ? (
