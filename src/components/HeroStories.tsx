@@ -51,10 +51,10 @@ export function HeroStories({ events, houses }: { events: HeroEvent[]; houses: n
     <section className="hs" style={{ ["--accent" as string]: e.accent }} aria-roledescription="Karussell" aria-label="Nächste Veranstaltungen"
       onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => setPaused(false)} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div className="hs-media" aria-hidden>
+        {/* Hintergrund: dasselbe Plakat stark weichgezeichnet, damit die Farben des Motivs die ganze Fläche tragen */}
         <AnimatePresence initial={false}>
           <motion.div key={e.slug} className="hs-img" style={e.image ? { backgroundImage: `url('${e.image}')` } : undefined}
-            initial={{ opacity: 0, scale: 1.12 }} animate={{ opacity: 1, scale: 1.02 }} exit={{ opacity: 0 }}
-            transition={{ opacity: { duration: 0.9 }, scale: { duration: DURATION / 1000 + 1, ease: "linear" } }} />
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.9 }} />
         </AnimatePresence>
         <div className="hs-glow" />
         <div className="hs-shade" />
@@ -74,6 +74,15 @@ export function HeroStories({ events, houses }: { events: HeroEvent[]; houses: n
       </div>
 
       <div className="hs-body">
+        {/* Das Plakat selbst immer vollständig (16:9), damit Schrift im Motiv nicht abgeschnitten wird */}
+        <div className="hs-poster" role="img" aria-label={`Plakat: ${e.title}`}>
+          <AnimatePresence initial={false}>
+            <motion.span key={e.slug} className="hs-poster-img" style={e.image ? { backgroundImage: `url('${e.image}')` } : undefined}
+              initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
+              transition={{ opacity: { duration: 0.6 }, scale: { duration: 0.9, ease: [0.2, 0.8, 0.2, 1] } }} />
+          </AnimatePresence>
+        </div>
+        <div className="hs-text">
         <AnimatePresence mode="wait">
           <motion.div key={e.slug} initial="in" animate="show" exit="out" variants={{ in: {}, show: { transition: { staggerChildren: 0.07 } }, out: {} }}>
             <motion.span className="hs-area" variants={fade}><i className="dot" style={{ background: e.accent }} />{e.area}</motion.span>
@@ -96,6 +105,7 @@ export function HeroStories({ events, houses }: { events: HeroEvent[]; houses: n
             {e.free_entry ? "Mehr erfahren" : "Tickets sichern"}{!e.free_entry && Number.isFinite(e.from_cents) && <span className="hs-price">ab {eur(e.from_cents)}</span>}<ArrowRight size={18} />
           </Link>
           <a href="#veranstaltungen" className="btn hs-ghost" onPointerDown={(ev) => ev.stopPropagation()}>Alle Events</a>
+        </div>
         </div>
       </div>
     </section>

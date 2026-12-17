@@ -2,6 +2,7 @@ import { eventImage } from "@/lib/ticketDesigns";
 import Link from "next/link";
 import { getAreas, getUpcomingEvents, isConfigured } from "@/lib/data";
 import { EventCard } from "@/components/EventCard";
+import { ShowMore } from "@/components/ShowMore";
 import { HouseCard } from "@/components/HouseCard";
 import { SetupNotice } from "@/components/Setup";
 import { HeroStories, type HeroEvent } from "@/components/HeroStories";
@@ -74,7 +75,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
           )}
         </div>
         {shown.length ? (
-          <div className="events">{shown.map((e) => <EventCard key={e.id} e={e} more={more.get((e as { series_id?: string | null }).series_id ?? "") ?? 0} />)}</div>
+          <ShowMore key={`${bereich ?? ""}|${kategorie ?? ""}`}>{shown.map((e) => <EventCard key={e.id} e={e} more={more.get((e as { series_id?: string | null }).series_id ?? "") ?? 0} />)}</ShowMore>
         ) : (
           <p className="muted">Gerade keine Veranstaltungen im Vorverkauf.</p>
         )}
