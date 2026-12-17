@@ -238,3 +238,44 @@ html:has(.ad-shell, .ad-login) main > .wrap { max-width: none; padding: 0; }
 /* Seitenleiste kompakter, damit möglichst alles ohne Scrollen sichtbar ist */
 .ad-sidebar nav > div { margin-bottom: 12px; }
 .ad-sidebar nav a { padding-top: 6px; padding-bottom: 6px; }
+
+/* Veranstaltungen als Kacheln mit Plakat (wie im Shop). Plakate 16:9 mit Schrift: nie beschneiden (contain über weichgezeichnetem Plakat). */
+.ad-evbar { align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; max-width: 100%; }
+.ad-evbar > .filters:first-child { flex: 1; min-width: 0; }
+.ad-viewtoggle { flex: none; margin-left: auto; }
+.ad-evgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.ad-tile { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; text-decoration: none; color: inherit;
+  box-shadow: 0 1px 2px rgba(16,16,20,.04); transition: box-shadow .15s, transform .15s, border-color .15s; }
+.ad-tile:hover { box-shadow: 0 12px 28px -14px rgba(16,16,20,.28); transform: translateY(-2px); border-color: #d4d4d8; }
+.ad-tile:active { transform: none; }
+.ad-tile.is-off { opacity: .6; }
+.ad-tile-img { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #18181b; }
+.ad-tile-img::before { content: ""; position: absolute; inset: -20px; background: var(--img) center / cover no-repeat; filter: blur(18px) brightness(.7); }
+.ad-tile-poster { position: absolute; inset: 0; background: var(--img) center / contain no-repeat; }
+.ad-tile-img .chip { position: absolute; top: 10px; left: 10px; font-size: .72rem; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+.ad-tile-body { display: flex; gap: 12px; align-items: flex-start; padding: 14px 14px 10px; flex: 1; }
+.ad-tile-date { flex: none; width: 46px; text-align: center; border-radius: 10px; background: #18181b; color: #fff; padding: 6px 0; }
+.ad-tile-date b { display: block; font-size: 1.15rem; line-height: 1.1; }
+.ad-tile-date small { font-size: .66rem; text-transform: uppercase; letter-spacing: .06em; color: #a1a1aa; font-weight: 600; }
+.ad-tile-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ad-tile-title { font-weight: 650; font-size: 1rem; line-height: 1.25; }
+.ad-tile-sub { font-size: .84rem; color: var(--muted); }
+.ad-tile-meta { font-size: .8rem; color: var(--dim); display: flex; align-items: center; gap: 6px; }
+.ad-tile-foot { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 14px; border-top: 1px solid var(--border); background: #fafafa; }
+.ad-tile-foot .bar { height: 6px; min-width: 0; }
+.ad-tile-nums { display: flex; justify-content: space-between; gap: 8px; font-size: .84rem; color: var(--muted); }
+.ad-tile-nums b { color: var(--fg); }
+.ad-tile-small { font-size: .76rem; color: var(--dim); }
+.ad-tile-free { display: flex; flex-direction: column; gap: 1px; font-size: .86rem; }
+.ad-tile-free small { color: var(--dim); font-size: .76rem; }
+@media (max-width: 900px) {
+  .ad-evgrid { grid-template-columns: 1fr; gap: 12px; }
+  .ad-tile:hover { transform: none; }
+}
+@media (min-width: 600px) and (max-width: 900px) { .ad-evgrid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 900px) {
+  .ad-evbar { flex-direction: column; align-items: stretch; gap: 8px; }
+  .ad-evbar > .filters:first-child { width: auto; max-width: calc(100% + 32px); }
+  .ad-viewtoggle { align-self: flex-end; }
+  .ad-viewtoggle a { padding: 5px 11px; font-size: .8rem; }
+}
