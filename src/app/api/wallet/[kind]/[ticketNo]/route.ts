@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { appleReady, applePass, googleReady, googleSaveUrl, loadWalletTicket } from "@/lib/wallet";
+import { applePass, googleSaveUrl, loadWalletTicket } from "@/lib/wallet";
+import { appleReady } from "@/lib/wallet-ready";
 
 // Ticket ins Wallet: Apple = .pkpass-Datei, Google = Weiterleitung zum „Speichern“-Link.
-// Ohne Zertifikate (Testversion) geht es zur Vorschau-Seite /wallet/<Ticketnummer>.
+// Fehlt der Zugang oder scheitert die Erstellung, geht es zurück zu den Tickets der Bestellung.
 export async function GET(req: Request, { params }: { params: Promise<{ kind: string; ticketNo: string }> }) {
   const { kind, ticketNo } = await params;
   const u = new URL(req.url);
@@ -10,11 +11,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ kind: st
   if (kind !== "apple" && kind !== "google") return new Response("Unbekannt", { status: 404 });
   const tk = await loadWalletTicket(decodeURIComponent(ticketNo), o, t);
   if (!tk) return new Response("Ticket nicht gefunden oder Link ungültig.", { status: 404 });
-  const preview = () => NextResponse.redirect(new URL(`/wallet/${encodeURIComponent(tk.ticket_no)}?o=${o}&t=${t}&typ=${kind}`, u), 303);
+  const back = () => NextResponse.redirect(new URL(`/bestellung/${tk.order_id}?t=${tk.access_token}&wallet=fehler`, u), 303);
 
-  if (kind === "apple") {
-    if (!appleReady()) return preview();
-    try {
+  try {
+    if (kind === "apple") {
+      if (!appleReady()) return back();
       const buf = await applePass(tk);
       return new Response(new Uint8Array(buf), {
         headers: {
@@ -23,12 +24,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ kind: st
           "Cache-Control": "no-store",
         },
       });
-    } catch (e) {
-      console.error("[wallet] Apple-Pass fehlgeschlagen", (e as Error).message);
-      return preview();
     }
+    const url = googleSaveUrl(tk);
+    return url ? NextResponse.redirect(url, 303) : back();
+  } catch (e) {
+    console.error(`[wallet] ${kind} fehlgeschlagen`, (e as Error).message);
+    return back();
   }
-  if (!googleReady()) return preview();
-  const url = googleSaveUrl(tk);
-  return url ? NextResponse.redirect(url, 303) : preview();
 }

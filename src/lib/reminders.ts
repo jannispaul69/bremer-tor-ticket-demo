@@ -5,6 +5,7 @@ import { esc, mailButton, mailLayout, sendMail } from "./email";
 import { calendarLinks, placeText } from "./calendar";
 import { toCal, icsUrlFor } from "./calendar-data";
 import { dateLong, time } from "./format";
+import { walletNamesHtml } from "./wallet-ready";
 
 /**
  * Erinnerungsmail vor der Veranstaltung (Standard 24 Std., je Veranstaltung einstellbar, 0 = aus).
@@ -34,6 +35,7 @@ export async function reminderMail(orderId: string, eventId: string) {
   const cal = calendarLinks(toCal(ev), icsUrlFor(ev.slug));
   const calLine = cal.filter((c) => ["apple", "google", "outlook"].includes(c.key)).map((c) => `<a href="${c.href}" style="color:#141518">${c.label}</a>`).join(" · ");
   const when = `${dateLong(ev.starts_at)}, ${time(ev.starts_at)} Uhr`;
+  const wallet = walletNamesHtml();
   const html = mailLayout(`
     <div style="font-size:12px;color:#6b6e75;text-transform:uppercase;letter-spacing:.06em">${esc(r.areas.name)}</div>
     <h2 style="margin:4px 0 8px">Bald geht's los: ${esc(ev.title)}</h2>
@@ -46,7 +48,7 @@ export async function reminderMail(orderId: string, eventId: string) {
         ${ev.min_age ? `<br><b>Mindestalter:</b> ${ev.min_age} Jahre, bitte Ausweis mitbringen` : ""}
       </td></tr></table>
     <p style="margin:18px 0 6px">${mailButton(link, "Tickets öffnen")}</p>
-    <p style="font-size:14px;color:#444">Tipp: Speichere die Tickets vorher in <b>Apple Wallet</b> oder <b>Google Wallet</b>, dann hast du sie am Einlass auch ohne Netz.</p>
+    ${wallet ? `<p style="font-size:14px;color:#444">Tipp: Speichere die Tickets vorher in ${wallet}, dann hast du sie am Einlass auch ohne Netz.</p>` : ""}
     ${r.areas.arrival ? `<h3 style="margin:18px 0 6px;font-size:15px">Anfahrt</h3><p style="font-size:14px;color:#444">${esc(r.areas.arrival).replace(/\n/g, "<br>")}</p>` : ""}
     <p style="font-size:13px;color:#666;margin-top:16px">In den Kalender: ${calLine}</p>
     ${r.areas.contact_email || r.areas.phone ? `<p style="font-size:13px;color:#666">Fragen? ${[r.areas.contact_email, r.areas.phone].filter(Boolean).map((x) => esc(x!)).join(" · ")}</p>` : ""}`,

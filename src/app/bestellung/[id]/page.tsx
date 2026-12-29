@@ -22,8 +22,8 @@ import { ensureInvoice, invoicesForOrder } from "@/lib/invoices";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Deine Bestellung", robots: { index: false } };
 
-export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ t?: string; bezahlt?: string }> }) {
-  const { id } = await params; const { t, bezahlt } = await searchParams;
+export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ t?: string; bezahlt?: string; wallet?: string }> }) {
+  const { id } = await params; const { t, bezahlt, wallet } = await searchParams;
   let o = await loadOrderForToken(id, t);
   // Zurück von Stripe, aber der Webhook war noch nicht da: selbst nachsehen
   if (o?.status === "pending" && bezahlt && await syncStripePayment(id).catch((e) => { console.error("[stripe] Abgleich", (e as Error).message); return false; })) {
@@ -70,6 +70,8 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           <Link href="/konto" className="btn">Mein Konto</Link>
         </div>
       </div>
+
+      {wallet === "fehler" && <p className="notice noprint">Das Speichern im Wallet klappt gerade nicht. Deine Tickets sind trotzdem gültig: Zeig am Einlass einfach den QR-Code auf dieser Seite.</p>}
 
       {tickets.length > 0 && (
         <div className="row noprint" style={{ gap: 8 }}>

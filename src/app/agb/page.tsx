@@ -35,7 +35,7 @@ export default function Page() {
       <p>Rechnungen stellen wir elektronisch aus. Brauchst du eine Rechnung auf eine Firma, gib die Anschrift bei der Bestellung an.</p>
 
       <h2 id="tickets">5. Tickets</h2>
-      <p>Tickets erhältst du nach der Zahlung sofort per E-Mail und in „Mein Konto“, zum Vorzeigen auf dem Handy, zum Ausdrucken oder in der Wallet. Jedes Ticket trägt eine Nummer und einen QR-Code, der nur einmal zum Einlass berechtigt. Bewahre deine Tickets sorgfältig auf und gib den Code nicht weiter: Ist ein Code schon eingelöst, müssen wir keine zweite Person einlassen, es sei denn, wir haben die doppelte Nutzung zu vertreten.</p>
+      <p>Tickets erhältst du nach der Zahlung sofort per E-Mail und in „Mein Konto“, zum Vorzeigen auf dem Handy, zum Ausdrucken oder, sofern angeboten, in der Wallet. Jedes Ticket trägt eine Nummer und einen QR-Code, der nur einmal zum Einlass berechtigt. Bewahre deine Tickets sorgfältig auf und gib den Code nicht weiter: Ist ein Code schon eingelöst, müssen wir keine zweite Person einlassen, es sei denn, wir haben die doppelte Nutzung zu vertreten.</p>
       <p>Du kannst Tickets in „Mein Konto“ auf Begleitpersonen umschreiben. Der gewerbliche Weiterverkauf und der Weiterverkauf über dem aufgedruckten Preis sind nicht gestattet. Solche Tickets dürfen wir sperren.</p>
 
       <h2 id="einlass">6. Einlass und Hausordnung</h2>
