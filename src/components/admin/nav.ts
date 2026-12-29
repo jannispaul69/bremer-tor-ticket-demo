@@ -1,7 +1,7 @@
 // Navigation der Verwaltung: in Gruppen, mit einfachen Namen und einem Satz, wofür die Seite da ist.
 // Wird von Seitenleiste, Handy-Menü und Suche (Strg+K) gemeinsam genutzt. Sichtbar ist nur, wofür die Rolle das Recht hat.
 import {
-  Armchair, BellRing, CalendarDays, CalendarPlus, ChartNoAxesColumn, Crown, DoorOpen, Gift, GlassWater, Images, Link2, Mail,
+  Armchair, BellRing, CalendarDays, CalendarPlus, CreditCard, ChartNoAxesColumn, Crown, DoorOpen, Gift, GlassWater, Images, Link2, Mail,
   PartyPopper, Receipt, RefreshCw, ScanLine, Sparkles, Store, UserRoundCog, UsersRound, Wallet, Wine, TicketPercent, Send,
   type LucideIcon,
 } from "lucide-react";
@@ -62,6 +62,7 @@ export const NAV: NavGroup[] = [
     title: "Einstellungen",
     items: [
       { href: "/admin/team", label: "Team & Häuser", short: "Team", desc: "Mitarbeiter einladen, Rollen vergeben, Angaben der Häuser pflegen", Icon: UserRoundCog, perm: "team", keywords: "mitarbeiter rolle bereich haus" },
+      { href: "/admin/zahlung", label: "Zahlung", desc: "Prüfen, ob Stripe verbunden ist und Zahlungen ankommen", Icon: CreditCard, perm: "team", keywords: "stripe paypal bezahlen konto" },
       { href: "/admin/mevnt", label: "Mevnt-Abgleich", short: "Mevnt", desc: "Veranstaltungen automatisch an Mevnt übertragen", Icon: RefreshCw, perm: "events", keywords: "sync" },
     ],
   },

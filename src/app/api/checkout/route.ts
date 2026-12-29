@@ -4,8 +4,9 @@ import { z } from "zod";
 import { adminDb } from "@/lib/supabase/admin";
 import { currentUser } from "@/lib/supabase/server";
 import { friendlyError } from "@/lib/errors";
-import { paymentProvider, startPayment } from "@/lib/payments";
-import { releaseCheckout, sendConfirmation } from "@/lib/orders";
+import { checkoutStaffOnly, LOCKED_MESSAGE } from "@/lib/payments";
+import { getStaff } from "@/lib/staff";
+import { beginPayment, releaseCheckout, sendConfirmation } from "@/lib/orders";
 import { subscribe } from "@/lib/newsletter";
 
 const uuid = z.string().uuid();
@@ -64,6 +65,11 @@ export async function POST(req: Request) {
   const lead = rs[0];
   const open = rs.filter((r) => r.status !== "paid");
 
+  if (open.length && checkoutStaffOnly() && !(await getStaff())) {
+    await releaseCheckout(open[0].order_id, "cancelled");
+    return NextResponse.json({ error: LOCKED_MESSAGE }, { status: 403 });
+  }
+
   // Newsletter-Häkchen: Anmeldung für die Häuser der Bestellung, erst nach Klick in der Bestätigungsmail aktiv (Double-Opt-in)
   if (b.customer.marketing_optin) {
     const { data: oa } = await db.from("orders").select("area_id").in("id", rs.map((r) => r.order_id));
@@ -81,12 +87,11 @@ export async function POST(req: Request) {
   orders.sort((x, y) => open.findIndex((r) => r.order_id === x.id) - open.findIndex((r) => r.order_id === y.id));
   const first = orders[0];
   try {
-    const pay = await startPayment({
+    const pay = await beginPayment({
       id: first.id, order_no: orders.map((o) => o.order_no).join(" + "), access_token: first.access_token,
       total_cents: orders.reduce((s, o) => s + o.total_cents, 0),
       area_name: orders.map((o) => o.areas.name).join(", "), email: b.customer.email, lines: orders.flatMap((o) => o.order_items),
-    });
-    await db.from("orders").update({ payment_provider: paymentProvider() }).in("id", orders.map((o) => o.id));
+    }, orders.map((o) => o.id));
     return NextResponse.json({ redirect: pay.redirectUrl });
   } catch (e) {
     await releaseCheckout(first.id, "cancelled");

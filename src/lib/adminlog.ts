@@ -15,7 +15,7 @@ export async function logAdmin(staff: StaffCtx, e: LogEntry) {
 
 export const LOG_LABEL: Record<string, string> = {
   note: "Notiz geändert", resend: "Bestätigung gesendet", refund: "Erstattung erfasst", cancel: "Bestellung storniert",
-  paid: "Als bezahlt markiert", ticket_cancel: "Ticket storniert", ticket_restore: "Ticket wieder gültig", ticket_rename: "Ticket umgeschrieben",
+  paid: "Als bezahlt markiert", payment_issue: "Zahlung prüfen", ticket_cancel: "Ticket storniert", ticket_restore: "Ticket wieder gültig", ticket_rename: "Ticket umgeschrieben",
   checkin_undo: "Einlass zurückgesetzt", customer_edit: "Kundendaten geändert", customer_note: "Kundennotiz geändert",
   customer_anonymize: "Kundendaten anonymisiert", order_customer: "Kunde der Bestellung geändert",
 };
