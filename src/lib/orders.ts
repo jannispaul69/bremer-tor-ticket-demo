@@ -112,6 +112,27 @@ export async function releaseCheckout(orderId: string, status: "cancelled" | "ex
   for (const id of ids) await db.rpc("release_order", { p_order_id: id, p_status: status });
 }
 
+/** Bestellmails, die am Versand gescheitert sind (z. B. Stundenlimit), bis zu 24 Stunden lang erneut senden. */
+export async function retryFailedConfirmations() {
+  const { data } = await adminDb().from("mail_log").select("ref_id, to_email, ok").eq("kind", "order")
+    .gte("created_at", new Date(Date.now() - 864e5).toISOString()).order("created_at", { ascending: false }).limit(1000);
+  const byMail = new Map<string, { ref: string; to: string; ok: boolean; tries: number }>();
+  for (const m of (data ?? []) as { ref_id: string | null; to_email: string; ok: boolean }[]) {
+    if (!m.ref_id) continue;
+    const key = `${m.ref_id} ${m.to_email.toLowerCase()}`;
+    const x = byMail.get(key) ?? { ref: m.ref_id, to: m.to_email, ok: false, tries: 0 };
+    x.ok ||= m.ok; x.tries++;
+    byMail.set(key, x);
+  }
+  let sent = 0;
+  for (const m of [...byMail.values()].filter((x) => !x.ok && x.tries < 12).slice(0, 20)) {
+    const r = await sendConfirmation(m.ref, m.to);
+    if (r?.ok) sent++;
+    else if (r?.temporary) break; // Versandweg gestört: nächster Lauf
+  }
+  return sent;
+}
+
 /** Bestätigung mit Ticket-Link senden. `to` überschreibt die Empfängeradresse (z. B. neue Adresse aus der Verwaltung). */
 export async function sendConfirmation(orderId: string, to?: string) {
   const db = adminDb();

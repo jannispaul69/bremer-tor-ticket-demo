@@ -20,7 +20,7 @@ export type MailBrand = {
   links: { label: string; href: string }[];
 };
 
-const abs = (u: string | null | undefined) => (!u ? null : /^https?:\/\//.test(u) ? u : `${siteUrl()}${u.startsWith("/") ? "" : "/"}${u}`);
+export const abs = (u: string | null | undefined) => (!u ? null : /^https?:\/\//.test(u) ? u : `${siteUrl()}${u.startsWith("/") ? "" : "/"}${u}`);
 /** Mail-taugliche Logo-Datei: .webp der eigenen Logos durch .png ersetzen. */
 export const mailLogo = (u: string | null | undefined) => abs(u?.replace(/^(\/logos\/[a-z0-9-]+)\.webp$/, "$1.png") ?? null);
 
