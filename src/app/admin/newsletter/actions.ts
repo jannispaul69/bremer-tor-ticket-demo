@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { adminDb } from "@/lib/supabase/admin";
 import { canArea, requirePerm } from "@/lib/staff";
 import { campaignHtml, loadNlEvents, sendCampaign } from "@/lib/newsletter";
-import { sendMail } from "@/lib/email";
+import { mailProvider, sendMail } from "@/lib/email";
 import { sendDueReminders } from "@/lib/reminders";
 import { mailBrand } from "@/lib/mailBrand";
 
@@ -27,8 +27,8 @@ async function readCampaign(f: FormData) {
 export async function testCampaign(f: FormData) {
   const c = await readCampaign(f);
   const [events, brand] = await Promise.all([loadNlEvents(c.event_ids), mailBrand(c.area_id)]);
-  await sendMail(c.staff.email, `[Test] ${c.subject}`, campaignHtml({ ...c, events, brand, first_name: c.staff.name, token: "0".repeat(32) }), { kind: "newsletter", areaId: c.area_id });
-  redirect(`${c.back}${c.back.includes("?") ? "&" : "?"}ok=test#neu`);
+  const r = await sendMail(c.staff.email, `[Test] ${c.subject}`, campaignHtml({ ...c, events, brand, first_name: c.staff.name, token: "0".repeat(32) }), { kind: "newsletter", areaId: c.area_id });
+  redirect(`${c.back}${c.back.includes("?") ? "&" : "?"}${r.ok ? "ok=test" : "fehler=versand"}#neu`);
 }
 
 export async function sendCampaignAction(f: FormData) {
@@ -40,10 +40,10 @@ export async function sendCampaignAction(f: FormData) {
     created_by: c.staff.userId, created_by_name: c.staff.name ?? c.staff.email,
   }).select("id").single();
   if (error || !row) throw new Error(error?.message ?? "Speichern fehlgeschlagen");
-  const n = await sendCampaign({ id: row.id, area_id: c.area_id, subject: c.subject, body: c.body, event_ids: c.event_ids, accent: c.accent });
-  await db.from("newsletter_campaigns").update({ status: "sent", recipients: n, sent_at: new Date().toISOString() }).eq("id", row.id);
+  // Nur der Cron /api/cron/mails verschickt (gestaffelt, kein Doppelversand). Ohne Mail-Anbieter sofort als Vorschau ins Protokoll.
+  const { sent: n, open } = mailProvider() ? { sent: 0, open: 1 } : await sendCampaign(row.id);
   revalidatePath("/admin/newsletter");
-  redirect(`${c.back}${c.back.includes("?") ? "&" : "?"}ok=gesendet&n=${n}`);
+  redirect(`${c.back}${c.back.includes("?") ? "&" : "?"}ok=${open ? "gestaffelt" : "gesendet"}&n=${n}`);
 }
 
 export async function runReminders(f: FormData) {

@@ -76,6 +76,8 @@ export default async function NewsletterAdmin({ searchParams }: { searchParams: 
       <AreaFilter staff={staff} path="/admin/newsletter" current={sp.bereich} />
       {!provider && <p className="chip warn" style={{ alignSelf: "flex-start", whiteSpace: "normal" }}>Noch kein Mail-Anbieter verbunden: Mails werden nicht verschickt, sondern nur unten im Protokoll gespeichert (mit Vorschau).</p>}
       {sp.ok === "gesendet" && <p className="chip ok" style={{ alignSelf: "flex-start" }}>Newsletter an {sp.n} Empfänger verschickt.</p>}
+      {sp.ok === "gestaffelt" && <p className="chip ok" style={{ alignSelf: "flex-start", whiteSpace: "normal" }}>Newsletter ist eingeplant. Der Versand startet in den nächsten 10 Minuten und läuft gestaffelt, Tickets haben Vorrang.</p>}
+      {sp.fehler === "versand" && <p className="chip bad" style={{ alignSelf: "flex-start", whiteSpace: "normal" }}>Die Testmail konnte nicht verschickt werden. Bitte Postfach und Passwort prüfen.</p>}
       {sp.ok === "test" && <p className="chip ok" style={{ alignSelf: "flex-start" }}>Testmail an {staff.email} verschickt.</p>}
       {sp.ok === "vorlage" && <p className="chip ok" style={{ alignSelf: "flex-start" }}>Vorlage gespeichert.</p>}
       {sp.ok === "freigetraenk" && <p className="chip ok" style={{ alignSelf: "flex-start" }}>Freigetränk-Einstellungen gespeichert.</p>}
@@ -190,7 +192,7 @@ export default async function NewsletterAdmin({ searchParams }: { searchParams: 
           <h3>Verschickte Newsletter</h3>
           <div className="tbl-wrap"><table><thead><tr><th>Betreff</th><th>Segment</th><th className="r">Empfänger</th><th>Gesendet</th><th>Von</th></tr></thead>
             <tbody>{(camps ?? []).map((c) => (
-              <tr key={c.id}><td className="tt">{c.subject}</td><td>{an(c.area_id)}</td><td className="r num">{int(c.recipients)}</td><td>{c.sent_at ? dateTime(c.sent_at) : c.status}</td><td>{c.created_by_name ?? "–"}</td></tr>
+              <tr key={c.id}><td className="tt">{c.subject}</td><td>{an(c.area_id)}</td><td className="r num">{int(c.recipients)}</td><td>{c.sent_at ? dateTime(c.sent_at) : c.status === "sending" ? <span className="chip warn">läuft</span> : <span className="chip bad">angehalten</span>}</td><td>{c.created_by_name ?? "–"}</td></tr>
             ))}</tbody></table></div>
         </section>
       )}
