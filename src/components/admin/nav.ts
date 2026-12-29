@@ -2,7 +2,7 @@
 // Wird von Seitenleiste, Handy-Menü und Suche (Strg+K) gemeinsam genutzt. Sichtbar ist nur, wofür die Rolle das Recht hat.
 import {
   Armchair, BellRing, CalendarDays, CalendarPlus, ChartNoAxesColumn, Crown, DoorOpen, Gift, GlassWater, Images, Link2, Mail,
-  PartyPopper, Receipt, RefreshCw, ScanLine, Sparkles, Store, UserRoundCog, UsersRound, Wallet, Wine, TicketPercent, Send,
+  FileText, PartyPopper, Receipt, RefreshCw, ScanLine, Sparkles, Store, UserRoundCog, UsersRound, Wallet, Wine, TicketPercent, Send,
   type LucideIcon,
 } from "lucide-react";
 import type { Perm } from "@/lib/roles";
@@ -29,6 +29,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: "/admin/veranstaltungen", label: "Veranstaltungen", short: "Events", desc: "Events anlegen, Preise und Ticketarten pflegen, Verkauf starten", Icon: CalendarDays, perm: "events", keywords: "event termin konzert party" },
       { href: "/admin/bestellungen", label: "Bestellungen", desc: "Bestellungen finden, Tickets neu senden, stornieren", Icon: Receipt, perm: "orders", keywords: "order storno erstatten" },
+      { href: "/admin/rechnungen", label: "Rechnungen & Widerrufe", short: "Rechnungen", desc: "Rechnungen mit MwSt., Stornos, eingegangene Widerrufe und CSV für die Buchhaltung", Icon: FileText, perm: "orders", keywords: "rechnung steuer mwst widerruf buchhaltung" },
       { href: "/admin/kunden", label: "Kunden", desc: "Gäste suchen, Kaufhistorie ansehen, Liste exportieren", Icon: UsersRound, perm: "customers", keywords: "gast kunde export" },
       { href: "/admin/gutscheine", label: "Gutscheine & Rabatte", short: "Gutscheine", desc: "Gutscheine prüfen und Rabattcodes anlegen", Icon: Gift, perm: "vouchers", keywords: "rabatt code" },
       { href: "/admin/extras", label: "Extras", desc: "Zusatzangebote wie Parken oder Garderobe, die beim Kauf angeboten werden", Icon: Sparkles, perm: "addons", keywords: "upsell zusatz parken garderobe" },

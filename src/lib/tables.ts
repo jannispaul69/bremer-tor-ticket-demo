@@ -45,7 +45,7 @@ export async function reservationForOrder(orderId: string) {
   return (data as ResMail | null) ?? null;
 }
 
-export function reservationMail(r: ResMail, o: { id: string; access_token: string; order_no: string; area_name: string; first_name: string | null }) {
+export function reservationMail(r: ResMail, o: { id: string; access_token: string; order_no: string; area_name: string; first_name: string | null; legal?: string }) {
   const link = `${siteUrl()}/bestellung/${o.id}?t=${o.access_token}`;
   const rest = Math.max(r.min_spend_cents - r.deposit_cents, 0);
   return {
@@ -63,6 +63,6 @@ export function reservationMail(r: ResMail, o: { id: string; access_token: strin
       <p style="font-size:14px">Die Anzahlung wird vor Ort voll auf euren Verzehr angerechnet. Der Tisch ist ab Einlass für euch reserviert${r.events.doors_at ? ` (${esc(dateTime(r.events.doors_at))})` : ""}.
       Eintrittskarten sind nicht enthalten, sofern nicht anders angegeben.</p>
       <p><a href="${link}" style="display:inline-block;background:#141518;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none">Reservierung ansehen</a></p>
-      <p style="color:#666;font-size:13px">Bestellung ${o.order_no} bei ${esc(o.area_name)} · Bremer Tor Tickets</p></div>`,
+      <p style="color:#666;font-size:13px">Bestellung ${o.order_no} bei ${esc(o.area_name)} · Bremer Tor Tickets</p>${o.legal ?? ""}</div>`,
   };
 }

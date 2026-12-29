@@ -30,6 +30,7 @@ const Body = z.object({
     city: z.string().max(80).optional(),
     marketing_optin: z.boolean().default(false),
   }),
+  billing: z.object({ company: z.string().trim().min(2).max(120), street: z.string().trim().min(2).max(120), zip: z.string().trim().regex(/^\d{5}$/), city: z.string().trim().min(1).max(80), vat_id: z.string().trim().max(20).optional() }).optional(),
   items: z.array(Item).min(1).max(30),
   discount_code: z.string().max(40).optional(),
   voucher_code: z.string().max(40).optional(),
@@ -63,6 +64,7 @@ export async function POST(req: Request) {
   const rs = (data as { orders: R[] }).orders;
   const lead = rs[0];
   const open = rs.filter((r) => r.status !== "paid");
+  if (b.billing) await db.from("orders").update({ billing: b.billing }).in("id", rs.map((r) => r.order_id));
 
   // Newsletter-Häkchen: Anmeldung für die Häuser der Bestellung, erst nach Klick in der Bestätigungsmail aktiv (Double-Opt-in)
   if (b.customer.marketing_optin) {

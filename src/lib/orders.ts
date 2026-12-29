@@ -2,6 +2,8 @@ import "server-only";
 import { adminDb } from "./supabase/admin";
 import { orderConfirmationMail, sendMail } from "./email";
 import { reservationForOrder, reservationMail } from "./tables";
+import { ensureInvoice } from "./invoices";
+import { legalMailHtml } from "./legalText";
 
 /** Weitere offene Bestellungen desselben Einkaufs (Warenkorb mit mehreren Häusern, eine Zahlung). */
 export async function checkoutSiblings(orderId: string) {
@@ -21,6 +23,7 @@ export async function finalizeAndNotify(orderId: string, provider: string, metho
     const { data, error } = await db.rpc("finalize_order", { p_order_id: id, p_provider: provider, p_method: method, p_ref: ref });
     if (error) throw error;
     if (id === orderId) first = data;
+    await ensureInvoice(id);
     if (!(data as { already?: boolean })?.already) await sendConfirmation(id);
   }
   return first;
@@ -36,19 +39,21 @@ export async function releaseCheckout(orderId: string, status: "cancelled" | "ex
 /** Bestätigung mit Ticket-Link senden. `to` überschreibt die Empfängeradresse (z. B. neue Adresse aus der Verwaltung). */
 export async function sendConfirmation(orderId: string, to?: string) {
   const db = adminDb();
+  await ensureInvoice(orderId);
   const { data: o } = await db.from("orders")
-    .select("id, order_no, access_token, total_cents, voucher_cents, area_id, areas(name), customers(email, first_name), tickets(ticket_no, events(title, slug, starts_at), ticket_categories(name)), vouchers!vouchers_order_fk(code, initial_cents)")
+    .select("id, order_no, access_token, total_cents, voucher_cents, area_id, areas(name, legal_entity), customers(email, first_name), tickets(ticket_no, events(title, slug, starts_at), ticket_categories(name)), vouchers!vouchers_order_fk(code, initial_cents)")
     .eq("id", orderId).single();
   if (!o) return;
   const r = o as unknown as {
-    id: string; order_no: string; access_token: string; total_cents: number; voucher_cents: number; area_id: string; areas: { name: string };
+    id: string; order_no: string; access_token: string; total_cents: number; voucher_cents: number; area_id: string; areas: { name: string; legal_entity: string | null };
     customers: { email: string; first_name: string | null };
     tickets: { ticket_no: string; events: { title: string; slug: string; starts_at: string }; ticket_categories: { name: string } }[];
     vouchers: { code: string; initial_cents: number }[];
   };
   // Tischreservierung: eigene Bestätigung mit Tisch, Personen und Mindestverzehr
   const res = r.tickets.length === 0 && r.vouchers.length === 0 ? await reservationForOrder(r.id) : null;
-  const mail = res ? reservationMail(res, { id: r.id, access_token: r.access_token, order_no: r.order_no, area_name: r.areas.name, first_name: r.customers.first_name }) : orderConfirmationMail({
+  const legal = legalMailHtml({ seller: r.areas.legal_entity, vouchers: r.vouchers.length > 0, dated: r.tickets.length > 0 || !!res });
+  const mail = res ? reservationMail(res, { legal, id: r.id, access_token: r.access_token, order_no: r.order_no, area_name: r.areas.name, first_name: r.customers.first_name }) : orderConfirmationMail({ legal,
     id: r.id, order_no: r.order_no, access_token: r.access_token, area_name: r.areas.name, first_name: r.customers.first_name,
     total_cents: r.total_cents + r.voucher_cents,
     tickets: r.tickets.map((t) => ({ ticket_no: t.ticket_no, event: t.events.title, event_slug: t.events.slug, starts_at: t.events.starts_at, category: t.ticket_categories.name })),

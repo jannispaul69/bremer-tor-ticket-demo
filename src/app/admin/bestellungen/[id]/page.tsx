@@ -5,14 +5,15 @@ import { can, canArea, requirePerm } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import { dateLong, dateTime, eur, time } from "@/lib/format";
 import { LOG_LABEL } from "@/lib/adminlog";
+import { invoicesForOrder, type Billing } from "@/lib/invoices";
 import { CopyText } from "@/components/admin/CopyText";
-import { cancelOrder, cancelTicket, markPaid, recordRefund, renameTicket, resendOrder, restoreTicket, saveOrderNote, undoCheckIn } from "../actions";
+import { cancelOrder, cancelTicket, markPaid, recordRefund, renameTicket, resendOrder, restoreTicket, saveBilling, saveOrderNote, undoCheckIn } from "../actions";
 import "../../detail.css";
 
 const ORDER_STATUS: Record<string, [string, string]> = { paid: ["bezahlt", "ok"], pending: ["offen", "warn"], cancelled: ["abgebrochen", ""], expired: ["abgelaufen", ""], refunded: ["storniert", "bad"] };
 const OK: Record<string, string> = {
   notiz: "Notiz gespeichert.", gesendet: "Bestätigung mit Tickets wurde gesendet.", storniert: "Bestellung storniert. Bitte das Geld beim Zahlungsanbieter erstatten.",
-  erstattet: "Erstattung vermerkt.", bezahlt: "Als bezahlt verbucht, Tickets sind ausgestellt.", ticket: "Ticket aktualisiert.",
+  erstattet: "Erstattung vermerkt.", bezahlt: "Als bezahlt verbucht, Tickets sind ausgestellt.", ticket: "Ticket aktualisiert.", rechnung: "Rechnungsanschrift gespeichert.",
 };
 
 type Ticket = {
@@ -23,7 +24,7 @@ type Order = {
   id: string; order_no: string; status: string; area_id: string; customer_id: string; created_at: string; paid_at: string | null; expires_at: string;
   subtotal_cents: number; discount_cents: number; voucher_cents: number; total_cents: number; refunded_cents: number;
   payment_provider: string | null; payment_method: string | null; payment_ref: string | null; access_token: string; internal_note: string | null;
-  utm_source: string | null; utm_medium: string | null; utm_campaign: string | null; utm_content: string | null; referrer: string | null; channel: string | null; consent_marketing: boolean;
+  utm_source: string | null; utm_medium: string | null; utm_campaign: string | null; utm_content: string | null; referrer: string | null; channel: string | null; consent_marketing: boolean; billing: Billing | null; shift_id: string | null;
   areas: { name: string; slug: string; accent: string }; discount_codes: { code: string } | null;
   customers: { id: string; email: string; first_name: string | null; last_name: string | null; phone: string | null; zip: string | null; city: string | null; tags: string[]; note: string | null };
   order_items: { id: string; kind: string; name: string; quantity: number; unit_price_cents: number; total_cents: number }[];
@@ -48,6 +49,8 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
     db.from("admin_log").select("id, action, detail, by_name, created_at").eq("order_id", id).order("created_at", { ascending: false }).limit(100),
     db.from("orders").select("id", { count: "exact", head: true }).eq("customer_id", o.customer_id).eq("status", "paid"),
   ]);
+  const invoices = await invoicesForOrder(o.id);
+  const mixed = o.order_items.some((i) => i.kind === "voucher") && o.order_items.some((i) => i.kind !== "voucher");
   const c = o.customers;
   const name = [c.first_name, c.last_name].filter(Boolean).join(" ") || c.email;
   const tickets = [...o.tickets].sort((a, b) => a.ticket_no.localeCompare(b.ticket_no));
@@ -209,6 +212,26 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             </dl>
           </section>
 
+          {!o.shift_id && <section className="ad-card">
+            <h3>Rechnung</h3>
+            {invoices.map((i) => <a key={i.id} className="row between" href={`/rechnung/${i.id}`} target="_blank" rel="noreferrer"><span>{i.kind === "credit" ? "Storno " : ""}{i.invoice_no}{i.replaced_at ? " (ersetzt)" : ""}</span><span className="num">{eur(i.gross_cents)}</span></a>)}
+            {!invoices.length && <p className="dim" style={{ fontSize: ".85rem" }}>Noch keine Rechnung ausgestellt.</p>}
+            {o.billing && <p style={{ fontSize: ".85rem" }}>{o.billing.company}, {o.billing.street}, {o.billing.zip} {o.billing.city}</p>}
+            {edit && ["paid", "pending"].includes(o.status) && <div className="ad-actions"><details>
+              <summary>Auf eine Firma ausstellen</summary>
+              <form action={saveBilling}>
+                <input type="hidden" name="id" value={o.id} />
+                <label className="field"><span>Firma (leer = Name des Kunden)</span><input name="company" defaultValue={o.billing?.company} /></label>
+                <label className="field"><span>Straße und Hausnummer</span><input name="street" defaultValue={o.billing?.street} /></label>
+                <label className="field"><span>PLZ</span><input name="zip" defaultValue={o.billing?.zip} /></label>
+                <label className="field"><span>Ort</span><input name="city" defaultValue={o.billing?.city} /></label>
+                <label className="field"><span>USt-IdNr. (optional)</span><input name="vat_id" defaultValue={o.billing?.vat_id ?? ""} /></label>
+                <button className="btn sm">Speichern</button>
+                {invoices.length > 0 && <span className="hint">Die bisherige Rechnung wird storniert und neu ausgestellt.</span>}
+              </form>
+            </details></div>}
+          </section>}
+
           {edit && <section className="ad-card">
             <h3>Aktionen</h3>
             <div className="ad-actions">
@@ -245,6 +268,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
                   <form action={recordRefund}>
                     <input type="hidden" name="id" value={o.id} />
                     <label className="field"><span>Betrag in € (max. {eur(refundable)})</span><input name="amount" inputMode="decimal" placeholder="0,00" required /></label>
+                    {mixed && <label className="field"><span>Erstattet wird</span><select name="scope"><option value="leistung">Tickets, Extras oder Versand</option><option value="gutschein">ein gekaufter Gutschein</option></select></label>}
                     <label className="field"><span>Grund</span><input name="reason" placeholder="z. B. Kulanz, Teilstorno" /></label>
                     <button className="btn sm">Vermerken</button>
                     <span className="hint">Tickets bleiben gültig. Das Geld selbst bitte beim Zahlungsanbieter zurückzahlen.</span>

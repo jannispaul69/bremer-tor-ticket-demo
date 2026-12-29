@@ -17,6 +17,7 @@ import { icsUrlFor } from "@/lib/calendar-data";
 import { siteUrl } from "@/lib/mode";
 import "@/app/engage.css";
 import { reservationForOrder } from "@/lib/tables";
+import { ensureInvoice, invoicesForOrder } from "@/lib/invoices";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Deine Bestellung", robots: { index: false } };
@@ -33,6 +34,10 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     : { data: [] };
   const siblings = (sibData ?? []) as unknown as { id: string; order_no: string; access_token: string; status: string; areas: { name: string } }[];
 
+  if (o.status === "paid") await ensureInvoice(o.id); // holt eine fehlende Rechnung nach
+  const invoices = await invoicesForOrder(o.id);
+  const invoiceLinks = invoices.map((i) => <Link key={i.id} className="btn sm" target="_blank" href={`/rechnung/${i.id}?t=${o.access_token}`}><Printer size={15} />{i.kind === "credit" ? "Stornorechnung" : "Rechnung"} {i.invoice_no}</Link>);
+
   if (o.status === "pending") {
     return (
       <div className="card pad stack" style={{ maxWidth: 560 }}>
@@ -43,7 +48,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     );
   }
   if (o.status !== "paid") {
-    return <div className="card pad stack" style={{ maxWidth: 560 }}><h2>Bestellung {o.order_no}</h2><p className="muted">Status: {({ cancelled: "abgebrochen", expired: "abgelaufen", refunded: "erstattet" } as Record<string, string>)[o.status] ?? o.status}</p></div>;
+    return <div className="card pad stack" style={{ maxWidth: 560 }}><h2>Bestellung {o.order_no}</h2><p className="muted">Status: {({ cancelled: "abgebrochen", expired: "abgelaufen", refunded: "erstattet" } as Record<string, string>)[o.status] ?? o.status}</p>{invoiceLinks.length > 0 && <div className="row">{invoiceLinks}</div>}</div>;
   }
 
   return (
@@ -123,7 +128,9 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         {o.discount_cents > 0 && <div className="sumline"><span>Rabatt</span><span className="num">−{eur(o.discount_cents)}</span></div>}
         {o.voucher_cents > 0 && <div className="sumline"><span>Gutschein</span><span className="num">−{eur(o.voucher_cents)}</span></div>}
         <div className="sumline total"><span>Bezahlt{o.payment_method ? ` (${o.payment_method})` : ""}</span><span className="num">{eur(o.total_cents)}</span></div>
-        <p className="dim" style={{ fontSize: ".8rem" }}>Verkäufer: {o.areas.legal_entity ?? o.areas.name}. Eine Rechnung mit ausgewiesener MwSt. folgt (offener Punkt).</p>
+        <p className="dim" style={{ fontSize: ".8rem" }}>Verkäufer: {o.areas.legal_entity ?? o.areas.name}. Alle Preise inkl. MwSt.{!invoiceLinks.length && o.areas.contact_email ? ` Du brauchst eine Rechnung? Schreib an ${o.areas.contact_email} und nenne deine Bestellnummer.` : ""}</p>
+        {invoiceLinks.length > 0 && <div className="row">{invoiceLinks}</div>}
+        {o.vouchers.length > 0 && <p className="dim" style={{ fontSize: ".8rem" }}>Beim Gutscheinkauf fällt noch keine MwSt. an, sie entsteht erst beim Einlösen. <Link href={`/widerruf?bestellung=${o.order_no}`}>Vertrag widerrufen</Link> (14 Tage).</p>}
       </div>
     </div>
   );

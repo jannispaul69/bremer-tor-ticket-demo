@@ -33,6 +33,7 @@ function eventFields(f: FormData) {
     ends_at: fromLocalInput(s("ends_at")), sales_start_at: fromLocalInput(s("sales_start_at")), sales_end_at: fromLocalInput(s("sales_end_at")),
     min_age: Number(s("min_age")) || null, max_per_order: Number(s("max_per_order")) || 10,
     remind_hours: Math.min(168, Math.max(0, Number(s("remind_hours") ?? 24) || 0)),
+    vat_rate: s("vat_rate") === "7" ? 7 : 19,
     ticket_design: ticketDesign(s("ticket_design")).key,
     presale_info: s("presale_info")?.slice(0, 2000) ?? null, address: s("address")?.slice(0, 200) ?? null,
   };

@@ -28,7 +28,7 @@ export type Category = {
 };
 export type CategoryState = "on_sale" | "soon" | "ended" | "sold_out" | "inactive";
 export type CategoryOffer = { category_id: string; available: number; state: CategoryState; early_bird_for: string | null; sale_starts_at: string | null; sale_ends_at: string | null };
-export type Addon = { id: string; area_id: string; event_id: string | null; name: string; description: string | null; price_cents: number; per_ticket: boolean; sort: number; active: boolean; capacity: number | null };
+export type Addon = { id: string; area_id: string; event_id: string | null; name: string; description: string | null; price_cents: number; per_ticket: boolean; sort: number; active: boolean; capacity: number | null; vat_rate?: number };
 export type Package = { id: string; event_id: string; category_id: string; name: string; description: string | null; price_cents: number; ticket_count: number; included_addon_ids: string[]; active: boolean };
 
 /** Anzeige-Infos: zu welchem Haus der Artikel gehört (der Warenkorb darf mehrere Häuser enthalten). */
