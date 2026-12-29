@@ -4,6 +4,7 @@ import { BTT_LOGO_PNG } from "./areaLogos";
 import { adminDb } from "./supabase/admin";
 import nodemailer, { type Transporter } from "nodemailer";
 import { eur, dateTime } from "./format";
+import { walletNamesHtml } from "./wallet-ready";
 
 /**
  * E-Mail-Versand. Anbieter nach gesetztem Schlüssel (der erste gewinnt):
@@ -164,6 +165,7 @@ export function orderConfirmationMail(o: {
   const vs = o.vouchers.map((v) => `<p>Gutschein über ${eur(v.amount_cents)}: <b style="font-family:monospace">${v.code}</b></p>`).join("");
   const events = [...new Map(o.tickets.map((t) => [t.event_slug, t])).values()];
   const cal = events.map((t) => `<a href="${site()}/api/kalender/${t.event_slug}" style="color:#141518">${esc(t.event)} in den Kalender</a>`).join("<br>");
+  const wallet = walletNamesHtml();
   return {
     subject: `Deine Bestellung ${o.order_no} bei ${o.area_name}`,
     html: mailLayout(`
@@ -172,7 +174,7 @@ export function orderConfirmationMail(o: {
       ${o.tickets.length ? `<table style="width:100%;border-collapse:collapse">${rows}</table>` : ""}
       ${vs}
       <p style="margin-top:18px">${mailButton(link, o.tickets.length ? "Tickets anzeigen" : "Bestellung anzeigen")}</p>
-      ${o.tickets.length ? `<p style="color:#444;font-size:14px">Auf der Ticketseite kannst du jedes Ticket in <b>Apple Wallet</b> oder <b>Google Wallet</b> speichern.</p><p style="font-size:14px">${cal}</p>` : ""}
+      ${o.tickets.length ? `${wallet ? `<p style="color:#444;font-size:14px">Auf der Ticketseite kannst du jedes Ticket in ${wallet} speichern.</p>` : ""}<p style="font-size:14px">${cal}</p>` : ""}
       <p style="color:#666;font-size:13px">Am Einlass einfach den QR-Code auf dem Handy oder ausgedruckt vorzeigen. Tickets kannst du in „Mein Konto“ auf andere Personen umschreiben.</p>${o.legal ?? ""}`,
       { preheader: `Bestellung ${o.order_no}: deine Tickets sind da.` }),
   };

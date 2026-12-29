@@ -8,6 +8,7 @@ import { APPLE_PASS_IMAGES } from "./wallet-assets";
 import { placeText } from "./calendar";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { googleAccount } from "./wallet-ready";
 import { designAsset, ticketDesign, walletColors } from "./ticketDesigns";
 
 /** Bildstreifen des Ticket-Designs (strip.png, @2x, @3x) aus public/designs/<key>/wallet/. */
@@ -33,7 +34,7 @@ async function designStrip(key: string | null | undefined) {
  * Google (kostenlos, Google Pay & Wallet Console + Google-Cloud-Dienstkonto):
  *   GOOGLE_WALLET_ISSUER_ID       Aussteller-ID aus der Wallet Console
  *   GOOGLE_WALLET_SERVICE_ACCOUNT JSON-Schlüssel des Dienstkontos (roh oder Base64)
- * Ohne diese Werte zeigt der Shop eine Vorschau des Wallet-Tickets (Testversion).
+ * Ohne diese Werte blendet der Shop den jeweiligen Wallet-Knopf aus (wallet-ready.ts).
  */
 
 const pem = (v: string | undefined) => {
@@ -41,16 +42,6 @@ const pem = (v: string | undefined) => {
   const t = v.trim();
   return t.startsWith("-----") ? t.replace(/\\n/g, "\n") : Buffer.from(t, "base64").toString("utf8");
 };
-
-export const appleReady = () =>
-  !!(process.env.APPLE_WALLET_PASS_TYPE_ID && process.env.APPLE_WALLET_TEAM_ID && process.env.APPLE_WALLET_CERT && process.env.APPLE_WALLET_KEY && process.env.APPLE_WALLET_WWDR);
-
-function googleAccount(): { client_email: string; private_key: string } | null {
-  const raw = process.env.GOOGLE_WALLET_SERVICE_ACCOUNT?.trim();
-  if (!raw || !process.env.GOOGLE_WALLET_ISSUER_ID) return null;
-  try { return JSON.parse(raw.startsWith("{") ? raw : Buffer.from(raw, "base64").toString("utf8")); } catch { return null; }
-}
-export const googleReady = () => !!googleAccount();
 
 export type WalletTicket = {
   ticket_no: string; holder_name: string; status: string; category: string; price_cents: number; addon_names: string[];
