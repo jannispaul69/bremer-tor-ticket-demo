@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { Fragment } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { loadOrderForToken } from "@/lib/orders";
+import { loadOrderForToken, syncStripePayment } from "@/lib/orders";
 import { adminDb } from "@/lib/supabase/admin";
 import { TicketCard } from "@/components/TicketCard";
 import { VoucherCard } from "@/components/VoucherCard";
 import { ArrowRight, Printer, Truck } from "lucide-react";
-import { AutoRefresh, PrintButton } from "@/components/PrintButton";
+import { AutoRefresh, ClearCart, PrintButton } from "@/components/PrintButton";
 import { Tracking } from "@/components/Tracking";
 import { dateLong, eur } from "@/lib/format";
 import type { TrackingConfig } from "@/lib/types";
@@ -24,7 +24,11 @@ export const metadata: Metadata = { title: "Deine Bestellung", robots: { index: 
 
 export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ t?: string; bezahlt?: string }> }) {
   const { id } = await params; const { t, bezahlt } = await searchParams;
-  const o = await loadOrderForToken(id, t);
+  let o = await loadOrderForToken(id, t);
+  // Zurück von Stripe, aber der Webhook war noch nicht da: selbst nachsehen
+  if (o?.status === "pending" && bezahlt && await syncStripePayment(id).catch((e) => { console.error("[stripe] Abgleich", (e as Error).message); return false; })) {
+    o = await loadOrderForToken(id, t);
+  }
   if (!o) notFound();
   const { data: area } = await adminDb().from("areas").select("tracking").eq("id", o.area_id).single();
   const tickets = [...o.tickets].sort((a, b) => a.ticket_no.localeCompare(b.ticket_no));
@@ -43,7 +47,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       <div className="card pad stack" style={{ maxWidth: 560 }}>
         {bezahlt && <AutoRefresh seconds={3} />}
         <h2>{bezahlt ? "Zahlung wird bestätigt …" : "Bestellung noch nicht bezahlt"}</h2>
-        <p className="muted">Bestellung {o.order_no}. {bezahlt ? "Das dauert meist nur wenige Sekunden. Die Seite aktualisiert sich von selbst." : "Die Reservierung verfällt nach 20 Minuten."}</p>
+        <p className="muted">Bestellung {o.order_no}. {bezahlt ? "Das dauert meist nur wenige Sekunden. Die Seite aktualisiert sich von selbst." : "Ohne Zahlung wird die Reservierung nach kurzer Zeit automatisch aufgehoben."}</p>
       </div>
     );
   }
@@ -53,6 +57,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
 
   return (
     <div className="stack lg" style={{ ["--accent" as string]: o.areas.accent }}>
+      {bezahlt && <ClearCart />}
       <Tracking config={area?.tracking as TrackingConfig} events={[{ name: "Purchase", id: o.order_no, value_cents: o.subtotal_cents - o.discount_cents, items: o.tickets.length }]} />
       <div className="row between noprint">
         <div className="stack" style={{ gap: 4 }}>

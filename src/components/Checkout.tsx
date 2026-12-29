@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { cartGroups, cartShipping, cartTotal, clearCart, itemKey, useCart, writeCart, VOUCHER_SHIPPING_CENTS } from "@/lib/cart";
 import { eur } from "@/lib/format";
 
@@ -10,6 +11,7 @@ export function Checkout() {
   const [err, setErr] = useState<string | null>(null);
   const [company, setCompany] = useState(false);
   const hasVoucher = cart.items.some((i) => i.type === "voucher"), hasDated = cart.items.some((i) => i.type !== "voucher");
+  const aborted = useSearchParams().has("abgebrochen");
   const total = cartTotal(cart);
   const shipping = cartShipping(cart);
   const groups = cartGroups(cart);
@@ -40,7 +42,8 @@ export function Checkout() {
     }).catch(() => null);
     const json = res ? await res.json().catch(() => ({})) : {};
     if (!res || !res.ok || !json.redirect) { setErr(json.error || "Verbindung fehlgeschlagen. Bitte erneut versuchen."); setBusy(false); return; }
-    clearCart();
+    // Bei einer Zahlung bleibt der Warenkorb, bis sie bestätigt ist (Leeren auf der Bestellseite). So geht beim Abbrechen nichts verloren.
+    if (String(json.redirect).startsWith("/bestellung/")) clearCart();
     window.location.href = json.redirect;
   }
 
@@ -58,6 +61,7 @@ export function Checkout() {
     <form className="detail" onSubmit={submit}>
       <div className="stack lg">
         <h1>Kasse</h1>
+        {aborted && <div className="notice">Zahlung abgebrochen, es wurde nichts abgebucht. Deine Auswahl ist noch da.</div>}
         <div className="card pad stack">
           <div className="row between"><h3>Deine Auswahl</h3>{groups.length > 1 && <span className="chip">{groups.length} Häuser, eine Zahlung</span>}</div>
           {groups.map((g) => (

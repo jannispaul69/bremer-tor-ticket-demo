@@ -13,7 +13,7 @@ Die erste klickbare Demo (statisches HTML) liegt unter `public/demo/` und ist un
 |---|---|---|
 | Web-App | **Next.js 16** (App Router, TypeScript) auf **Vercel** | Shop, Verwaltung und Scanner in einer Codebasis; Seiten werden serverseitig gerendert (schnell, SEO für Veranstaltungen); Vercel ist schon im Einsatz. |
 | Datenbank, Login | **Supabase** (Postgres, Auth, Region EU) | Echte relationale Datenbank mit Transaktionen. Kontingente, Ticketnummern und Gutscheinguthaben werden **in der Datenbank atomar** vergeben, so gibt es keine Überbuchung und keine doppelten Nummern, auch wenn 500 Leute gleichzeitig kaufen. Login per E-Mail-Link ohne Passwort. Rechte über Row Level Security. |
-| Zahlung | austauschbar, **Testmodus** aktiv, **Stripe Checkout** fertig angebunden | Anbieter ist noch offen. Stripe deckt Karte, PayPal, Klarna, Apple/Google Pay und SEPA ab. Mollie ist vorbereitet. |
+| Zahlung | **Stripe Checkout**, ohne Schlüssel **Testmodus** | Karte, PayPal, Klarna, Apple/Google Pay. Verzögerte Zahlarten (SEPA-Lastschrift, Überweisung) sind ausgeblendet, weil Tickets sofort ausgegeben werden. Anbieter ist austauschbar. |
 | E-Mail | Resend (optional) | Bestellbestätigung mit Link zu den Tickets. Ohne Schlüssel nur Log-Ausgabe. |
 | QR-Codes | HMAC-signiert (`BTT1.<Ticketnummer>.<Signatur>`) | Ticketnummern lassen sich nicht ausdenken. Der Einlass prüft zusätzlich online (Entwertung, Storno, richtige Veranstaltung). |
 
@@ -81,12 +81,22 @@ Logik in `supabase/migrations/*_functions.sql`: `create_order`, `finalize_order`
 Checks: `npm run lint` (TypeScript), `npm test`, `npm run build`. Die SQL-Funktionen wurden lokal gegen Postgres 16 getestet
 (Kauf, Rabatt, Gutschein, Paket, Kontingent-Grenze, gemischter Warenkorb, Check-in doppelt/falsche Veranstaltung, Umschreiben, Auswertung, Zugriffsrechte).
 
+## Stripe einrichten
+
+1. Konto anlegen und freischalten, unter Settings > Payment methods die Zahlarten einschalten (PayPal braucht die Verknüpfung mit einem PayPal-Geschäftskonto).
+2. Webhook anlegen: `https://www.bremertor-tickets.de/api/payment/webhook/stripe` (genau diese Adresse mit www, Stripe folgt keinen Weiterleitungen) mit `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`.
+3. In Vercel (Production, als Secret) `STRIPE_SECRET_KEY` und `STRIPE_WEBHOOK_SECRET` setzen, `PAYMENT_PROVIDER=stripe`, `NEXT_PUBLIC_SITE_URL=https://www.bremertor-tickets.de`, danach neu deployen.
+4. Verwaltung > Zahlung zeigt, ob alles stimmt. Mit Testschlüssel (`sk_test_`) können nur angemeldete Mitarbeitende kaufen; Webhook und Schlüssel müssen beide aus demselben Modus stammen.
+
+Erstattungen immer in der Verwaltung (Bestellung) auslösen, nicht im Stripe-Dashboard: Dort ausgelöste Erstattungen kommen im Shop nicht an.
+`CHECKOUT_LOCKED=1` sperrt kostenpflichtige Online-Käufe für alle außer angemeldeten Mitarbeitenden.
+
 ## Annahmen (bitte bestätigen oder korrigieren)
 
 - **Ein Warenkorb = ein Bereich.** Legt jemand Tickets eines zweiten Veranstalters in den Warenkorb, fragt der Shop, ob erst bezahlt oder geleert werden soll. Grund: Hinter den Bereichen stehen teils verschiedene Firmen, Geld und Belege müssen getrennt bleiben.
 - **Gutscheine gelten nur im Bereich**, in dem sie gekauft wurden. Gutscheinverkäufe zählen erst bei Einlösung als Umsatz.
 - Tickets laufen zunächst auf den Namen der bestellenden Person, Umschreiben ist bis Einlassbeginn möglich. Der QR-Code bleibt dabei gleich.
-- Reservierung im Warenkorb: 20 Minuten.
+- Reservierung: 20 Minuten, mit Stripe 35 Minuten (Stripe-Zahlungsseiten gelten mindestens 30 Minuten).
 - Gutscheine gültig 3 Jahre zum Jahresende (gesetzliche Regelverjährung).
 - Newsletter: eine Anmeldung für „Bremer Tor Tickets“ mit Auswahl der Häuser (leer = alle). Aussendung je Haus geht an alle, die das Haus oder alle Häuser gewählt haben. Double-Opt-in Pflicht, Häkchen beim Kauf meldet für das Haus der Bestellung an.
 - Erinnerungsmail standardmäßig 24 Std. vor Beginn (je Veranstaltung einstellbar, 0 = aus), Versand täglich 9 Uhr.
@@ -95,7 +105,7 @@ Checks: `npm run lint` (TypeScript), `npm test`, `npm run build`. Die SQL-Funkti
 
 ## Offene Punkte (Platzhalter im Code)
 
-- **Zahlungsanbieter** festlegen (Stripe ist fertig, Mollie vorbereitet). Bei mehreren Firmen: je Firma eigenes Händlerkonto (Stripe Connect oder Schlüssel je Bereich).
+- **Mehrere Firmen**: Alle Häuser laufen über ein Stripe-Konto. Soll Hudson-Geld direkt an die UG gehen, braucht es ein zweites Konto (Stripe Connect oder Schlüssel je Bereich).
 - **Domain** (z. B. tickets.bremer-tor.de) und Absenderadresse für E-Mails.
 - **Rechnungen** (`src/lib/invoices.ts`, Verwaltung unter `/admin/rechnungen`): fertig, je Firma ausgeschaltet, bis der Steuerberater Steuersätze und Muster geprüft hat. Nummern `BTG-2027-00001` / `HUD-2027-00001`, unveränderlich, Storno als eigene Rechnung, E-Rechnung (EN 16931, CII-XML) für Firmenkunden. MwSt.-Satz je Veranstaltung und Extra, Standard 19 %. Erstattungen immer über die Verwaltung buchen (oder `creditInvoice` aufrufen), sonst fehlt die Stornorechnung.
 - **Rechtstexte**: AGB, Datenschutz, Impressum und Widerruf (`/widerruf`, elektronische Widerrufsfunktion nach § 356a BGB) sind vorbereitet, anwaltliche Prüfung steht aus. Offen: Betreiber der Waldbühne, USt-IdNr. der Hudson UG.

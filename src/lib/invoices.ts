@@ -1,6 +1,7 @@
 import "server-only";
 import { adminDb } from "./supabase/admin";
 import { isDemo } from "./mode";
+import { noRealMoney } from "./payments";
 import { computeCredit, computeInvoice, type InvoiceData, type RateSum, type Seller, type SourceItem, type VatRate } from "./invoice";
 
 export type LegalEntity = Seller & { id: string; invoice_prefix: string; invoices_enabled: boolean };
@@ -90,7 +91,7 @@ export async function ensureInvoice(orderId: string): Promise<string | null> {
   try {
     const b = await buildData(orderId);
     if (!b || b.order.status !== "paid" || b.order.shift_id || !b.entity.invoices_enabled || b.data.gross <= 0) return null;
-    if (b.order.payment_provider === "test" && !isDemo()) return null;
+    if (!isDemo() && (b.order.payment_provider === "test" || (b.order.payment_provider === "stripe" && noRealMoney()))) return null;
     const { data, error } = await adminDb().rpc("issue_invoice", {
       p_order_id: orderId, p_entity_id: b.entity.id, p_gross: b.data.gross, p_net: b.data.net, p_tax: b.data.tax, p_data: b.data,
     });
