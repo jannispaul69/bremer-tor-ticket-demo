@@ -35,7 +35,7 @@
 .vx-card::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, rgba(255,255,255,.035) 0 2px, transparent 2px 12px); pointer-events: none; }
 .vx-shine { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(420px circle at var(--gx, 25%) var(--gy, 15%), rgba(255,255,255,.22), transparent 45%); }
 .vx-top, .vx-bottom { display: flex; justify-content: space-between; align-items: center; position: relative; gap: 10px; }
-.vx-brand { font-family: var(--f-display); font-weight: 700; font-size: 1.15rem; }
+.vx-brand { display: block; height: 48px; width: auto; }
 .vx-label { font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; opacity: .75; }
 .vx-val { font-family: var(--f-display); font-size: clamp(2.5rem, 6vw, 3.6rem); font-weight: 700; line-height: 1; letter-spacing: -.03em; }
 .vx-for { opacity: .85; margin-top: 6px; }
@@ -194,3 +194,4 @@ a.bento-tile:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--l
 .vx-houses img { height: 100%; max-width: 20%; object-fit: contain; }
 .vx-houses .house-name { font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; white-space: nowrap; }
 .vd-danke .vx-houses img { filter: brightness(0); opacity: .7; }
+.vd-danke .vx-brand { content: url("/logos/bremer-tor-tickets-dunkel.svg"); }

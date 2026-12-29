@@ -1,6 +1,6 @@
 import { designOf } from "@/lib/voucherDesigns";
 import { eur } from "@/lib/format";
-import { HOUSE_LOGOS } from "@/lib/areaLogos";
+import { BTT_LOGO, HOUSE_LOGOS } from "@/lib/areaLogos";
 import { Logo } from "./Logo";
 
 /** Gutscheinkarte im gewählten Design. Wird in der Vorschau, auf der Bestellseite und in der Druckansicht genutzt. */
@@ -13,7 +13,7 @@ export function VoucherCard({ design, cents, name, message, code, expires, cardR
     <div className={`vx-card vd-${d.id}`} ref={cardRef} style={{ ["--accent" as string]: d.accent }}>
       {shine && <div className="vx-shine" />}
       <div className="vd-deco" aria-hidden />
-      <div className="vx-top"><span className="vx-brand">Bremer Tor Tickets</span><span className="vx-label">Gutschein</span></div>
+      <div className="vx-top"><img className="vx-brand" src={BTT_LOGO} alt="Bremer Tor Tickets" width={1748} height={686} /><span className="vx-label">Gutschein</span></div>
       <div className="vx-mid">
         <div className="vx-val num">{cents ? eur(cents) : "–"}</div>
         <div className="vx-for">{name ? `für ${name}` : "Wertgutschein"}</div>

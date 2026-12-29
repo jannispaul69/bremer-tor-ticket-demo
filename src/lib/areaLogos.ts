@@ -4,6 +4,12 @@
  * Slug und Name: „bremer-tor“ ist das Haus in Delmenhorst (Bremer Tor bei Schierenbeck), „bremer-tor-event“ sind die
  * Veranstaltungen an wechselnden Orten (Festival, Bassum …). Umbenannt am 29.12.2026, die Slugs blieben gleich.
  */
+/** Logo des Shops „Bremer Tor Tickets“ (von Jannis, 29.12.2026): weiß für dunklen Grund, -dunkel für hellen Grund, PNG für Mails. */
+export const BTT_LOGO = "/logos/bremer-tor-tickets.svg";
+export const BTT_LOGO_PNG = "/logos/bremer-tor-tickets.png";
+/** Bildmarke (Ticket), gleiche Datei wie das Favicon (src/app/icon.svg). */
+export const BTT_ICON = "/icon.svg";
+
 /** Alle Häuser für Gutscheine („gilt in allen Häusern“), in der Reihenfolge der Startseite. */
 export const HOUSE_LOGOS: { slug: string; name: string; src: string }[] = [
   { slug: "bremer-tor", name: "Bremer Tor bei Schierenbeck", src: "/logos/bremer-tor.webp" },

@@ -1,7 +1,7 @@
 import "server-only";
 import { adminDb } from "./supabase/admin";
 import { siteUrl } from "./mode";
-import { HOUSE_LOGOS } from "./areaLogos";
+import { BTT_LOGO_PNG, HOUSE_LOGOS } from "./areaLogos";
 import type { Area } from "./types";
 
 /**
@@ -46,7 +46,7 @@ export async function mailBrand(areaId: string | null | undefined): Promise<Mail
     }
   }
   return {
-    name: "Bremer Tor Tickets", accent: BTT_ACCENT, logo: null, hero: null, address: null,
+    name: "Bremer Tor Tickets", accent: BTT_ACCENT, logo: abs(BTT_LOGO_PNG), hero: null, address: null,
     houses: HOUSE_LOGOS.map((h) => ({ name: h.name, logo: mailLogo(h.src)!, url: `${siteUrl()}/haus/${h.slug}` })),
     links: [{ label: "Alle Veranstaltungen", href: siteUrl() }, { label: "Gutscheine", href: `${siteUrl()}/gutscheine` }],
   };

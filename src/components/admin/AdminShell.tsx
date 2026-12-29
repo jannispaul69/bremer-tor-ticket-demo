@@ -1,4 +1,5 @@
 "use client";
+import { BTT_ICON, BTT_LOGO } from "@/lib/areaLogos";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -129,8 +130,7 @@ export function AdminShell({ perms, who, email, role, scopeText, demo, children 
       {/* Seitenleiste (Computer/Tablet) */}
       <aside className="ad-sidebar">
         <Link href="/admin" className="flex items-center gap-3 px-3 pt-1 pb-4 no-underline">
-          <span className="grid size-9 place-items-center rounded-lg bg-white text-[0.72rem] font-bold tracking-wide text-zinc-950">BTT</span>
-          <span className="leading-tight"><span className="block text-[0.95rem] font-semibold text-white">Bremer Tor Tickets</span><span className="block text-xs text-zinc-500">Verwaltung{demo ? " · Testversion" : ""}</span></span>
+          <span><img src={BTT_LOGO} alt="Bremer Tor Tickets" width={1748} height={686} className="block h-14 w-auto" /><span className="mt-1.5 block text-xs text-zinc-500">Verwaltung{demo ? " · Testversion" : ""}</span></span>
         </Link>
         <button onClick={() => setSearch(true)} className="ad-bare mx-1 mb-3 flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-zinc-400 hover:bg-white/10 cursor-pointer">
           <Search className="size-4" />Suchen …<kbd className="ml-auto rounded border border-white/10 px-1.5 text-[0.68rem] text-zinc-500">Strg K</kbd>
@@ -149,7 +149,7 @@ export function AdminShell({ perms, who, email, role, scopeText, demo, children 
       <div className="ad-main">
         {/* Kopfzeile: Ort + Suche (Handy: Marke, Suche, Profil) */}
         <header className="ad-topbar">
-          <Link href="/admin" className="ad-mobile-only grid size-8 place-items-center rounded-lg bg-primary text-[0.65rem] font-bold text-primary-foreground no-underline">BTT</Link>
+          <Link href="/admin" className="ad-mobile-only"><img src={BTT_ICON} alt="Bremer Tor Tickets" width={32} height={32} className="block size-8" /></Link>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
               {group && <><span className="ad-desk-only">{group}</span><ChevronRight className="ad-desk-only size-3.5" /></>}

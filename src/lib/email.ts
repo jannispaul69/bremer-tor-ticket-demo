@@ -1,5 +1,6 @@
 import { siteUrl } from "@/lib/mode";
 import "server-only";
+import { BTT_LOGO_PNG } from "./areaLogos";
 import { adminDb } from "./supabase/admin";
 import nodemailer, { type Transporter } from "nodemailer";
 import { eur, dateTime } from "./format";
@@ -116,7 +117,7 @@ export type MailBrandLike = {
 };
 
 function brandHead(b: MailBrandLike | undefined, accent: string | undefined) {
-  if (!b) return `<tr><td style="background:#141518;color:#fff;padding:18px 24px;font-weight:700;letter-spacing:.02em;border-bottom:3px solid ${accent ?? "#3a3c42"}">Bremer Tor Tickets</td></tr>`;
+  if (!b) return `<tr><td style="background:#141518;color:#fff;padding:16px 24px;font-weight:700;letter-spacing:.02em;border-bottom:3px solid ${accent ?? "#3a3c42"}"><img src="${site()}${BTT_LOGO_PNG}" alt="Bremer Tor Tickets" height="52" style="display:block;height:52px;width:auto;border:0"></td></tr>`;
   const logo = b.logo
     ? `<img src="${esc(b.logo)}" alt="${esc(b.name)}" height="52" style="display:block;margin:0 auto;height:52px;width:auto;max-width:260px;border:0">`
     : `<div style="font-size:20px;font-weight:800;letter-spacing:.04em;color:#fff;text-align:center">${esc(b.name.toUpperCase())}</div>`;

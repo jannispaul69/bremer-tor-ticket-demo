@@ -1,3 +1,4 @@
+import { BTT_ICON } from "@/lib/areaLogos";
 import { redirect } from "next/navigation";
 import { loginWithPassword, sendLoginLink, verifyLoginCode } from "@/lib/login";
 import { getStaff } from "@/lib/staff";
@@ -14,7 +15,7 @@ export default async function StaffLogin({ searchParams }: { searchParams: Promi
   return (
     <div className="card stack" style={{ gap: 16 }}>
       <div className="row" style={{ gap: 12, flexWrap: "nowrap" }}>
-        <span style={{ width: 42, height: 42, borderRadius: 11, background: "#18181b", color: "#fff", display: "grid", placeItems: "center", fontWeight: 700, fontSize: ".78rem", letterSpacing: ".03em" }}>BTT</span>
+        <img src={BTT_ICON} alt="" width={46} height={46} />
         <div><h1 style={{ fontSize: "1.3rem" }}>Anmelden</h1><div className="dim" style={{ fontSize: ".88rem" }}>Bremer Tor Tickets · Mitarbeiter</div></div>
       </div>
       {user && <div className="notice bad">{user.email} ist nicht als Mitarbeiter:in freigeschaltet. Bitte an einen Admin wenden.</div>}
