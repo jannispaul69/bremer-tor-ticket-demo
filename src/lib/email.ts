@@ -1,10 +1,12 @@
 import { siteUrl } from "@/lib/mode";
 import "server-only";
 import { adminDb } from "./supabase/admin";
+import nodemailer, { type Transporter } from "nodemailer";
 import { eur, dateTime } from "./format";
 
 /**
  * E-Mail-Versand. Anbieter nach gesetztem Schlüssel (der erste gewinnt):
+ *  SMTP_PASS (eigenes Postfach, Standard Strato: smtp.strato.de, Port 465; SMTP_USER = Absenderadresse),
  *  BREVO_API_KEY (Brevo, Server in der EU), POSTMARK_TOKEN (Postmark), RESEND_API_KEY (Resend).
  * Ohne Schlüssel: kein Versand, nur Eintrag im Versandprotokoll (Verwaltung > Newsletter & Mails) mit Vorschau.
  * Absender: MAIL_FROM, z. B. "Bremer Tor Tickets <tickets@bremer-tor-tickets.de>" (Domain beim Anbieter bestätigen: SPF, DKIM, DMARC).
@@ -13,13 +15,33 @@ export type MailKind = "order" | "reminder" | "newsletter" | "optin" | "other";
 export type MailOpts = { kind?: MailKind; areaId?: string | null; refId?: string | null; unsubscribeUrl?: string; replyTo?: string | null };
 
 export const mailProvider = () =>
-  process.env.BREVO_API_KEY ? "brevo" : process.env.POSTMARK_TOKEN ? "postmark" : process.env.RESEND_API_KEY ? "resend" : null;
+  process.env.SMTP_PASS ? "smtp" : process.env.BREVO_API_KEY ? "brevo" : process.env.POSTMARK_TOKEN ? "postmark" : process.env.RESEND_API_KEY ? "resend" : null;
 
 function sender() {
   const raw = process.env.MAIL_FROM || "Bremer Tor Tickets <tickets@example.com>";
   const m = raw.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
   return m ? { name: m[1] || "Bremer Tor Tickets", email: m[2] } : { name: "Bremer Tor Tickets", email: raw.trim() };
 }
+
+// Eigenes Postfach (SMTP), eine Verbindung je Mail.
+let smtp: Transporter | null = null;
+function smtpTransport() {
+  const port = Number(process.env.SMTP_PORT || 465);
+  smtp ??= nodemailer.createTransport({
+    host: process.env.SMTP_HOST || "smtp.strato.de", port, secure: port === 465, requireTLS: port !== 465,
+    auth: { user: process.env.SMTP_USER || sender().email, pass: process.env.SMTP_PASS },
+    connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000,
+  });
+  return smtp;
+}
+
+/** Textfassung für Mailprogramme ohne HTML (hilft auch gegen Spam-Einstufung). */
+export const htmlToText = (html: string) => html
+  .replace(/<head[\s\S]*?<\/head>/i, "").replace(/<div style="display:none[^>]*>[\s\S]*?<\/div>/gi, "")
+  .replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_, h: string, t: string) => { const l = t.replace(/<[^>]+>/g, "").trim(); return l ? `${l} (${h})` : ""; })
+  .replace(/<br\s*\/?>|<\/(p|div|tr|h[1-6]|li|table)>/gi, "\n").replace(/<\/td>/gi, " ").replace(/<[^>]+>/g, "")
+  .replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&")
+  .replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 
 export async function sendMail(to: string, subject: string, html: string, opts: MailOpts = {}) {
   const provider = mailProvider();
@@ -31,8 +53,19 @@ export async function sendMail(to: string, subject: string, html: string, opts: 
     headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click";
   }
   let ok = true;
+  let temporary = false; // Versandlimit erreicht oder Server nicht erreichbar: später erneut versuchen
   try {
-    if (provider === "brevo") {
+    if (provider === "smtp") {
+      try {
+        await smtpTransport().sendMail({ from: { name: from.name, address: from.email }, to, subject, html, text: htmlToText(html), headers, replyTo: opts.replyTo ?? undefined });
+      } catch (e) {
+        const err = e as Error & { responseCode?: number; code?: string };
+        ok = false;
+        // Nur eine endgültige Ablehnung der Empfängeradresse (5xx) gilt dem Empfänger, alles andere dem Versandweg
+        temporary = !(err.code === "EENVELOPE" && (err.responseCode ?? 0) >= 500);
+        console.error("[mail] SMTP", err.code, err.responseCode, err.message);
+      }
+    } else if (provider === "brevo") {
       const res = await fetch("https://api.brevo.com/v3/smtp/email", {
         method: "POST",
         headers: { "api-key": process.env.BREVO_API_KEY!, "Content-Type": "application/json", accept: "application/json" },
@@ -64,11 +97,13 @@ export async function sendMail(to: string, subject: string, html: string, opts: 
     ok = false;
     console.error("[mail] Versand fehlgeschlagen", (e as Error).message);
   }
-  await adminDb().from("mail_log").insert({
+  // Newsletter, der nur am Versandweg scheiterte: nicht protokollieren, der nächste Lauf versucht es wieder
+  if (temporary && opts.kind === "newsletter" && opts.refId) return { ok, dryRun: false, temporary, logged: false };
+  const logged = await adminDb().from("mail_log").insert({
     kind: opts.kind ?? "other", area_id: opts.areaId ?? null, to_email: to, subject, ref_id: opts.refId ?? null,
     ok, dry_run: !provider, html: provider ? null : html,
-  }).then(() => undefined, () => undefined);
-  return { ok, dryRun: !provider };
+  }).then((r) => !r.error, () => false);
+  return { ok, dryRun: !provider, temporary, logged };
 }
 
 const site = siteUrl;

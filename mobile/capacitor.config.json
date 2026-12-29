@@ -3,9 +3,9 @@
   "appName": "Bremer Tor Tickets",
   "webDir": "www",
   "server": {
-    "url": "https://bremer-tor-ticket-demo.vercel.app",
+    "url": "https://www.bremertor-tickets.de",
     "errorPath": "offline.html",
-    "allowNavigation": ["bremer-tor-ticket-demo.vercel.app"]
+    "allowNavigation": ["www.bremertor-tickets.de"]
   },
   "backgroundColor": "#0e0f11",
   "appendUserAgent": "BremerTorApp",

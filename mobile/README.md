@@ -1,6 +1,6 @@
 # Bremer Tor Tickets – iOS- und Android-App
 
-Mitarbeiter-App: native Hülle (Capacitor 9) um https://bremer-tor-ticket-demo.vercel.app.
+Mitarbeiter-App: native Hülle (Capacitor 9) um https://www.bremertor-tickets.de.
 Die App hängt `BremerTorApp` an den User-Agent; der Shop zeigt dann nur Login, Verwaltung, Einlass-Scanner,
 Abendkasse, VIP-App und Freigetränk-Scanner (`src/lib/app.ts`, `src/proxy.ts`), ohne Shop-Kopf, -Fuß und Cookie-Hinweis.
 Änderungen am Shop sind sofort in der App, ohne neue Installation. App-ID: `de.bremertor.tickets`.

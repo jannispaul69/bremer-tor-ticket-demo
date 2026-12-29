@@ -2,11 +2,20 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { appAllows, isAppUa } from "@/lib/app";
 
+const OLD_HOST = "bremer-tor-ticket-demo.vercel.app";
+
 // Hält die Supabase-Session frisch und merkt sich UTM-Parameter für die Auswertung (Herkunft der Bestellung).
 export async function proxy(request: NextRequest) {
   // Mitarbeiter-App: nur Verwaltung und Arbeitsseiten, Kunden-Shop leitet zum Login (der leitet Angemeldete zur Startseite ihrer Rolle)
   if (isAppUa(request.headers.get("user-agent")) && !appAllows(request.nextUrl.pathname)) {
     return NextResponse.redirect(new URL("/admin/login", request.url));
+  }
+
+  // Alte Vercel-Adresse auf die eigene Domain leiten. Die Mitarbeiter-App (bis zur neuen Version) und Schnittstellen bleiben dort erreichbar.
+  const site = process.env.NEXT_PUBLIC_SITE_URL;
+  if (site && request.headers.get("host") === OLD_HOST && new URL(site).hostname !== OLD_HOST && ["GET", "HEAD"].includes(request.method)
+    && !isAppUa(request.headers.get("user-agent")) && !request.nextUrl.pathname.startsWith("/api/")) {
+    return NextResponse.redirect(new URL(request.nextUrl.pathname + request.nextUrl.search, site), 308);
   }
 
   let response = NextResponse.next({ request });

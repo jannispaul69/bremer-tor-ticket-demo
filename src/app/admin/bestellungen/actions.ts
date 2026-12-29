@@ -46,7 +46,8 @@ export async function resendOrder(f: FormData) {
   const to = s(f, "email").toLowerCase();
   if (o.status !== "paid") fail(o.id, "Nur bezahlte Bestellungen haben Tickets zum Senden.");
   if (to && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) fail(o.id, "Bitte eine gültige E-Mail-Adresse eingeben.");
-  await sendConfirmation(o.id, to || undefined);
+  const r = await sendConfirmation(o.id, to || undefined);
+  if (r && !r.ok) fail(o.id, r.temporary ? "Der Versand klappt gerade nicht. Die Mail wird automatisch alle 10 Minuten erneut versucht." : "Die Mail wurde abgelehnt. Bitte die E-Mail-Adresse prüfen.");
   await logAdmin(staff, { area_id: o.area_id, order_id: o.id, customer_id: o.customer_id, action: "resend", detail: to ? `an ${to}` : null });
   back(o.id, "gesendet");
 }

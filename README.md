@@ -4,7 +4,7 @@ Ein gemeinsamer Ticketshop für alle Häuser: **Bremer Tor bei Schierenbeck, Bre
 Ersetzt Hansa-Ticket. Jede Veranstaltung und jede Bestellung gehört zu genau einem Bereich; in der Verwaltung lässt sich
 alles **Gesamt** oder **je Bereich** auswerten, ohne dass Zahlen vermischt werden.
 
-Live als Testversion mit Beispieldaten: https://bremer-tor-ticket-demo.vercel.app (ohne Supabase-Zugangsdaten startet eine eingebaute Testdatenbank, siehe `src/lib/mode.ts`).
+Live: https://www.bremertor-tickets.de (ohne Supabase-Zugangsdaten startet eine eingebaute Testdatenbank, siehe `src/lib/mode.ts`).
 Die erste klickbare Demo (statisches HTML) liegt unter `public/demo/` und ist unter `/demo` erreichbar.
 
 ## Architektur (und warum)
@@ -14,7 +14,7 @@ Die erste klickbare Demo (statisches HTML) liegt unter `public/demo/` und ist un
 | Web-App | **Next.js 16** (App Router, TypeScript) auf **Vercel** | Shop, Verwaltung und Scanner in einer Codebasis; Seiten werden serverseitig gerendert (schnell, SEO für Veranstaltungen); Vercel ist schon im Einsatz. |
 | Datenbank, Login | **Supabase** (Postgres, Auth, Region EU) | Echte relationale Datenbank mit Transaktionen. Kontingente, Ticketnummern und Gutscheinguthaben werden **in der Datenbank atomar** vergeben, so gibt es keine Überbuchung und keine doppelten Nummern, auch wenn 500 Leute gleichzeitig kaufen. Login per E-Mail-Link ohne Passwort. Rechte über Row Level Security. |
 | Zahlung | **Stripe Checkout**, ohne Schlüssel **Testmodus** | Karte, PayPal, Klarna, Apple/Google Pay. Verzögerte Zahlarten (SEPA-Lastschrift, Überweisung) sind ausgeblendet, weil Tickets sofort ausgegeben werden. Anbieter ist austauschbar. |
-| E-Mail | Resend (optional) | Bestellbestätigung mit Link zu den Tickets. Ohne Schlüssel nur Log-Ausgabe. |
+| E-Mail | Eigenes Strato-Postfach per SMTP | Bestellbestätigung mit Link zu den Tickets, Erinnerungen, Newsletter (gestaffelt). Ohne `SMTP_PASS` nur Protokoll. |
 | QR-Codes | HMAC-signiert (`BTT1.<Ticketnummer>.<Signatur>`) | Ticketnummern lassen sich nicht ausdenken. Der Einlass prüft zusätzlich online (Entwertung, Storno, richtige Veranstaltung). |
 
 ## Funktionen
@@ -106,11 +106,10 @@ Erstattungen immer in der Verwaltung (Bestellung) auslösen, nicht im Stripe-Das
 ## Offene Punkte (Platzhalter im Code)
 
 - **Mehrere Firmen**: Alle Häuser laufen über ein Stripe-Konto. Soll Hudson-Geld direkt an die UG gehen, braucht es ein zweites Konto (Stripe Connect oder Schlüssel je Bereich).
-- **Domain** (z. B. tickets.bremer-tor.de) und Absenderadresse für E-Mails.
 - **Rechnungen** (`src/lib/invoices.ts`, Verwaltung unter `/admin/rechnungen`): fertig, je Firma ausgeschaltet, bis der Steuerberater Steuersätze und Muster geprüft hat. Nummern `BTG-2027-00001` / `HUD-2027-00001`, unveränderlich, Storno als eigene Rechnung, E-Rechnung (EN 16931, CII-XML) für Firmenkunden. MwSt.-Satz je Veranstaltung und Extra, Standard 19 %. Erstattungen immer über die Verwaltung buchen (oder `creditInvoice` aufrufen), sonst fehlt die Stornorechnung.
 - **Rechtstexte**: AGB, Datenschutz, Impressum und Widerruf (`/widerruf`, elektronische Widerrufsfunktion nach § 356a BGB) sind vorbereitet, anwaltliche Prüfung steht aus. Offen: Betreiber der Waldbühne, USt-IdNr. der Hudson UG.
 - **Apple Wallet / Google Wallet**: fertig eingebaut (`src/lib/wallet.ts`), ohne Zugänge zeigt der Shop eine Vorschau. Für echte Wallet-Tickets setzen: `APPLE_WALLET_PASS_TYPE_ID`, `APPLE_WALLET_TEAM_ID`, `APPLE_WALLET_CERT`, `APPLE_WALLET_KEY` (+ `APPLE_WALLET_KEY_PASSPHRASE`), `APPLE_WALLET_WWDR` (PEM, Base64) aus dem Apple Developer Program; `GOOGLE_WALLET_ISSUER_ID` und `GOOGLE_WALLET_SERVICE_ACCOUNT` (JSON-Schlüssel) aus der Google Pay & Wallet Console.
-- **E-Mail-Versand**: Anbieter per Schlüssel wählbar: `BREVO_API_KEY`, `POSTMARK_TOKEN` oder `RESEND_API_KEY`, dazu `MAIL_FROM` und die Domain beim Anbieter bestätigen (SPF, DKIM, DMARC). Ohne Schlüssel landen Mails nur im Versandprotokoll (Verwaltung > Newsletter & Mails) mit Vorschau. `CRON_SECRET` für die täglichen Cron-Jobs.
+- **E-Mail-Versand**: eigenes Postfach per SMTP (`SMTP_PASS`, dazu `SMTP_USER`, `MAIL_FROM`; Standard-Server `smtp.strato.de:465`). `MAIL_PER_HOUR` (Standard 100) begrenzt Newsletter, der Cron `/api/cron/mails` verschickt alle 10 Minuten weiter und wiederholt gescheiterte Bestellmails. Alternativ `BREVO_API_KEY`, `POSTMARK_TOKEN` oder `RESEND_API_KEY`. Ohne Schlüssel landen Mails nur im Versandprotokoll (Verwaltung > Newsletter & Mails) mit Vorschau. `CRON_SECRET` für die täglichen Cron-Jobs.
 - **Mevnt-Abgleich** (Events BTT → Mevnt): `MEVNT_SUPABASE_URL` (https://mbmollnaxlxvfgglgyrm.supabase.co) und `MEVNT_SERVICE_ROLE_KEY` (service_role-Schlüssel des Projekts mevnt-crm). Status, Ortszuordnung und Vorschau unter Verwaltung > Mevnt-Abgleich.
 - **Abendkasse und Kassengesetz (KassenSichV)**: Barverkäufe über ein elektronisches Kassensystem brauchen in Deutschland eine **zertifizierte TSE** (z. B. Cloud-TSE von fiskaly), Belegausgabe und Meldung beim Finanzamt. Vor dem echten Einsatz mit Bargeld anbinden (mit Steuerberatung klären); bis dahin nur Karte/online oder die bisherige Kasse für Bargeld.
 - **Kartenterminal** direkt anbinden (SumUp oder Stripe Terminal), damit der Betrag automatisch aufs Terminal geht.

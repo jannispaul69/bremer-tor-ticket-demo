@@ -1,9 +1,9 @@
 import "server-only";
 import { adminDb } from "./supabase/admin";
 import { siteUrl } from "./mode";
-import { esc, mailButton, mailLayout, sendMail } from "./email";
+import { esc, mailButton, mailLayout, mailProvider, sendMail } from "./email";
 import { dateLong, time } from "./format";
-import { mailBrand, type MailBrand } from "./mailBrand";
+import { abs, mailBrand, type MailBrand } from "./mailBrand";
 import { issueDrinks } from "./drinks";
 
 /**
@@ -106,7 +106,7 @@ export function campaignHtml(c: { subject: string; body: string; events: NlEvent
   const cards = c.events.map((e) => {
     const url = `${siteUrl()}/veranstaltung/${e.slug}?utm_source=newsletter&utm_medium=email&utm_campaign=${encodeURIComponent(c.subject.slice(0, 40))}`;
     return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 14px;border:1px solid #e4e4e7;border-radius:12px;overflow:hidden">
-      ${e.image_url ? `<tr><td><a href="${url}"><img src="${esc(e.image_url)}" alt="" width="512" style="display:block;width:100%;height:auto;max-height:240px;object-fit:cover"></a></td></tr>` : ""}
+      ${e.image_url ? `<tr><td><a href="${url}"><img src="${esc(abs(e.image_url)!)}" alt="" width="512" style="display:block;width:100%;height:auto;max-height:240px;object-fit:cover"></a></td></tr>` : ""}
       <tr><td style="padding:14px 16px">
         <div style="font-size:12px;color:#6b6e75;text-transform:uppercase;letter-spacing:.06em;border-left:3px solid ${c.brand?.accent ?? c.accent ?? "#141518"};padding-left:8px">${esc(e.area_name)} · ${esc(dateLong(e.starts_at))}, ${time(e.starts_at)} Uhr</div>
         <div style="font-size:18px;font-weight:700;margin:4px 0">${esc(e.title)}</div>
@@ -126,19 +126,85 @@ export async function loadNlEvents(ids: string[]): Promise<NlEvent[]> {
   return ((data ?? []) as unknown as (NlEvent & { areas: { name: string } })[]).map((e) => ({ ...e, area_name: e.areas.name }));
 }
 
-/** Aussendung an alle bestätigten Empfänger des Segments. Gibt die Anzahl zurück. */
-export async function sendCampaign(c: { id: string; area_id: string | null; subject: string; body: string; event_ids: string[]; accent?: string }) {
+/** Alle Zeilen holen (Supabase liefert höchstens 1.000 je Abfrage). */
+async function allRows<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
+  const out: T[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await page(from, from + 999);
+    if (error) throw new Error(error.message);
+    const rows = (data ?? []) as T[];
+    out.push(...rows);
+    if (rows.length < 1000) return out;
+  }
+}
+
+/**
+ * Wie viele Newsletter-Mails jetzt raus dürfen. Eigene Postfächer (Strato) haben ein Stundenlimit:
+ * MAIL_PER_HOUR (Standard 100). Newsletter nutzen höchstens 60 % davon, der Rest bleibt für Tickets und Login.
+ */
+async function newsletterBudget() {
+  if (mailProvider() !== "smtp") return Infinity;
+  const perHour = Number(process.env.MAIL_PER_HOUR) || 100;
+  const since = new Date(Date.now() - 36e5).toISOString();
+  const count = async (newsletterOnly: boolean) => {
+    let q = adminDb().from("mail_log").select("id", { count: "exact", head: true }).eq("dry_run", false).gte("created_at", since);
+    if (newsletterOnly) q = q.eq("kind", "newsletter");
+    const { count: n, error } = await q;
+    if (error) throw new Error(error.message);
+    return n ?? 0;
+  };
+  const [all, nl] = await Promise.all([count(false), count(true)]);
+  return Math.max(0, Math.min(Math.floor(perHour * 0.6) - nl, Math.floor(perHour * 0.8) - all));
+}
+
+/**
+ * Eine Aussendung fortsetzen: schickt an alle bestätigten Empfänger des Segments, die sie laut Versandprotokoll
+ * noch nicht haben, so weit Stundenlimit und Laufzeit reichen. Fertig = status "sent".
+ */
+export async function sendCampaign(id: string, maxMs = 240_000) {
   const db = adminDb();
-  const [{ data: rec }, events, brand] = await Promise.all([db.rpc("newsletter_recipients", { p_area: c.area_id }), loadNlEvents(c.event_ids), mailBrand(c.area_id)]);
-  const list = (rec ?? []) as { id: string; email: string; first_name: string | null; token: string }[];
-  let sent = 0;
-  // In kleinen Paketen parallel, damit der Anbieter nicht drosselt
-  for (let i = 0; i < list.length; i += 8) {
-    const chunk = list.slice(i, i + 8);
-    const res = await Promise.all(chunk.map((r) => sendMail(r.email, c.subject, campaignHtml({ ...c, events, brand, first_name: r.first_name, token: r.token }), {
+  const until = Date.now() + maxMs;
+  const { data: c } = await db.from("newsletter_campaigns").select("id, area_id, subject, body, event_ids, created_at").eq("id", id).eq("status", "sending").maybeSingle();
+  if (!c) return { sent: 0, open: 0 };
+  const [recipients, log, events, brand, budget] = await Promise.all([
+    allRows<{ id: string; email: string; first_name: string | null; token: string }>((a, b) => db.rpc("newsletter_recipients", { p_area: c.area_id }).range(a, b)),
+    allRows<{ to_email: string; ok: boolean }>((a, b) => db.from("mail_log").select("to_email, ok").eq("kind", "newsletter").eq("ref_id", id).order("created_at").order("id").range(a, b)),
+    loadNlEvents(c.event_ids), mailBrand(c.area_id), newsletterBudget(),
+  ]);
+  const done = new Set(log.map((l) => l.to_email.toLowerCase()));
+  const open = recipients.filter((r) => !done.has(r.email.toLowerCase()));
+  const list = open.slice(0, budget);
+  const step = mailProvider() === "smtp" ? 1 : 8; // eigenes Postfach: nacheinander
+  let sent = 0, handled = 0, stop = false;
+  for (let i = 0; i < list.length && !stop && Date.now() < until; i += step) {
+    const res = await Promise.all(list.slice(i, i + step).map((r) => sendMail(r.email, c.subject, campaignHtml({ ...c, events, brand, first_name: r.first_name, token: r.token }), {
       kind: "newsletter", areaId: c.area_id, refId: c.id, unsubscribeUrl: oneClickUrl(r.token),
     })));
     sent += res.filter((x) => x.ok).length;
+    handled += res.filter((x) => !x.temporary).length;
+    if (res.some((x) => x.temporary)) stop = true; // Limit oder Störung: nächster Lauf macht weiter
+    if (res.some((x) => !x.temporary && !x.logged)) {
+      // Ohne Protokoll gäbe es Doppelversand: Aussendung anhalten
+      await db.from("newsletter_campaigns").update({ status: "draft" }).eq("id", id);
+      throw new Error("Versandprotokoll nicht schreibbar, Newsletter angehalten");
+    }
   }
-  return sent;
+  const total = log.filter((l) => l.ok).length + sent;
+  const left = open.length - handled;
+  // Nach 7 Tagen aufgeben, damit nichts Veraltetes nachkommt
+  const finished = left <= 0 || Date.now() - new Date(c.created_at).getTime() > 7 * 864e5;
+  await db.from("newsletter_campaigns").update({ recipients: total, ...(finished ? { status: "sent", sent_at: new Date().toISOString() } : {}) }).eq("id", id);
+  return { sent: total, open: finished ? 0 : left };
+}
+
+/** Alle laufenden Aussendungen fortsetzen (Cron). */
+export async function continueCampaigns(maxMs: number) {
+  const until = Date.now() + maxMs;
+  const { data } = await adminDb().from("newsletter_campaigns").select("id").eq("status", "sending").order("created_at");
+  let open = 0;
+  for (const c of data ?? []) {
+    if (Date.now() >= until) break;
+    try { open += (await sendCampaign(c.id, until - Date.now())).open; } catch (e) { console.error("[newsletter]", c.id, (e as Error).message); }
+  }
+  return { open };
 }
