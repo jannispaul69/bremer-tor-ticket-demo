@@ -19,6 +19,7 @@ import "./pages.css";
 import { ConsentBanner, CookieSettingsLink } from "@/components/Tracking";
 import { isTestMode, noRealMoney } from "@/lib/payments";
 import { AppBar } from "@/components/AppBar";
+import { BTT_LOGO } from "@/lib/areaLogos";
 
 export const metadata: Metadata = {
   title: { default: "Bremer Tor Tickets", template: "%s · Bremer Tor Tickets" },
@@ -42,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AppBar />
         <header className="top">
           <div className="wrap">
-            <Link href="/" className="brand"><span className="brand-mark">BTT</span>Bremer Tor Tickets</Link>
+            <Link href="/" className="brand" aria-label="Bremer Tor Tickets, zur Startseite"><img src={BTT_LOGO} alt="Bremer Tor Tickets" width={1748} height={686} /></Link>
             <nav className="mainnav" aria-label="Hauptmenü">
               <Link href="/">Veranstaltungen</Link>
               <Link href="/gutscheine">Gutscheine</Link>

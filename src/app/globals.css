@@ -87,8 +87,8 @@ td.wrap-cell { white-space: normal; min-width: 200px; }
 .testbar a { color: inherit; text-decoration: underline; }
 .top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 62px; flex-wrap: wrap; }
-.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--f-display); font-weight: 700; font-size: 1.1rem; }
-.brand-mark { width: 34px; height: 34px; border-radius: 8px; background: var(--fg); color: var(--bg); display: grid; place-items: center; font-size: .8rem; font-weight: 700; letter-spacing: .02em; }
+.brand { display: flex; align-items: center; flex: none; }
+.brand img { display: block; height: 48px; width: auto; }
 .mainnav { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
 .mainnav a { text-decoration: none; color: var(--muted); font-weight: 600; padding: 8px 10px; border-radius: 8px; font-size: .92rem; }
 .mainnav a:hover { color: var(--fg); background: var(--surface2); }
@@ -267,8 +267,7 @@ main { flex: 1; padding: 24px 0 56px; }
   .testbar { font-size: .7rem; padding: 3px 12px; font-weight: 600; }
   .top .wrap { min-height: 54px; flex-wrap: nowrap; }
   .mainnav { display: none; }
-  .brand { font-size: 1rem; }
-  .brand-mark { width: 30px; height: 30px; font-size: .7rem; border-radius: 8px; }
+  .brand img { height: 42px; }
   .cartlink { padding: 8px 10px; }
   .cart-txt { display: none; }
   main { padding: 16px 0 calc(92px + env(safe-area-inset-bottom)); }
