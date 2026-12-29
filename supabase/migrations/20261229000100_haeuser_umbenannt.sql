@@ -5,9 +5,9 @@ update public.areas set tagline = 'Partys, Festivals & Catering', city = 'Bremen
   spaces = null, mevnt_location = null, mevnt_city = null,
   arrival = 'Unsere Veranstaltungen finden an wechselnden Orten statt. Adresse und Anfahrt stehen beim jeweiligen Termin.'
   where slug = 'bremer-tor-event';
--- Termine an anderen Orten als Schierenbeck gehören zu Bremer Tor Event
+-- Termine an anderen Orten als Schierenbeck gehören zu Bremer Tor Event; die Bremen-Olé-After-Show-Party auch (Jannis 29.12.), Ort bleibt Hudson
 update public.events set area_id = (select id from public.areas where slug = 'bremer-tor-event')
-  where slug = 'bassum-tanzt2night-2027-04-17';
+  where slug in ('bassum-tanzt2night-2027-04-17', 'bremen-ole-after-show-party-2027-08-07');
 update public.events set venue = 'Bremer Tor bei Schierenbeck' where venue = 'Bremer Tor Event bei Schierenbeck';
 update public.events set subtitle = replace(subtitle, 'Bremer Tor Event bei Schierenbeck', 'Bremer Tor bei Schierenbeck'),
   description = replace(description, 'Bremer Tor Event bei Schierenbeck', 'Bremer Tor bei Schierenbeck')
