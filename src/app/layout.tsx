@@ -17,7 +17,7 @@ import { TableLabels } from "@/components/TableLabels";
 import { Spotlight } from "@/components/Spotlight";
 import "./pages.css";
 import { ConsentBanner, CookieSettingsLink } from "@/components/Tracking";
-import { isTestMode, noRealMoney } from "@/lib/payments";
+import { checkoutStaffOnly, isTestMode } from "@/lib/payments";
 import { AppBar } from "@/components/AppBar";
 import { BTT_LOGO } from "@/lib/areaLogos";
 
@@ -38,8 +38,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {isDemo() ? (
           <div className="testbar"><span className="hide-sm">Testversion mit Beispieldaten: Zahlung nur simuliert, Daten werden zwischendurch zurückgesetzt.</span><span className="show-sm">Testversion mit Beispieldaten</span> · <a href="/admin">Verwaltung</a> · <a href="/einlass">Scanner</a></div>
+        ) : checkoutStaffOnly() ? (
+          <div className="testbar">Der Online-Verkauf startet in Kürze.</div>
         ) : isTestMode() && <div className="testbar">Testmodus: Zahlungen werden nur simuliert, es fließt kein Geld.</div>}
-        {!isDemo() && !isTestMode() && noRealMoney() && <div className="testbar">Der Online-Verkauf startet in Kürze.</div>}
         <AppBar />
         <header className="top">
           <div className="wrap">
