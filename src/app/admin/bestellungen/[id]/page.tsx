@@ -4,6 +4,7 @@ import { ChevronLeft, ExternalLink, Mail, Phone, Printer } from "lucide-react";
 import { can, canArea, requirePerm } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
 import { dateLong, dateTime, eur, time } from "@/lib/format";
+import { refundsViaStripe } from "@/lib/orders";
 import { LOG_LABEL } from "@/lib/adminlog";
 import { CopyText } from "@/components/admin/CopyText";
 import { cancelOrder, cancelTicket, markPaid, recordRefund, renameTicket, resendOrder, restoreTicket, saveOrderNote, undoCheckIn } from "../actions";
@@ -11,8 +12,8 @@ import "../../detail.css";
 
 const ORDER_STATUS: Record<string, [string, string]> = { paid: ["bezahlt", "ok"], pending: ["offen", "warn"], cancelled: ["abgebrochen", ""], expired: ["abgelaufen", ""], refunded: ["storniert", "bad"] };
 const OK: Record<string, string> = {
-  notiz: "Notiz gespeichert.", gesendet: "Bestätigung mit Tickets wurde gesendet.", storniert: "Bestellung storniert. Bitte das Geld beim Zahlungsanbieter erstatten.",
-  erstattet: "Erstattung vermerkt.", bezahlt: "Als bezahlt verbucht, Tickets sind ausgestellt.", ticket: "Ticket aktualisiert.",
+  notiz: "Notiz gespeichert.", gesendet: "Bestätigung mit Tickets wurde gesendet.", storniert: "Bestellung storniert. Bitte das Geld selbst zurückzahlen.",
+  erstattet: "Erstattung vermerkt.", "storniert-stripe": "Bestellung storniert, das Geld geht über Stripe zurück.", "erstattet-stripe": "Erstattung über Stripe ausgelöst.", bezahlt: "Als bezahlt verbucht, Tickets sind ausgestellt.", ticket: "Ticket aktualisiert.",
 };
 
 type Ticket = {
@@ -52,6 +53,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
   const name = [c.first_name, c.last_name].filter(Boolean).join(" ") || c.email;
   const tickets = [...o.tickets].sort((a, b) => a.ticket_no.localeCompare(b.ticket_no));
   const paid = o.total_cents; // tatsächlich bezahlt (ohne Gutscheinanteil)
+  const auto = refundsViaStripe(o); // Geld geht beim Erstatten automatisch zurück
   const refundable = paid - o.refunded_cents;
   const validCount = tickets.filter((t) => t.status === "valid").length;
   const inCount = tickets.filter((t) => t.checked_in_at && t.status === "valid").length;
@@ -241,13 +243,13 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
               )}
               {o.status !== "pending" && refundable > 0 && ["paid", "refunded"].includes(o.status) && (
                 <details>
-                  <summary>Erstattung vermerken</summary>
+                  <summary>{auto ? "Geld erstatten" : "Erstattung vermerken"}</summary>
                   <form action={recordRefund}>
                     <input type="hidden" name="id" value={o.id} />
                     <label className="field"><span>Betrag in € (max. {eur(refundable)})</span><input name="amount" inputMode="decimal" placeholder="0,00" required /></label>
                     <label className="field"><span>Grund</span><input name="reason" placeholder="z. B. Kulanz, Teilstorno" /></label>
-                    <button className="btn sm">Vermerken</button>
-                    <span className="hint">Tickets bleiben gültig. Das Geld selbst bitte beim Zahlungsanbieter zurückzahlen.</span>
+                    <button className="btn sm">{auto ? "Jetzt erstatten" : "Vermerken"}</button>
+                    <span className="hint">{auto ? "Tickets bleiben gültig. Stripe zahlt den Betrag auf das ursprüngliche Zahlungsmittel zurück." : "Tickets bleiben gültig. Das Geld selbst bitte vor Ort oder per Überweisung zurückzahlen."}</span>
                   </form>
                 </details>
               )}
@@ -260,7 +262,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
                     <label className="field"><span>Grund</span><input name="reason" placeholder="z. B. Kunde krank" /></label>
                     <label className="field"><span>Zur Sicherheit STORNO eintippen</span><input name="confirm" autoComplete="off" required /></label>
                     <button className="btn sm danger">Alle Tickets ungültig machen</button>
-                    <span className="hint">Eingelöste Gutscheine werden wieder gutgeschrieben.</span>
+                    <span className="hint">{auto && "Der Betrag geht über Stripe automatisch zurück. "}Eingelöste Gutscheine werden wieder gutgeschrieben.</span>
                   </form>
                 </details>
               )}
