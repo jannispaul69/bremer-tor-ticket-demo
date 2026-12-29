@@ -1,6 +1,6 @@
 # Bremer Tor Tickets
 
-Ein gemeinsamer Ticketshop für alle Häuser: **Bremer Tor Event, Bremer Tor, Hudson Eventloft, Waldbühne Bremen**.
+Ein gemeinsamer Ticketshop für alle Häuser: **Bremer Tor bei Schierenbeck, Bremer Tor Event, Hudson Eventloft, Waldbühne Bremen**.
 Ersetzt Hansa-Ticket. Jede Veranstaltung und jede Bestellung gehört zu genau einem Bereich; in der Verwaltung lässt sich
 alles **Gesamt** oder **je Bereich** auswerten, ohne dass Zahlen vermischt werden.
 
@@ -91,7 +91,7 @@ Checks: `npm run lint` (TypeScript), `npm test`, `npm run build`. Die SQL-Funkti
 - Newsletter: eine Anmeldung für „Bremer Tor Tickets“ mit Auswahl der Häuser (leer = alle). Aussendung je Haus geht an alle, die das Haus oder alle Häuser gewählt haben. Double-Opt-in Pflicht, Häkchen beim Kauf meldet für das Haus der Bestellung an.
 - Erinnerungsmail standardmäßig 24 Std. vor Beginn (je Veranstaltung einstellbar, 0 = aus), Versand täglich 9 Uhr.
 - Ticket-Präfixe: BTE, BT, HE, WB (Waldbühne), SB, B3. Farben wie in der Demo.
-- Startseite = zentrale Anlaufstelle: Häuser (Bremer Tor Event, Bremer Tor, Hudson Eventloft, Waldbühne Bremen) mit Link zur eigenen Website und Seite je Haus unter `/haus/<slug>`. Diese Adresse kommt als Ticket-Link auf die Websites der Häuser. Seebühne und Brinkumer 3Days gehören nicht dazu (Entscheidung 02.12.2026).
+- Startseite = zentrale Anlaufstelle: Häuser (Bremer Tor bei Schierenbeck, Bremer Tor Event, Hudson Eventloft, Waldbühne Bremen) mit Link zur eigenen Website und Seite je Haus unter `/haus/<slug>`. Diese Adresse kommt als Ticket-Link auf die Websites der Häuser. Seebühne und Brinkumer 3Days gehören nicht dazu (Entscheidung 02.12.2026).
 
 ## Offene Punkte (Platzhalter im Code)
 

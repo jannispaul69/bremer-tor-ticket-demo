@@ -125,3 +125,10 @@ update public.areas set legal_entity = 'Bremer Tor Hudson UG (haftungsbeschränk
 update public.areas set address = 'Parkallee, 28209 Bremen (im Bürgerpark)', phone = '0421 217415',
   arrival = E'Die Waldbühne liegt mitten im Bürgerpark, der Park ist autofrei. Das letzte Stück geht zu Fuß durch den Park (etwa 10 bis 15 Minuten).\nMit Bus und Bahn bis zum Parkrand an der Parkallee.\nParken in den Straßen rund um den Bürgerpark.'
   where slug = 'waldbuehne-bremen';
+
+-- Stand 29.12.2026 wie in Migration 20261229000100 (die läuft vor diesen Beispieldaten)
+update public.areas set name = 'Bremer Tor bei Schierenbeck', logo_url = '/logos/bremer-tor.webp', sort = 1 where slug = 'bremer-tor';
+update public.areas set tagline = 'Partys, Festivals & Catering', city = 'Bremen und umzu', address = 'Luxemburger Weg 2a, 28816 Stuhr', sort = 2,
+  spaces = null, mevnt_location = null, mevnt_city = null,
+  arrival = 'Unsere Veranstaltungen finden an wechselnden Orten statt. Adresse und Anfahrt stehen beim jeweiligen Termin.'
+  where slug = 'bremer-tor-event';

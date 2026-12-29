@@ -16,4 +16,4 @@ export const VOUCHER_DELIVERY = {
   post: { name: "Per Post", note: "Gedruckte Karte im Umschlag, 2 bis 4 Werktage" },
 } as const;
 
-export const HOUSE_NAMES = ["Bremer Tor Event", "Bremer Tor", "Hudson Eventloft", "Waldbühne Bremen"];
+export const HOUSE_NAMES = ["Bremer Tor bei Schierenbeck", "Bremer Tor Event", "Hudson Eventloft", "Waldbühne Bremen"];

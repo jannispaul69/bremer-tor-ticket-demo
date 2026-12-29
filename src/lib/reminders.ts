@@ -18,13 +18,13 @@ type R = {
   areas: { name: string; accent: string; legal_entity: string | null; address: string | null; arrival: string | null; contact_email: string | null; phone: string | null };
   tickets: { ticket_no: string; holder_name: string; status: string; event_id: string; ticket_categories: { name: string } }[];
 };
-type E = { id: string; slug: string; title: string; subtitle: string | null; description: string | null; starts_at: string; ends_at: string | null; doors_at: string | null; venue: string | null; city: string | null; status: string; min_age: number | null; areas: { name: string; legal_entity: string | null; address: string | null } };
+type E = { id: string; slug: string; title: string; subtitle: string | null; description: string | null; starts_at: string; ends_at: string | null; doors_at: string | null; venue: string | null; city: string | null; address?: string | null; status: string; min_age: number | null; areas: { name: string; legal_entity: string | null; address: string | null } };
 
 export async function reminderMail(orderId: string, eventId: string) {
   const db = adminDb();
   const [{ data: o }, { data: e }] = await Promise.all([
     db.from("orders").select("id, order_no, access_token, area_id, customers(email, first_name), areas(name, accent, legal_entity, address, arrival, contact_email, phone), tickets(ticket_no, holder_name, status, event_id, ticket_categories(name))").eq("id", orderId).single(),
-    db.from("events").select("id, slug, title, subtitle, description, starts_at, ends_at, doors_at, venue, city, status, min_age, areas(name, legal_entity, address)").eq("id", eventId).single(),
+    db.from("events").select("id, slug, title, subtitle, description, starts_at, ends_at, doors_at, venue, city, address, status, min_age, areas(name, legal_entity, address)").eq("id", eventId).single(),
   ]);
   if (!o || !e) return null;
   const r = o as unknown as R, ev = e as unknown as E;
@@ -41,7 +41,7 @@ export async function reminderMail(orderId: string, eventId: string) {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:14px 0;background:#f7f7f8;border-radius:10px">
       <tr><td style="padding:12px 14px;font-size:14px;line-height:1.7">
         <b>Wann:</b> ${esc(when)}${ev.doors_at ? ` · Einlass ${time(ev.doors_at)} Uhr` : ""}<br>
-        <b>Wo:</b> ${esc(placeText(ev.venue, r.areas.address, ev.city))}<br>
+        <b>Wo:</b> ${esc(placeText(ev.venue, ev.address || r.areas.address, ev.city))}<br>
         <b>Deine Tickets:</b> ${tickets.length} (${tickets.map((t) => `${esc(t.holder_name)}, ${esc(t.ticket_categories.name)}`).join("; ")})
         ${ev.min_age ? `<br><b>Mindestalter:</b> ${ev.min_age} Jahre, bitte Ausweis mitbringen` : ""}
       </td></tr></table>

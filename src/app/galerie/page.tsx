@@ -8,7 +8,7 @@ import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Fotos", description: "Bildergalerien unserer Veranstaltungen: Bremer Tor, Bremer Tor Event, Hudson Eventloft und Waldbühne Bremen." };
+export const metadata: Metadata = { title: "Fotos", description: "Bildergalerien unserer Veranstaltungen: Bremer Tor bei Schierenbeck, Bremer Tor Event, Hudson Eventloft und Waldbühne Bremen." };
 
 export default async function Galleries({ searchParams }: { searchParams: Promise<{ haus?: string }> }) {
   const { haus } = await searchParams;

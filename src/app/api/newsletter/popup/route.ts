@@ -1,6 +1,5 @@
 import { adminDb } from "@/lib/supabase/admin";
 import { BTT_ACCENT } from "@/lib/mailBrand";
-import { BREMER_TOR_LOGO } from "@/lib/areaLogos";
 
 /**
  * Newsletter-Popup zum Einbinden auf den Websites der Häuser (Wix: Einstellungen > Benutzerdefinierter Code):
@@ -19,7 +18,7 @@ export async function GET(req: Request) {
   let cfg = { haus: "alle", name: "Bremer Tor Tickets", accent: BTT_ACCENT, logo: "" as string, drink: true };
   if (haus !== "alle") {
     const { data } = await adminDb().from("areas").select("slug, name, accent, logo_url, nl_drink").eq("slug", haus).eq("active", true).maybeSingle();
-    if (data) cfg = { haus: data.slug, name: data.name, accent: data.accent || BTT_ACCENT, logo: data.logo_url === BREMER_TOR_LOGO ? data.logo_url : absUrl(data.logo_url?.replace(/^(\/logos\/[a-z0-9-]+)\.webp$/, "$1.png")), drink: data.nl_drink !== false };
+    if (data) cfg = { haus: data.slug, name: data.name, accent: data.accent || BTT_ACCENT, logo: absUrl(data.logo_url?.replace(/^(\/logos\/[a-z0-9-]+)\.webp$/, "$1.png")), drink: data.nl_drink !== false };
   }
   const conf = JSON.stringify({ ...cfg, api: `${origin}/api/newsletter/anmelden`, privacy: `${origin}/datenschutz`, delay, test }).replace(/</g, "\\u003c");
   const js = `(function(){"use strict";

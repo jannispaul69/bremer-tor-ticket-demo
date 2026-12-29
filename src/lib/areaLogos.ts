@@ -1,14 +1,13 @@
 /**
  * Logos der Häuser (von Jannis, 08.12.2026). Dateien in public/logos/<slug>.webp|.png (weiß/rot, für dunklen Grund)
  * und <slug>-dunkel.png (Weiß durch Anthrazit ersetzt, für Druck auf hellem Papier).
- * Bremer Tor hat noch kein eigenes Logo geliefert und nutzt weiter das Logo von bremer-tor.de.
+ * Slug und Name: „bremer-tor“ ist das Haus in Delmenhorst (Bremer Tor bei Schierenbeck), „bremer-tor-event“ sind die
+ * Veranstaltungen an wechselnden Orten (Festival, Bassum …). Umbenannt am 29.12.2026, die Slugs blieben gleich.
  */
-export const BREMER_TOR_LOGO = "https://static.wixstatic.com/media/414c6d_d6333cf8d7f54ff68405f35c9ebe5b3f~mv2.png/v1/crop/x_3,y_0,w_400,h_163/fill/w_380,h_154,al_c,q_85/Logo_BTE_Schierenbeck.png";
-
 /** Alle Häuser für Gutscheine („gilt in allen Häusern“), in der Reihenfolge der Startseite. */
 export const HOUSE_LOGOS: { slug: string; name: string; src: string }[] = [
+  { slug: "bremer-tor", name: "Bremer Tor bei Schierenbeck", src: "/logos/bremer-tor.webp" },
   { slug: "bremer-tor-event", name: "Bremer Tor Event", src: "/logos/bremer-tor-event.webp" },
-  { slug: "bremer-tor", name: "Bremer Tor", src: BREMER_TOR_LOGO },
   { slug: "hudson-eventloft", name: "Hudson Eventloft", src: "/logos/hudson-eventloft.webp" },
   { slug: "waldbuehne-bremen", name: "Waldbühne Bremen", src: "/logos/waldbuehne-bremen.webp" },
 ];
