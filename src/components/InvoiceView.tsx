@@ -10,10 +10,10 @@ export function InvoiceView({ inv }: { inv: InvoiceRow }) {
   const s = data.seller, credit = inv.kind === "credit";
   return (
     <article className="inv">
-      <header>
+      <div className="inv-head">
         <div><b className="inv-seller">{s.name}</b><br />{s.street}<br />{s.zip} {s.city}</div>
         <div className="inv-contact">{s.phone && <>Telefon {s.phone}<br /></>}{s.email}</div>
-      </header>
+      </div>
       <section className="inv-top">
         <address>
           {data.buyer.name}<br />
@@ -50,9 +50,9 @@ export function InvoiceView({ inv }: { inv: InvoiceRow }) {
       </table>
       {!credit && data.voucher_cents > 0 && <p>Davon mit Wertgutschein bezahlt: {eur(data.voucher_cents)}</p>}
       <p>{data.replaced ? "Diese Rechnung wird durch eine neue ersetzt. Es wird nichts erstattet." : credit ? "Der Betrag wird auf dem ursprünglichen Zahlungsweg erstattet." : `Der Betrag ist bereits bezahlt${data.payment_method ? ` (${data.payment_method})` : ""}. Bitte nicht überweisen.`}</p>
-      <footer>
+      <div className="inv-foot">
         {[s.name, [s.register_court, s.register_no].filter(Boolean).join(" "), s.managing_director && `Geschäftsführer: ${s.managing_director}`, s.vat_id && `USt-IdNr. ${s.vat_id}`, s.tax_number && `Steuernummer ${s.tax_number}`].filter(Boolean).join(" · ")}
-      </footer>
+      </div>
     </article>
   );
 }
