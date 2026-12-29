@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Gutscheine" };
 const STEPS = [
   { Icon: Gift, t: "Design und Betrag wählen", d: "Sechs Designs von Klassisch bis Geburtstag, ab 5 €." },
   { Icon: Mail, t: "Digital, gedruckt oder per Post", d: "Sofort per E-Mail, als Druckvorlage zum Selbstdrucken oder als Karte im Umschlag." },
-  { Icon: Building2, t: "Gilt in allen Häusern", d: "Bremer Tor, Bremer Tor Event, Hudson Eventloft und Waldbühne Bremen." },
+  { Icon: Building2, t: "Gilt in allen Häusern", d: "Bremer Tor bei Schierenbeck, Bremer Tor Event, Hudson Eventloft und Waldbühne Bremen." },
   { Icon: Split, t: "In Teilen einlösen", d: "Beim Ticketkauf den Code eingeben. Ein Restbetrag bleibt für das nächste Mal." },
   { Icon: CalendarClock, t: "3 Jahre gültig", d: "Bis zum Ende des dritten Jahres nach dem Kauf." },
 ];

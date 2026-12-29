@@ -12,7 +12,7 @@ export default function Page() {
 
       <h2>Betreiber von Bremer Tor Tickets</h2>
       <p><strong>Bremer Tor Gefken GmbH</strong><br />Luxemburger Weg 2a<br />28816 Stuhr</p>
-      <p>Betriebsstätte: Bremer Tor Event bei Schierenbeck, Bremer Straße 327, 27751 Delmenhorst</p>
+      <p>Betriebsstätte: Bremer Tor bei Schierenbeck, Bremer Straße 327, 27751 Delmenhorst</p>
       <p>Telefon: 0421 806780<br />Fax: 0421 8064830<br />E-Mail: <a href="mailto:info@bremer-tor.de">info@bremer-tor.de</a></p>
       <p>Vertreten durch den Geschäftsführer Jörn Gefken</p>
       <p>Registergericht: Amtsgericht Walsrode, HRB 204984<br />Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: DE297023802</p>
@@ -21,7 +21,7 @@ export default function Page() {
       <h2>Veranstalter im Shop</h2>
       <p>Tickets und Leistungen werden im Namen und auf Rechnung des jeweiligen Veranstalters verkauft. Der Veranstalter steht auf jeder Veranstaltungsseite und auf dem Beleg.</p>
       <div className="box stack" style={{ gap: 10 }}>
-        <p><strong>Bremer Tor und Bremer Tor Event</strong><br />Bremer Tor Gefken GmbH, Anschrift wie oben</p>
+        <p><strong>Bremer Tor bei Schierenbeck und Bremer Tor Event</strong><br />Bremer Tor Gefken GmbH, Anschrift wie oben</p>
         <p><strong>Hudson Eventloft</strong><br />Bremer Tor Hudson UG (haftungsbeschränkt)<br />Luxemburger Weg 2a, 28816 Stuhr<br />Location: Konsul-Smidt-Straße 8D, 28217 Bremen<br />Geschäftsführer: Jörn Gefken<br />Amtsgericht Walsrode, HRB 213876<br />E-Mail: <a href="mailto:info@hudson-bremen.de">info@hudson-bremen.de</a>, Telefon: 0421 8067871</p>
         <p><strong>Waldbühne Bremen</strong><br />Parkallee, 28209 Bremen (im Bürgerpark)<br />Telefon: 0421 217415</p>
       </div>

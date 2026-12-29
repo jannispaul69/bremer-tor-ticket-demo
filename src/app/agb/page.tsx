@@ -21,7 +21,7 @@ export default function Page() {
       <p>Diese Bedingungen gelten für alle Bestellungen über den Ticketshop „Bremer Tor Tickets“ (online, an der Abendkasse und über Tisch-QR-Codes). Betreiber des Shops ist die Bremer Tor Gefken GmbH, Luxemburger Weg 2a, 28816 Stuhr (siehe <Link href="/impressum">Impressum</Link>). Abweichende Bedingungen der Kundin oder des Kunden gelten nicht.</p>
 
       <h2 id="vertrag">2. Vertragspartner</h2>
-      <p>Vertragspartner ist der Veranstalter, der auf der Veranstaltungsseite und auf dem Beleg genannt ist (zum Beispiel die Bremer Tor Gefken GmbH für Bremer Tor und Bremer Tor Event oder die Bremer Tor Hudson UG (haftungsbeschränkt) für das Hudson Eventloft). Enthält ein Warenkorb Artikel mehrerer Häuser, kommt mit jedem Veranstalter ein eigener Vertrag zustande; bezahlt wird gemeinsam in einem Schritt. Gutscheine verkauft das Haus, das auf dem Beleg steht.</p>
+      <p>Vertragspartner ist der Veranstalter, der auf der Veranstaltungsseite und auf dem Beleg genannt ist (zum Beispiel die Bremer Tor Gefken GmbH für Bremer Tor bei Schierenbeck und Bremer Tor Event oder die Bremer Tor Hudson UG (haftungsbeschränkt) für das Hudson Eventloft). Enthält ein Warenkorb Artikel mehrerer Häuser, kommt mit jedem Veranstalter ein eigener Vertrag zustande; bezahlt wird gemeinsam in einem Schritt. Gutscheine verkauft das Haus, das auf dem Beleg steht.</p>
 
       <h2 id="bestellung">3. Bestellung und Vertragsschluss</h2>
       <p>Die Darstellung der Veranstaltungen ist noch kein verbindliches Angebot. Mit dem Klick auf „Zahlungspflichtig bestellen“ gibst du ein verbindliches Angebot ab. Der Vertrag kommt zustande, wenn die Zahlung bestätigt ist und wir dir die Bestellbestätigung anzeigen oder per E-Mail senden. Bis zur Zahlung sind die Plätze 20 Minuten für dich reserviert. Danach werden sie wieder frei.</p>
@@ -54,7 +54,7 @@ export default function Page() {
 
       <h2 id="gutscheine">9. Gutscheine</h2>
       <ul>
-        <li>Wertgutscheine gelten in allen Häusern von Bremer Tor Tickets: Bremer Tor, Bremer Tor Event, Hudson Eventloft und Waldbühne Bremen.</li>
+        <li>Wertgutscheine gelten in allen Häusern von Bremer Tor Tickets: Bremer Tor bei Schierenbeck, Bremer Tor Event, Hudson Eventloft und Waldbühne Bremen.</li>
         <li>Sie können online beim Ticketkauf und, wo angeboten, vor Ort eingelöst werden, auch in Teilbeträgen. Das Restguthaben bleibt erhalten.</li>
         <li>Gutscheine sind drei Jahre gültig, gerechnet ab dem Ende des Jahres, in dem sie gekauft wurden. Eine Barauszahlung ist ausgeschlossen. Gutscheine können nicht zum Kauf weiterer Gutscheine verwendet werden.</li>
         <li>Gutscheine gibt es per E-Mail, zum Selbstdrucken oder als gedruckte Karte per Post. Der Gutschein gilt für alle, die den Code vorlegen. Für verlorene oder weitergegebene Codes haften wir nicht; eine Sperrung ist nach Nachweis des Kaufs möglich, solange der Code noch nicht eingelöst ist.</li>

@@ -3,12 +3,12 @@ import { adminDb } from "./supabase/admin";
 import { siteUrl } from "./mode";
 import type { CalEvent } from "./calendar";
 
-const COLS = "id, slug, title, subtitle, description, starts_at, ends_at, doors_at, venue, city, status, areas(name, legal_entity, address)";
-type Row = { id: string; slug: string; title: string; subtitle: string | null; description: string | null; starts_at: string; ends_at: string | null; doors_at: string | null; venue: string | null; city: string | null; status: string; areas: { name: string; legal_entity: string | null; address: string | null } };
+const COLS = "id, slug, title, subtitle, description, starts_at, ends_at, doors_at, venue, city, address, status, areas(name, legal_entity, address)";
+type Row = { id: string; slug: string; title: string; subtitle: string | null; description: string | null; starts_at: string; ends_at: string | null; doors_at: string | null; venue: string | null; city: string | null; address?: string | null; status: string; areas: { name: string; legal_entity: string | null; address: string | null } };
 
 export const toCal = (r: Row): CalEvent => ({
   uid: `${r.id}@bremer-tor-tickets`, title: r.title, starts_at: r.starts_at, ends_at: r.ends_at, doors_at: r.doors_at,
-  venue: r.venue, city: r.city, address: r.areas?.address, url: `${siteUrl()}/veranstaltung/${r.slug}`,
+  venue: r.venue, city: r.city, address: r.address || r.areas?.address, url: `${siteUrl()}/veranstaltung/${r.slug}`,
   description: r.subtitle ?? r.description, organizer: r.areas?.legal_entity ?? r.areas?.name, cancelled: r.status === "cancelled",
 });
 

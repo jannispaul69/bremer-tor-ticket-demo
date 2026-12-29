@@ -55,7 +55,7 @@ export const googleReady = () => !!googleAccount();
 export type WalletTicket = {
   ticket_no: string; holder_name: string; status: string; category: string; price_cents: number; addon_names: string[];
   order_id: string; order_no: string; access_token: string;
-  event: { id: string; title: string; slug: string; starts_at: string; doors_at: string | null; ends_at: string | null; venue: string | null; city: string | null; ticket_design?: string | null };
+  event: { id: string; title: string; slug: string; starts_at: string; doors_at: string | null; ends_at: string | null; venue: string | null; city: string | null; address?: string | null; ticket_design?: string | null };
   area: { name: string; accent: string; logo_url: string | null; legal_entity: string | null; address: string | null; contact_email: string | null };
 };
 
@@ -63,7 +63,7 @@ export type WalletTicket = {
 export async function loadWalletTicket(ticketNo: string, orderId: string | null, token: string | null): Promise<WalletTicket | null> {
   if (!orderId || !token || !/^[0-9a-f-]{36}$/.test(orderId) || !/^[A-Z0-9-]{4,40}$/.test(ticketNo)) return null;
   const { data } = await adminDb().from("tickets")
-    .select("ticket_no, holder_name, status, price_cents, addon_names, events(id, title, slug, starts_at, doors_at, ends_at, venue, city, ticket_design), ticket_categories(name), orders!inner(id, order_no, access_token, status, areas(name, accent, logo_url, legal_entity, address, contact_email))")
+    .select("ticket_no, holder_name, status, price_cents, addon_names, events(id, title, slug, starts_at, doors_at, ends_at, venue, city, address, ticket_design), ticket_categories(name), orders!inner(id, order_no, access_token, status, areas(name, accent, logo_url, legal_entity, address, contact_email))")
     .eq("ticket_no", ticketNo).eq("orders.id", orderId).maybeSingle();
   const r = data as unknown as {
     ticket_no: string; holder_name: string; status: string; price_cents: number; addon_names: string[] | null;
@@ -81,7 +81,7 @@ export async function loadWalletTicket(ticketNo: string, orderId: string | null,
 const berlin = (iso: string, o: Intl.DateTimeFormatOptions) => new Date(iso).toLocaleString("de-DE", { timeZone: "Europe/Berlin", ...o });
 export const passDate = (iso: string) => berlin(iso, { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
 export const passTime = (iso: string) => berlin(iso, { hour: "2-digit", minute: "2-digit" });
-const place = (t: WalletTicket) => placeText(t.event.venue, t.area.address, t.event.city);
+const place = (t: WalletTicket) => placeText(t.event.venue, t.event.address || t.area.address, t.event.city);
 const ticketUrl = (t: WalletTicket) => `${siteUrl()}/bestellung/${t.order_id}?t=${t.access_token}`;
 
 // ---------------------------------------------------------------- Apple Wallet

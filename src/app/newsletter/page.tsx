@@ -9,7 +9,7 @@ import { SetupNotice } from "@/components/Setup";
 import "@/app/engage.css";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Newsletter", description: "Neue Veranstaltungen von Bremer Tor, Bremer Tor Event, Hudson Eventloft und Waldbühne Bremen zuerst erfahren." };
+export const metadata: Metadata = { title: "Newsletter", description: "Neue Veranstaltungen von Bremer Tor bei Schierenbeck, Bremer Tor Event, Hudson Eventloft und Waldbühne Bremen zuerst erfahren." };
 
 export default async function NewsletterPage({ searchParams }: { searchParams: Promise<{ ok?: string; nl?: string }> }) {
   if (!isConfigured()) return <SetupNotice />;
