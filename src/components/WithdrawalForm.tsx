@@ -19,7 +19,7 @@ export function WithdrawalForm({ initialContract = "" }: { initialContract?: str
       <p>Du hast erklärt: „Hiermit widerrufe ich den unten genannten Vertrag.“</p>
       {summary}
       <div className="sumline"><span>Eingegangen</span><b>{res.at}</b></div>
-      <p className="muted">{res.mailed ? "Die Eingangsbestätigung ist auch per E-Mail unterwegs." : "Die Bestätigung per E-Mail konnte gerade nicht verschickt werden. Bitte speichere oder drucke diese Seite, wir melden uns bei dir."} Bestätigt ist damit der Eingang. Wir prüfen den Widerruf und melden uns.</p>
+      <p className="muted">{res.mailed ? "Die Eingangsbestätigung ist auch per E-Mail unterwegs." : "Die Bestätigung per E-Mail konnte gerade nicht verschickt werden. Bitte speichere oder drucke diese Seite."} Bestätigt ist damit der Eingang. Wir prüfen den Widerruf und melden uns.</p>
       <PrintButton />
     </div>
   );

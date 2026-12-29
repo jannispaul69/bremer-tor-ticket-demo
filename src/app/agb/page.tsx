@@ -26,7 +26,7 @@ export default function Page() {
       <p>Bezahlt wird in einem Schritt an die Bremer Tor Gefken GmbH. Sie nimmt die Zahlung auch für die anderen Veranstalter entgegen. Mit der Zahlung an sie ist deine Zahlungspflicht gegenüber dem jeweiligen Veranstalter erfüllt.</p>
 
       <h2 id="bestellung">3. Bestellung und Vertragsschluss</h2>
-      <p>Die Darstellung der Veranstaltungen ist noch kein verbindliches Angebot. Im Warenkorb kannst du Artikel, Anzahl und deine Angaben prüfen und ändern, bevor du bestellst. Mit dem Klick auf „Zahlungspflichtig bestellen“ gibst du ein verbindliches Angebot ab. Der Vertrag kommt zustande, wenn die Zahlung bestätigt ist und wir dir die Bestellbestätigung anzeigen oder per E-Mail senden. Bis zur Zahlung sind die Plätze 20 Minuten für dich reserviert. Danach werden sie wieder frei.</p>
+      <p>Die Darstellung der Veranstaltungen ist noch kein verbindliches Angebot. Im Warenkorb kannst du Artikel, Anzahl und deine Angaben prüfen und ändern, bevor du bestellst. Mit dem Klick auf „Zahlungspflichtig bestellen“ gibst du ein verbindliches Angebot ab. Der Vertrag kommt zustande, wenn die Zahlung bestätigt ist und wir dir die Bestellbestätigung anzeigen oder per E-Mail senden. Bis zur Zahlung sind die Plätze für kurze Zeit für dich reserviert (mindestens 20 Minuten). Danach werden sie wieder frei.</p>
       <p>Pro Bestellung und Veranstaltung kann die Anzahl der Tickets begrenzt sein. Bestellungen, die offensichtlich dem gewerblichen Weiterverkauf dienen, dürfen wir ablehnen.</p>
       <p>Vertragssprache ist Deutsch. Wir speichern deine Bestellung; du findest sie über den Link in der Bestellbestätigung und in „Mein Konto“. Diese Bedingungen kannst du auf dieser Seite jederzeit ansehen, ausdrucken und speichern.</p>
 

@@ -113,7 +113,7 @@ export async function creditInvoice(orderId: string, amount: number | "rest", re
   const amt = amount === "rest" ? open : Math.min(amount, open);
   if (amt <= 0) return false;
   const c = computeCredit(inv.data.rates, credits.flatMap((x) => x.data.rates as RateSum[]), amt);
-  const data: InvoiceData = { ...inv.data, ...c, voucher_cents: 0, ref_no: inv.invoice_no, ref_date: inv.issued_on, reason };
+  const data: InvoiceData = { ...inv.data, ...c, voucher_cents: 0, ref_no: inv.invoice_no, ref_date: inv.issued_on, reason, replaced: replace };
   const { error } = await adminDb().rpc("issue_credit", {
     p_invoice_id: inv.id, p_expected: open, p_gross: c.gross, p_net: c.net, p_tax: c.tax, p_data: data, p_replace: replace,
   });

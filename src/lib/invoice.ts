@@ -16,7 +16,7 @@ export type InvoiceData = InvoiceTotals & {
   seller: Seller; buyer: Party & { email: string | null; company: boolean };
   area: string; order_no: string; paid_on: string; service_dates: string[]; payment_method: string | null; voucher_cents: number;
   /** nur Stornorechnung */
-  ref_no?: string; ref_date?: string; reason?: string;
+  ref_no?: string; ref_date?: string; reason?: string; replaced?: boolean;
 };
 
 /** Betrag centgenau nach Gewichten verteilen (größter Rest zuerst). */

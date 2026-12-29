@@ -4,6 +4,8 @@ import { PrintButton } from "@/components/PrintButton";
 import { legalEntities, sampleInvoice } from "@/lib/invoices";
 import { requirePerm } from "@/lib/staff";
 
+export const metadata = { title: "Musterrechnung", robots: { index: false } };
+
 export default async function Muster({ searchParams }: { searchParams: Promise<{ firma?: string }> }) {
   await requirePerm("team");
   const { firma } = await searchParams;

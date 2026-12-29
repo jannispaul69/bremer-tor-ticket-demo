@@ -49,7 +49,7 @@ export function InvoiceView({ inv }: { inv: InvoiceRow }) {
         </tbody>
       </table>
       {!credit && data.voucher_cents > 0 && <p>Davon mit Wertgutschein bezahlt: {eur(data.voucher_cents)}</p>}
-      <p>{credit ? "Der Betrag wird auf dem ursprünglichen Zahlungsweg erstattet." : `Der Betrag ist bereits bezahlt${data.payment_method ? ` (${data.payment_method})` : ""}. Bitte nicht überweisen.`}</p>
+      <p>{data.replaced ? "Diese Rechnung wird durch eine neue ersetzt. Es wird nichts erstattet." : credit ? "Der Betrag wird auf dem ursprünglichen Zahlungsweg erstattet." : `Der Betrag ist bereits bezahlt${data.payment_method ? ` (${data.payment_method})` : ""}. Bitte nicht überweisen.`}</p>
       <footer>
         {[s.name, [s.register_court, s.register_no].filter(Boolean).join(" "), s.managing_director && `Geschäftsführer: ${s.managing_director}`, s.vat_id && `USt-IdNr. ${s.vat_id}`, s.tax_number && `Steuernummer ${s.tax_number}`].filter(Boolean).join(" · ")}
       </footer>

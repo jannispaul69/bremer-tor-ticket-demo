@@ -91,7 +91,7 @@ export default async function Rechnungen({ searchParams }: { searchParams: Promi
         {entities.map((e) => (
           <form action={saveEntity} className="card pad stack" key={e.id}>
             <input type="hidden" name="id" value={e.id} />
-            <div className="row between"><h3>{e.name}</h3><span className="row"><span className="dim mono">{e.invoice_prefix}-{new Date().getFullYear()}-00001</span><Link className="btn sm" href={`/admin/rechnungen/muster?firma=${e.id}`} target="_blank">Muster ansehen</Link></span></div>
+            <div className="row between"><h3>{e.name}</h3><span className="row"><span className="dim mono">{e.invoice_prefix}-{new Date().getFullYear()}-00001</span><Link className="btn sm" href={`/rechnung/muster?firma=${e.id}`} target="_blank">Muster ansehen</Link></span></div>
             <div className="grid3">
               <label className="field"><span>Straße *</span><input name="street" required defaultValue={e.street} /></label>
               <label className="field"><span>PLZ *</span><input name="zip" required defaultValue={e.zip} /></label>
