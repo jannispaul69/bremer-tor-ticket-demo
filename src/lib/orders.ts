@@ -1,5 +1,8 @@
 import "server-only";
 import { adminDb } from "./supabase/admin";
+import { paymentProvider, startPayment, type OrderForPayment } from "./payments";
+import { closeSession, getSession, paymentMethodOf, refund, type StripeSession } from "./stripe";
+import { HOLD_MINUTES } from "./stripe-core";
 import { orderConfirmationMail, sendMail } from "./email";
 import { reservationForOrder, reservationMail } from "./tables";
 
@@ -24,6 +27,82 @@ export async function finalizeAndNotify(orderId: string, provider: string, metho
     if (!(data as { already?: boolean })?.already) await sendConfirmation(id);
   }
   return first;
+}
+
+/** Zahlung starten und an allen Bestellungen des Einkaufs vermerken. Die Plätze bleiben so lange reserviert, wie bezahlt werden kann. */
+export async function beginPayment(order: OrderForPayment, orderIds: string[]) {
+  const pay = await startPayment(order);
+  const { error } = await adminDb().from("orders").update({
+    payment_provider: paymentProvider(), payment_ref: pay.ref,
+    ...(pay.ref ? { expires_at: new Date(Date.now() + HOLD_MINUTES * 60_000).toISOString() } : {}),
+  }).in("id", orderIds);
+  if (error) throw error;
+  return pay;
+}
+
+/** Bezahlte Stripe-Sitzung verbuchen. Aufruf vom Webhook und von der Bestätigungsseite; mehrfach unschädlich. */
+export async function settleStripeSession(s: StripeSession) {
+  const orderId = s.metadata?.order_id;
+  if (!orderId || s.payment_status !== "paid") return;
+  const db = adminDb();
+  const { data: o } = await db.from("orders").select("id, area_id, customer_id, status, total_cents").eq("id", orderId).maybeSingle();
+  if (!o) { console.error("[stripe] Zahlung zu unbekannter Bestellung", orderId, s.id); return; }
+  const all = [o as { id: string; status: string; total_cents: number }, ...(await checkoutSiblings(orderId))];
+  const open = all.filter((x) => x.status === "pending" || x.status === "expired");
+  if (!open.length) {
+    // Bereits bezahlt oder erstattet: normale Wiederholung. Abgebrochen: Geld ist da, aber keine Bestellung mehr -> Team muss erstatten.
+    if (o.status === "cancelled") await flagPayment(o, `Zahlung ${s.payment_intent ?? s.id} kam nach dem Abbruch an. Bitte in Stripe erstatten.`);
+    return;
+  }
+  const due = open.reduce((n, x) => n + x.total_cents, 0);
+  if (o.status !== "paid" && s.amount_total !== null && s.amount_total < due) {
+    await flagPayment(o, `Zahlung ${s.payment_intent ?? s.id} über ${s.amount_total} Cent deckt den Betrag von ${due} Cent nicht. Bitte prüfen.`);
+    return;
+  }
+  await finalizeAndNotify(open[0].id, "stripe", await paymentMethodOf(s.payment_intent), s.payment_intent ?? s.id);
+}
+
+async function flagPayment(o: { id: string; area_id?: string; customer_id?: string }, detail: string) {
+  console.error("[stripe]", o.id, detail);
+  const db = adminDb();
+  const { data } = await db.from("admin_log").select("id").eq("order_id", o.id).eq("action", "payment_issue").limit(1);
+  if (data?.length) return; // Stripe wiederholt Meldungen
+  await db.from("admin_log").insert({ area_id: o.area_id ?? null, order_id: o.id, customer_id: o.customer_id ?? null, action: "payment_issue", detail, by_name: "Stripe" });
+}
+
+/** Direkt bei Stripe nachsehen, ob bezahlt wurde (falls der Webhook noch unterwegs ist). */
+export async function syncStripePayment(orderId: string) {
+  const { data: o } = await adminDb().from("orders").select("status, payment_provider, payment_ref").eq("id", orderId).maybeSingle();
+  if (o?.status !== "pending" || o.payment_provider !== "stripe" || !o.payment_ref?.startsWith("cs_")) return false;
+  const s = await getSession(o.payment_ref);
+  if (s.payment_status !== "paid") return false;
+  await settleStripeSession(s);
+  return true;
+}
+
+/**
+ * Offene Zahlung abbrechen: erst die Stripe-Seite schließen, dann Plätze freigeben. So kann niemand für verfallene Plätze bezahlen.
+ * false = es wurde gerade bezahlt, nichts freigegeben.
+ */
+export async function abortPayment(orderId: string) {
+  const { data: o } = await adminDb().from("orders").select("status, payment_provider, payment_ref").eq("id", orderId).maybeSingle();
+  if (o?.status !== "pending") return o?.status !== "paid";
+  if (o.payment_provider === "stripe" && o.payment_ref?.startsWith("cs_") && !(await closeSession(o.payment_ref))) {
+    await syncStripePayment(orderId);
+    return false;
+  }
+  await releaseCheckout(orderId, "cancelled");
+  return true;
+}
+
+export type Refundable = { id: string; order_no: string; payment_provider: string | null; payment_ref: string | null; refunded_cents: number };
+/** Läuft die Erstattung automatisch über Stripe? */
+export const refundsViaStripe = (o: { payment_provider: string | null; payment_ref: string | null }) => o.payment_provider === "stripe" && !!o.payment_ref?.startsWith("pi_");
+/** Geld über Stripe zurückzahlen. Bei anderen Zahlwegen passiert nichts (Rückgabe vor Ort oder per Überweisung). */
+export async function refundPayment(o: Refundable, cents: number) {
+  if (cents <= 0 || !refundsViaStripe(o)) return false;
+  await refund({ id: o.id, order_no: o.order_no, payment_ref: o.payment_ref! }, cents, o.refunded_cents);
+  return true;
 }
 
 /** Offene Bestellungen eines Einkaufs freigeben (Abbruch oder Ablauf der Zahlung). */

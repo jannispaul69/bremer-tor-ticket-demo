@@ -7,7 +7,7 @@
     "build": "node scripts/gen-demo-sql.mjs && next build",
     "start": "next start",
     "lint": "node scripts/gen-demo-sql.mjs && tsc --noEmit",
-    "test": "node --test --experimental-strip-types src/lib/ticketno.test.ts"
+    "test": "node --test --experimental-strip-types src/lib/ticketno.test.ts src/lib/stripe-core.test.ts"
   },
   "engines": {
     "node": ">=20"

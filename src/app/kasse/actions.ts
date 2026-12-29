@@ -6,8 +6,7 @@ import { z } from "zod";
 import { adminDb } from "@/lib/supabase/admin";
 import { can, canArea, requirePerm } from "@/lib/staff";
 import { friendlyError } from "@/lib/errors";
-import { paymentProvider, startPayment } from "@/lib/payments";
-import { sendConfirmation } from "@/lib/orders";
+import { abortPayment, beginPayment, refundPayment, sendConfirmation } from "@/lib/orders";
 import { siteUrl } from "@/lib/mode";
 
 const WALK_IN = "abendkasse@kasse.invalid";
@@ -22,7 +21,7 @@ async function myShift(shiftId: string) {
 
 async function orderInMyArea(orderId: string) {
   const staff = await requirePerm("pos");
-  const { data: o } = await adminDb().from("orders").select("id, area_id, status, shift_id, total_cents, access_token, payment_method, customers(email)").eq("id", orderId).maybeSingle();
+  const { data: o } = await adminDb().from("orders").select("id, order_no, area_id, status, shift_id, total_cents, refunded_cents, payment_provider, payment_ref, access_token, payment_method, customers(email)").eq("id", orderId).maybeSingle();
   if (!o || !o.shift_id || !canArea(staff, o.area_id)) throw new Error("Keine Berechtigung.");
   return { staff, o: o as typeof o & { customers: { email: string } } };
 }
@@ -130,11 +129,10 @@ export async function sell(input: SaleInput): Promise<SaleResult> {
     try {
       const { data: o } = await db.from("orders").select("areas(name), order_items(name, quantity, unit_price_cents)").eq("id", r.order_id).single();
       const oo = o as unknown as { areas: { name: string }; order_items: { name: string; quantity: number; unit_price_cents: number }[] };
-      const pay = await startPayment({
+      const pay = await beginPayment({
         id: r.order_id, order_no: r.order_no, access_token: r.access_token, total_cents: r.total_cents,
         area_name: oo.areas.name, email: email ?? WALK_IN, lines: oo.order_items,
-      });
-      await db.from("orders").update({ payment_provider: paymentProvider() }).eq("id", r.order_id);
+      }, [r.order_id]);
       const url = pay.redirectUrl.startsWith("/") ? siteUrl() + pay.redirectUrl : pay.redirectUrl;
       const qr = await QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
       return { ...base, payUrl: url, payQr: qr };
@@ -170,20 +168,21 @@ export async function saleStatus(orderId: string, eventId: string, checkIn: bool
 /** Offene Zahlung abbrechen (Gast zahlt doch nicht): Kontingent wird sofort wieder frei. */
 export async function cancelPending(orderId: string) {
   const { o } = await orderInMyArea(orderId);
-  if (o.status === "pending") await adminDb().rpc("release_order", { p_order_id: o.id, p_status: "cancelled" });
+  await abortPayment(o.id);
   revalidatePath("/kasse");
 }
 
 export async function cancelPendingForm(f: FormData) { await cancelPending(String(f.get("order_id"))); }
 
-/** Kassenverkauf stornieren: Tickets ungültig, Bargeld/Karte wird vor Ort zurückgegeben. */
+/** Kassenverkauf stornieren: Tickets ungültig. Bargeld/Karte wird vor Ort zurückgegeben, Online-Zahlungen erstattet Stripe. */
 export async function refundSale(f: FormData) {
   const staff = await requirePerm("pos.refund");
   const { o } = await orderInMyArea(String(f.get("order_id")));
   if (o.status !== "paid") return;
   const db = adminDb();
+  const viaStripe = await refundPayment(o, o.total_cents - o.refunded_cents); // online bezahlt: Geld geht automatisch zurück
   await db.rpc("cancel_paid_order", { p_order_id: o.id });
-  await db.from("orders").update({ refunded_at: new Date().toISOString(), refunded_by: staff.userId }).eq("id", o.id);
+  await db.from("orders").update({ refunded_at: new Date().toISOString(), refunded_by: staff.userId, ...(viaStripe ? { refunded_cents: o.total_cents } : {}) }).eq("id", o.id);
   revalidatePath("/kasse");
   revalidatePath("/admin/kasse");
 }

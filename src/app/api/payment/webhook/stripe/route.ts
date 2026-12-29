@@ -1,23 +1,27 @@
 import { NextResponse } from "next/server";
 import { verifyStripeSignature } from "@/lib/payments";
-import { finalizeAndNotify, releaseCheckout } from "@/lib/orders";
+import { releaseCheckout, settleStripeSession } from "@/lib/orders";
+import type { StripeSession } from "@/lib/stripe";
 
 // In Stripe als Webhook-Endpunkt eintragen: https://<domain>/api/payment/webhook/stripe
 // Ereignisse: checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.expired, checkout.session.async_payment_failed
+// Fehler ergeben Status 500: Stripe wiederholt die Meldung dann von selbst.
 export async function POST(req: Request) {
   const payload = await req.text();
   if (!verifyStripeSignature(payload, req.headers.get("stripe-signature"))) {
     return NextResponse.json({ error: "invalid signature" }, { status: 400 });
   }
-  const event = JSON.parse(payload) as { type: string; data: { object: { id: string; payment_status?: string; payment_intent?: string; metadata?: { order_id?: string }; payment_method_types?: string[] } } };
+  const event = JSON.parse(payload) as { type: string; data: { object: StripeSession } };
   const s = event.data.object;
-  const orderId = s.metadata?.order_id;
-  if (!orderId) return NextResponse.json({ ok: true });
-
-  if ((event.type === "checkout.session.completed" && s.payment_status === "paid") || event.type === "checkout.session.async_payment_succeeded") {
-    await finalizeAndNotify(orderId, "stripe", s.payment_method_types?.[0] ?? null, s.payment_intent ?? s.id);
-  } else if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
-    await releaseCheckout(orderId, "expired");
+  switch (event.type) {
+    case "checkout.session.completed":
+    case "checkout.session.async_payment_succeeded":
+      await settleStripeSession(s);
+      break;
+    case "checkout.session.expired":
+    case "checkout.session.async_payment_failed":
+      if (s.metadata?.order_id) await releaseCheckout(s.metadata.order_id, "expired");
+      break;
   }
   return NextResponse.json({ ok: true });
 }
