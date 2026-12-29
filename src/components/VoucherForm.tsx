@@ -12,9 +12,9 @@ const AMOUNTS = [1000, 2500, 5000, 10000];
 const DEL_ICON = { email: Mail, print: Printer, post: Truck };
 
 /** Gutscheine gelten in allen Häusern. Verkauft (und abgerechnet) wird er über das Haus, von dessen Seite man kommt, sonst über Bremer Tor. */
-export function VoucherForm({ areas, initialSlug }: { areas: { id: string; name: string; slug: string; accent: string }[]; initialSlug?: string }) {
+export function VoucherForm({ areas, initialSlug }: { areas: { id: string; name: string; slug: string; accent: string; seller: boolean }[]; initialSlug?: string }) {
   const router = useRouter();
-  const issuer = areas.find((a) => a.slug === initialSlug) ?? areas.find((a) => a.slug === "bremer-tor") ?? areas[0];
+  const issuer = areas.find((a) => a.slug === initialSlug && a.seller) ?? areas.find((a) => a.slug === "bremer-tor") ?? areas[0];
   const [design, setDesign] = useState<string>("classic");
   const [amount, setAmount] = useState(5000);
   const [custom, setCustom] = useState("");

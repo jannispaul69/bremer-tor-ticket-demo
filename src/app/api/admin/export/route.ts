@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { can, getStaff, scopeFor, canArea } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
+import type { InvoiceRow } from "@/lib/invoices";
 
 // CSV für Excel (Semikolon, UTF-8 mit BOM, deutsche Zahlen)
 const cell = (v: unknown) => {
@@ -28,6 +29,17 @@ export async function GET(req: Request) {
       ...((data ?? []) as unknown as { order_no: string; area_id: string; paid_at: string; subtotal_cents: number; discount_cents: number; voucher_cents: number; total_cents: number; payment_method: string; utm_source: string; utm_medium: string; utm_campaign: string; channel: string; customers: { email: string; first_name: string; last_name: string } }[])
         .map((o) => [o.order_no, areaName(o.area_id), berlin(o.paid_at), o.customers.first_name, o.customers.last_name, o.customers.email, money(o.subtotal_cents), money(o.discount_cents), money(o.voucher_cents), money(o.total_cents), o.payment_method, o.utm_source ?? o.channel, o.utm_medium, o.utm_campaign])];
     name = "bestellungen";
+  } else if (typ === "rechnungen") {
+    if (!can(staff, "orders")) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    const month = url.searchParams.get("monat") ?? "";
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return NextResponse.json({ error: "monat fehlt" }, { status: 400 });
+    const [y, m] = month.split("-").map(Number);
+    const { data } = await db.from("invoices").select("*").in("area_id", scope.ids).gte("issued_on", `${month}-01`).lt("issued_on", m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01`).order("invoice_no").limit(50000);
+    const r = (i: InvoiceRow, rate: number) => i.data.rates.find((x) => x.rate === rate);
+    rows = [["Nummer", "Art", "Datum", "Zu Rechnung", "Firma", "Bereich", "Bestellung", "Empfänger", "Leistungsdatum", "Bezahlt am", "Netto 19 %", "MwSt. 19 %", "Netto 7 %", "MwSt. 7 %", "Brutto", "Davon Gutschein", "Zahlart"],
+      ...((data ?? []) as InvoiceRow[]).map((i) => [i.invoice_no, i.kind === "credit" ? "Storno" : "Rechnung", i.issued_on, i.data.ref_no, i.data.seller.name, areaName(i.area_id), i.data.order_no, i.data.buyer.name,
+        i.data.service_dates.join(", "), i.data.paid_on, money(r(i, 19)?.net), money(r(i, 19)?.tax), money(r(i, 7)?.net), money(r(i, 7)?.tax), money(i.gross_cents), money(i.data.voucher_cents), i.data.payment_method])];
+    name = `rechnungen-${month}`;
   } else if (typ === "kunden") {
     const { data } = await db.rpc("report_customers", { p_area_ids: scope.ids, p_optin_only: url.searchParams.get("optin") === "1", p_search: null, p_limit: 100000, p_offset: 0 });
     rows = [["E-Mail", "Vorname", "Nachname", "Telefon", "PLZ", "Ort", "Newsletter", "Bestellungen", "Tickets", "Umsatz", "Erstkauf", "Letzter Kauf", "Quelle"],

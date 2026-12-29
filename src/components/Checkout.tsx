@@ -9,6 +9,8 @@ export function Checkout() {
   const cart = useCart();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [company, setCompany] = useState(false);
+  const hasVoucher = cart.items.some((i) => i.type === "voucher"), hasDated = cart.items.some((i) => i.type !== "voucher");
   const aborted = useSearchParams().has("abgebrochen");
   const total = cartTotal(cart);
   const shipping = cartShipping(cart);
@@ -33,6 +35,7 @@ export function Checkout() {
           if (rest.type === "ticket" || rest.type === "package") { const { event_id: _e, ...r } = rest; return r; } // eslint-disable-line @typescript-eslint/no-unused-vars
           return rest;
         }),
+        billing: company ? { company: g("b_company"), street: g("b_street"), zip: g("b_zip"), city: g("b_city"), vat_id: g("b_vat") || undefined } : undefined,
         discount_code: g("discount_code") || undefined, voucher_code: g("voucher_code") || undefined,
         accept_terms: f.get("terms") === "on" ? true : false,
       }),
@@ -87,6 +90,16 @@ export function Checkout() {
             <label className="field"><span>PLZ</span><input name="zip" autoComplete="postal-code" /></label>
             <label className="field"><span>Ort</span><input name="city" autoComplete="address-level2" /></label>
           </div>
+          <label className="check"><input type="checkbox" checked={company} onChange={(e) => setCompany(e.target.checked)} /> <span>Ich brauche eine Rechnung auf eine Firma</span></label>
+          {company && (
+            <div className="grid2">
+              <label className="field"><span>Firma *</span><input name="b_company" required maxLength={120} autoComplete="organization" /></label>
+              <label className="field"><span>USt-IdNr.</span><input name="b_vat" maxLength={20} /></label>
+              <label className="field"><span>Straße und Hausnummer *</span><input name="b_street" required maxLength={120} autoComplete="billing street-address" /></label>
+              <label className="field"><span>PLZ *</span><input name="b_zip" required pattern="\d{5}" inputMode="numeric" autoComplete="billing postal-code" /></label>
+              <label className="field"><span>Ort *</span><input name="b_city" required maxLength={80} autoComplete="billing address-level2" /></label>
+            </div>
+          )}
           <p className="dim" style={{ fontSize: ".82rem" }}>Die Tickets laufen zunächst auf deinen Namen. In „Mein Konto“ kannst du sie auf Begleitpersonen umschreiben.</p>
         </div>
       </div>
@@ -102,6 +115,8 @@ export function Checkout() {
           </div>
           <div className="sumline total"><span>Gesamt</span><span className="num">{eur(total)}</span></div>
           <p className="dim" style={{ fontSize: ".78rem" }}>Rabatt und Gutschein werden im nächsten Schritt verrechnet. Alle Preise inkl. MwSt.</p>
+          {hasDated && <p className="dim" style={{ fontSize: ".78rem" }}>Für Tickets und Extras zu einem festen Termin besteht kein Widerrufsrecht.</p>}
+          {hasVoucher && <p className="dim" style={{ fontSize: ".78rem" }}>Gutscheine kannst du 14 Tage lang widerrufen: <a href="/widerruf#belehrung" target="_blank">Widerrufsbelehrung</a>.</p>}
           <label className="check"><input type="checkbox" name="terms" required /> <span>Ich akzeptiere die <a href="/agb" target="_blank">AGB</a> und habe die <a href="/datenschutz" target="_blank">Datenschutzerklärung</a> gelesen. *</span></label>
           <label className="check"><input type="checkbox" name="optin" /> <span>Ja, ich möchte über neue Veranstaltungen dieses Hauses per E-Mail informiert werden (Newsletter, Bestätigung per Mail, jederzeit abbestellbar).</span></label>
           {err && <div className="notice bad">{err}</div>}

@@ -154,6 +154,7 @@ export const mailButton = (href: string, label: string, dark = true) =>
   `<a href="${href}" style="display:inline-block;background:${dark ? "#141518" : "#ffffff"};color:${dark ? "#ffffff" : "#141518"};border:1px solid #141518;padding:11px 16px;border-radius:9px;text-decoration:none;font-weight:600;font-size:14px;margin:0 6px 8px 0">${label}</a>`;
 
 export function orderConfirmationMail(o: {
+  /** Pflichtangaben und Widerrufsbelehrung (legalText.ts) */ legal?: string;
   id: string; order_no: string; access_token: string; area_name: string; first_name: string | null; total_cents: number;
   tickets: { ticket_no: string; event: string; event_slug: string; starts_at: string; category: string }[]; vouchers: { code: string; amount_cents: number }[];
 }) {
@@ -171,7 +172,7 @@ export function orderConfirmationMail(o: {
       ${vs}
       <p style="margin-top:18px">${mailButton(link, o.tickets.length ? "Tickets anzeigen" : "Bestellung anzeigen")}</p>
       ${o.tickets.length ? `<p style="color:#444;font-size:14px">Auf der Ticketseite kannst du jedes Ticket in <b>Apple Wallet</b> oder <b>Google Wallet</b> speichern.</p><p style="font-size:14px">${cal}</p>` : ""}
-      <p style="color:#666;font-size:13px">Am Einlass einfach den QR-Code auf dem Handy oder ausgedruckt vorzeigen. Tickets kannst du in „Mein Konto“ auf andere Personen umschreiben.</p>`,
+      <p style="color:#666;font-size:13px">Am Einlass einfach den QR-Code auf dem Handy oder ausgedruckt vorzeigen. Tickets kannst du in „Mein Konto“ auf andere Personen umschreiben.</p>${o.legal ?? ""}`,
       { preheader: `Bestellung ${o.order_no}: deine Tickets sind da.` }),
   };
 }

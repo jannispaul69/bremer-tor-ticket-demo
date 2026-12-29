@@ -5,6 +5,7 @@ import { canArea, requirePerm, requireStaff } from "@/lib/staff";
 import { validRoles } from "@/lib/roles";
 import { centsFromInput } from "@/lib/format";
 import { sendConfirmation } from "@/lib/orders";
+import { creditInvoice } from "@/lib/invoices";
 
 async function orderGuard(orderId: string) {
   const staff = await requirePerm("orders.edit");
@@ -24,6 +25,7 @@ export async function refundOrder(f: FormData) {
   const o = await orderGuard(String(f.get("id")));
   if (f.get("confirm") !== "STORNO") return;
   await adminDb().rpc("cancel_paid_order", { p_order_id: o.id });
+  await creditInvoice(o.id, "rest", "Storno der Bestellung");
   revalidatePath("/admin/bestellungen");
 }
 
@@ -34,6 +36,7 @@ export async function upsertAddon(f: FormData) {
   const row = {
     area_id: areaId, name: String(f.get("name") ?? "").trim(), description: String(f.get("description") ?? "").trim() || null,
     price_cents: centsFromInput(f.get("price")), per_ticket: f.get("per_ticket") === "on", active: f.get("active") === "on",
+    vat_rate: f.get("vat_rate") === "7" ? 7 : 19,
     capacity: Number(f.get("capacity")) || null, sort: Number(f.get("sort")) || 0,
   };
   if (!row.name || !Number.isFinite(row.price_cents)) return;

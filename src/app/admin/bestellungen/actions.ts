@@ -7,6 +7,7 @@ import { centsFromInput, eur } from "@/lib/format";
 import { abortPayment, refundPayment, sendConfirmation } from "@/lib/orders";
 import { closeSession as closePaymentPage } from "@/lib/stripe";
 import { logAdmin } from "@/lib/adminlog";
+import { creditInvoice, ensureInvoice, invoicesForOrder } from "@/lib/invoices";
 
 type O = { id: string; area_id: string; customer_id: string; status: string; total_cents: number; refunded_cents: number; order_no: string; payment_provider: string | null; payment_ref: string | null };
 
@@ -63,8 +64,19 @@ export async function cancelOrder(f: FormData) {
   const viaStripe = await payBack(o, amount);
   await db.rpc("cancel_paid_order", { p_order_id: o.id });
   await db.from("orders").update({ refunded_cents: o.refunded_cents + amount }).eq("id", o.id);
-  await logAdmin(staff, { area_id: o.area_id, order_id: o.id, customer_id: o.customer_id, action: "cancel", detail: [`Erstattung ${eur(amount)}${viaStripe ? " über Stripe" : ""}`, s(f, "reason")].filter(Boolean).join(" · ") });
+  // Stornorechnung: volle Erstattung = kompletter Rest, sonst der erstattete Anteil (eingelöste Gutscheine schreibt cancel_paid_order wieder gut)
+  const { data: src } = await db.from("orders").select("voucher_cents, order_items(kind, total_cents)").eq("id", o.id).single();
+  const bought = ((src?.order_items ?? []) as { kind: string; total_cents: number }[]).filter((i) => i.kind === "voucher").reduce((a, i) => a + i.total_cents, 0);
+  const share = o.total_cents > 0 ? (o.total_cents - bought) / o.total_cents : 0; // Anteil ohne gekaufte Gutscheine
+  const credit = await safeCredit(o.id, amount === o.total_cents - o.refunded_cents ? "rest" : Math.round(amount * share) + (src?.voucher_cents ?? 0), s(f, "reason") || "Storno der Bestellung");
+  await logAdmin(staff, { area_id: o.area_id, order_id: o.id, customer_id: o.customer_id, action: "cancel", detail: [`Erstattung ${eur(amount)}${viaStripe ? " über Stripe" : ""}`, s(f, "reason"), credit].filter(Boolean).join(" · ") });
   back(o.id, viaStripe ? "storniert-stripe" : "storniert");
+}
+
+/** Stornorechnung ausstellen. Das Geld ist hier schon zurückgezahlt: Ein Fehler darf die Buchung nicht abbrechen, er steht im Verlauf. */
+async function safeCredit(orderId: string, amount: number | "rest", reason: string) {
+  try { await creditInvoice(orderId, amount, reason); return ""; }
+  catch (e) { console.error("[rechnung] Storno", orderId, (e as Error).message); return "ACHTUNG: Stornorechnung konnte nicht ausgestellt werden"; }
 }
 
 /** Erst das Geld, dann die Bestellung: Lehnt Stripe ab, bleibt alles unverändert. */
@@ -82,7 +94,9 @@ export async function recordRefund(f: FormData) {
   if (amount > max) fail(o.id, `Höchstens ${eur(max)} erstattbar.`);
   const viaStripe = await payBack(o, amount);
   await adminDb().from("orders").update({ refunded_cents: o.refunded_cents + amount }).eq("id", o.id);
-  await logAdmin(staff, { area_id: o.area_id, order_id: o.id, customer_id: o.customer_id, action: "refund", detail: [eur(amount) + (viaStripe ? " über Stripe" : ""), s(f, "reason")].filter(Boolean).join(" · ") });
+  // Erstattete Gutscheinkäufe stehen auf keiner Rechnung (Mehrzweck-Gutschein)
+  const credit = s(f, "scope") === "gutschein" ? "" : await safeCredit(o.id, amount, s(f, "reason") || "Teilerstattung");
+  await logAdmin(staff, { area_id: o.area_id, order_id: o.id, customer_id: o.customer_id, action: "refund", detail: [eur(amount) + (viaStripe ? " über Stripe" : ""), s(f, "reason"), credit].filter(Boolean).join(" · ") });
   back(o.id, viaStripe ? "erstattet-stripe" : "erstattet");
 }
 
@@ -98,6 +112,7 @@ export async function markPaid(f: FormData) {
   const method = s(f, "method") || "Überweisung";
   const { error } = await adminDb().rpc("finalize_order", { p_order_id: o.id, p_provider: "manuell", p_method: method, p_ref: s(f, "ref") || null });
   if (error) fail(o.id, "Konnte nicht verbucht werden: " + error.message);
+  await ensureInvoice(o.id);
   if (f.get("notify") === "on") await sendConfirmation(o.id);
   await logAdmin(staff, { area_id: o.area_id, order_id: o.id, customer_id: o.customer_id, action: "paid", detail: [method, s(f, "ref")].filter(Boolean).join(" · ") });
   back(o.id, "bezahlt");
@@ -135,4 +150,21 @@ export async function undoCheckIn(f: FormData) {
   await adminDb().rpc("undo_check_in", { p_ticket_no: t.ticket_no, p_user: staff.userId });
   await logAdmin(staff, { area_id: t.area_id, order_id: t.order_id, customer_id: t.orders.customer_id, action: "checkin_undo", detail: t.ticket_no });
   back(t.order_id, "ticket");
+}
+
+/** Rechnungsanschrift (Firma) eintragen. Gibt es schon eine Rechnung, wird sie storniert und neu ausgestellt. */
+export async function saveBilling(f: FormData) {
+  const { staff, o } = await guard(s(f, "id"));
+  if (o.status !== "paid" && o.status !== "pending") fail(o.id, "Für stornierte Bestellungen gibt es keine neue Rechnung.");
+  const company = s(f, "company").slice(0, 120);
+  const billing = company ? { company, street: s(f, "street").slice(0, 120), zip: s(f, "zip").slice(0, 10), city: s(f, "city").slice(0, 80), vat_id: s(f, "vat_id").slice(0, 20) || null } : null;
+  if (billing && (!billing.street || !billing.zip || !billing.city)) fail(o.id, "Bitte Straße, PLZ und Ort angeben.");
+  const all = await invoicesForOrder(o.id);
+  const active = all.find((i) => i.kind === "invoice" && !i.replaced_at);
+  if (active && all.some((i) => i.ref_id === active.id)) fail(o.id, "Zu dieser Rechnung gibt es schon eine Teilstornierung. Die Anschrift lässt sich nicht mehr ändern.");
+  await adminDb().from("orders").update({ billing }).eq("id", o.id);
+  if (active) await creditInvoice(o.id, "rest", "Rechnungsanschrift geändert", true);
+  await ensureInvoice(o.id);
+  await logAdmin(staff, { area_id: o.area_id, order_id: o.id, customer_id: o.customer_id, action: "billing", detail: company || "Anschrift entfernt" });
+  back(o.id, "rechnung");
 }

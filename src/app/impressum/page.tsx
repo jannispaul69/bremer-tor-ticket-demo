@@ -19,7 +19,7 @@ export default function Page() {
       <p>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Jörn Gefken, Luxemburger Weg 2a, 28816 Stuhr</p>
 
       <h2>Veranstalter im Shop</h2>
-      <p>Tickets und Leistungen werden im Namen und auf Rechnung des jeweiligen Veranstalters verkauft. Der Veranstalter steht auf jeder Veranstaltungsseite und auf dem Beleg.</p>
+      <p>Tickets und Leistungen werden im Namen und auf Rechnung des jeweiligen Veranstalters verkauft. Der Veranstalter steht auf jeder Veranstaltungsseite und auf dem Beleg. Zahlungen nimmt die Bremer Tor Gefken GmbH für alle Veranstalter entgegen.</p>
       <div className="box stack" style={{ gap: 10 }}>
         <p><strong>Bremer Tor bei Schierenbeck und Bremer Tor Event</strong><br />Bremer Tor Gefken GmbH, Anschrift wie oben</p>
         <p><strong>Hudson Eventloft</strong><br />Bremer Tor Hudson UG (haftungsbeschränkt)<br />Luxemburger Weg 2a, 28816 Stuhr<br />Location: Konsul-Smidt-Straße 8D, 28217 Bremen<br />Geschäftsführer: Jörn Gefken<br />Amtsgericht Walsrode, HRB 213876<br />E-Mail: <a href="mailto:info@hudson-bremen.de">info@hudson-bremen.de</a>, Telefon: 0421 8067871</p>

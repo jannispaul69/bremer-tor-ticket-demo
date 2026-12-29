@@ -1,6 +1,15 @@
 import { isDemo, siteUrl } from "@/lib/mode";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-500.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/inter/latin-700.css";
+import "@fontsource/montserrat/latin-500.css";
+import "@fontsource/montserrat/latin-600.css";
+import "@fontsource/montserrat/latin-700.css";
+import "@fontsource/jetbrains-mono/latin-500.css";
+import "@fontsource/jetbrains-mono/latin-700.css";
 import "./globals.css";
 import { CartLink } from "@/components/CartLink";
 import { TabBar } from "@/components/TabBar";
@@ -24,9 +33,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Mitarbeiter-App: Shop-Kopf, -Fuß und Cookie-Hinweis ausblenden (CSS über html[data-app]) */}
         <script dangerouslySetInnerHTML={{ __html: `if(/BremerTorApp/.test(navigator.userAgent))document.documentElement.setAttribute("data-app","")` }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        {/* OFFEN: Für DSGVO-Sicherheit Schriften später lokal ausliefern statt von Google Fonts. */}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" />
       </head>
       <body>
         {isDemo() ? (
@@ -59,6 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/datenschutz">Datenschutz</Link>
               <CookieSettingsLink />
               <Link href="/agb">AGB</Link>
+              <Link href="/widerruf"><b>Vertrag widerrufen</b></Link>
             </span>
           </div>
         </footer>

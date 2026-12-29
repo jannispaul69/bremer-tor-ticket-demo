@@ -1,4 +1,8 @@
 -- Nur für den Testmodus: ausgedachte Bestellungen, Gutscheine, Einlässe und Anfragen, damit die Verwaltung etwas zeigt.
+-- Abgelaufene Beispieltermine um volle Jahre (52 Wochen, gleicher Wochentag) nach vorn schieben, sonst startet der Testmodus nicht (SALES_ENDED)
+update events e set starts_at = e.starts_at + x.d, doors_at = e.doors_at + x.d, ends_at = e.ends_at + x.d
+  from (select id, ceil(extract(epoch from now() + interval '7 days' - starts_at) / 86400 / 364) * interval '364 days' as d from events where starts_at < now() + interval '7 days') x
+ where x.id = e.id;
 insert into auth.users(id,email) values ('22222222-2222-4222-8222-222222222222','jannis@bremer-tor.de');
 insert into staff(user_id,name,roles) values ('22222222-2222-4222-8222-222222222222','Jannis','{admin}');
 -- Beispielzugänge für die Rollen (Testmodus: Anmeldung ohne E-Mail)

@@ -38,6 +38,7 @@ function AddonForm({ a, areaId }: { a?: Addon; areaId: string }) {
       <label className="field" style={{ minWidth: 220, flex: 1 }}><span>Beschreibung</span><input name="description" defaultValue={a?.description ?? ""} /></label>
       <label className="field" style={{ width: 90 }}><span>Preis €</span><input name="price" required defaultValue={a ? euroInput(a.price_cents) : ""} /></label>
       <label className="field" style={{ width: 100 }}><span>Kontingent</span><input name="capacity" type="number" min={0} defaultValue={a?.capacity ?? ""} placeholder="∞" /></label>
+      <label className="field" style={{ width: 90 }}><span>MwSt.</span><select name="vat_rate" defaultValue={a?.vat_rate ?? 19}><option value={19}>19 %</option><option value={7}>7 %</option></select></label>
       <label className="check"><input type="checkbox" name="per_ticket" defaultChecked={a?.per_ticket} /> je Person max. 1</label>
       <label className="check"><input type="checkbox" name="active" defaultChecked={a ? a.active : true} /> aktiv</label>
       <button className="btn sm pri">{a ? "Speichern" : "Anlegen"}</button>

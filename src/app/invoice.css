@@ -1,0 +1,21 @@
+.inv { background: #fff; color: #141518; max-width: 800px; padding: clamp(18px, 5vw, 56px); border-radius: 12px; font-size: .92rem; line-height: 1.5; display: grid; gap: 18px; }
+.inv .inv-head { display: flex; justify-content: space-between; gap: 24px; border-bottom: 2px solid #141518; padding-bottom: 14px; flex-wrap: wrap; }
+.inv .inv-seller { font-size: 1.1rem; }
+.inv .inv-contact { text-align: right; }
+.inv .inv-top { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.inv address { font-style: normal; min-height: 5.5em; }
+.inv dl { display: grid; grid-template-columns: auto auto; gap: 2px 18px; margin: 0; align-content: start; }
+.inv dt { color: #5b5e66; }
+.inv dd { margin: 0; text-align: right; }
+.inv h1 { font-size: 1.5rem; color: #141518; }
+.inv p { margin: 0; }
+.inv table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.inv th { background: none; color: #5b5e66; text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid #141518; }
+.inv td { padding: 7px 8px 7px 0; border-bottom: 1px solid #d9dade; vertical-align: top; white-space: normal; color: #141518; }
+.inv th:last-child, .inv td:last-child { text-align: right; padding-right: 0; white-space: nowrap; }
+.inv .inv-foot { border-top: 1px solid #d9dade; padding-top: 12px; color: #5b5e66; font-size: .78rem; }
+@media print {
+  @page invoice { size: A4 portrait; margin: 16mm; }
+  html:has(.inv) { color-scheme: light; background: #fff !important; }
+  .inv { page: invoice; max-width: none; padding: 0; border-radius: 0; }
+}

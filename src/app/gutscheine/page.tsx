@@ -30,7 +30,7 @@ export default async function Vouchers({ searchParams }: { searchParams: Promise
         <a href="#gutschein" className="btn hs-btn">Gutschein gestalten</a>
       </PageHero>
       <section id="gutschein" style={{ scrollMarginTop: 80 }}>
-        <VoucherForm areas={areas.map((a) => ({ id: a.id, name: a.name, slug: a.slug, accent: a.accent }))} initialSlug={bereich} />
+        <VoucherForm areas={areas.map((a) => ({ id: a.id, name: a.name, slug: a.slug, accent: a.accent, seller: !!a.legal_entity }))} initialSlug={bereich} />
       </section>
       <Reveal>
         <section className="stack">

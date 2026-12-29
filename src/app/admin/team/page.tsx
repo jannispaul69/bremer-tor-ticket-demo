@@ -1,5 +1,6 @@
 import { requirePerm } from "@/lib/staff";
 import { adminDb } from "@/lib/supabase/admin";
+import { legalEntities } from "@/lib/invoices";
 import type { Area } from "@/lib/types";
 import { PERMS, ROLES, roleLabel, type Perm } from "@/lib/roles";
 import { inviteStaff, removeStaff, saveArea, setStaffPassword, updateStaff } from "../actions";
@@ -39,6 +40,7 @@ export default async function Team() {
     db.auth.admin.listUsers({ perPage: 1000 }),
   ]);
   const allAreas = (areas ?? []) as Area[];
+  const firms = (await legalEntities()).map((e) => e.name);
   const mail = (id: string) => users?.users.find((u) => u.id === id)?.email ?? id;
   const aName = (id: string) => allAreas.find((a) => a.id === id)?.name ?? "?";
   const rolesOf = (s: StaffRow) => (s.roles?.length ? s.roles : s.role ? [s.role] : []);
@@ -108,7 +110,7 @@ export default async function Team() {
           <div className="row between"><h3><i className="dot" style={{ background: a.accent, marginRight: 8 }} />{a.name}</h3><span className="dim mono">Ticket-Präfix {a.ticket_prefix}</span></div>
           <div className="grid3">
             <label className="field"><span>Name</span><input name="name" defaultValue={a.name} /></label>
-            <label className="field"><span>Firma (Verkäufer)</span><input name="legal_entity" defaultValue={a.legal_entity ?? ""} /></label>
+            <label className="field"><span>Firma (Verkäufer)</span><select name="legal_entity" defaultValue={a.legal_entity ?? ""}><option value="">noch offen</option>{firms.map((n) => <option key={n}>{n}</option>)}</select></label>
             <label className="field"><span>Kontakt-E-Mail (Anfragen)</span><input name="contact_email" type="email" defaultValue={a.contact_email ?? ""} /></label>
             <label className="field"><span>Kurzbeschreibung</span><input name="tagline" defaultValue={a.tagline ?? ""} /></label>
             <label className="field"><span>Stadt</span><input name="city" defaultValue={a.city ?? ""} /></label>
